@@ -33,6 +33,8 @@ temp/
 target/
 .gradle/
 build/
+# Les scripts qui construisent les rapports PDF sont versionnés (leurs dépendances et sorties restent ignorées).
+!docs/rapport-technique/build/
 *.class
 
 # JavaScript / TypeScript

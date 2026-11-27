@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Diagramme de composants de Trans-DIC1">
+<title>Diagramme de composants de Trans-DIC1</title>
+<defs>
+  <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+    <path d="M1,1 L11,6 L1,11" fill="none" stroke="#47606d" stroke-width="1.4"/></marker>
+  <marker id="hollow" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="15" markerHeight="15" orient="auto">
+    <path d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#47606d" stroke-width="1.4"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="600" y="26" font-family="Segoe UI, Arial, sans-serif" font-size="15" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">CP-01 · Composants de Trans-DIC1 (état implémenté)</text>
+<rect x="120" y="50" width="300" height="78" rx="2" fill="#eef5f7" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="394" y="58" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="389" y="62" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="389" y="70" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="262.0" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="262.0" y="87" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">Interface web</text>
+<text x="270.0" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">SPA React 19 · Vite · Recharts</text>
+<rect x="780" y="50" width="300" height="78" rx="2" fill="#eef5f7" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="1054" y="58" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1049" y="62" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1049" y="70" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="922.0" y="70" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="922.0" y="87" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">Agent Trans-DIC1</text>
+<text x="930.0" y="104" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">Python 3.8+, bibliothèque standard</text>
+<rect x="30" y="230" width="1140" height="470" rx="0" fill="#f7f9fa" stroke="#0f5f7a" stroke-width="1.6"/>
+<text x="600" y="252" font-family="Segoe UI, Arial, sans-serif" font-size="13" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">«component»  Serveur Trans-DIC1 — monolithe modulaire Spring Boot 4 · Java 21</text>
+<text x="48" y="282" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="700" font-style="normal" fill="#0f5f7a">Accès et sécurité</text>
+<rect x="48" y="290" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="284" y="298" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="302" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="310" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="171.0" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="171.0" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">security</text>
+<text x="179.0" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">JWT, TOTP, LDAP, OIDC</text>
+<rect x="328" y="290" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="564" y="298" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="302" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="310" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="451.0" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="451.0" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">access</text>
+<text x="459.0" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">périmètre par site</text>
+<rect x="608" y="290" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="844" y="298" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="302" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="310" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="731.0" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="731.0" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">audit</text>
+<text x="739.0" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">journal inaltérable</text>
+<rect x="888" y="290" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="1124" y="298" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="302" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="310" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="1011.0" y="310" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="1011.0" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">overview</text>
+<text x="1019.0" y="344" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">tableau de bord, SSE</text>
+<text x="48" y="388" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="700" font-style="normal" fill="#0f5f7a">Inventaire et collecte</text>
+<rect x="48" y="396" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="284" y="404" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="408" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="416" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="171.0" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="171.0" y="433" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">inventory</text>
+<text x="179.0" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">sites, équipements, topologie</text>
+<rect x="328" y="396" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="564" y="404" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="408" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="416" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="451.0" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="451.0" y="433" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">collection</text>
+<text x="459.0" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">agent, SNMP, sondes, hyperviseur</text>
+<rect x="608" y="396" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="844" y="404" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="408" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="416" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="731.0" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="731.0" y="433" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">flow</text>
+<text x="739.0" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">NetFlow v5/v9</text>
+<rect x="888" y="396" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="1124" y="404" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="408" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="416" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="1011.0" y="416" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="1011.0" y="433" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">events</text>
+<text x="1019.0" y="450" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">Syslog, traps SNMP</text>
+<text x="48" y="494" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="700" font-style="normal" fill="#0f5f7a">Analyse</text>
+<rect x="48" y="502" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="284" y="510" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="514" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="522" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="171.0" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="171.0" y="539" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">monitoring</text>
+<text x="179.0" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">mesures, agrégats</text>
+<rect x="328" y="502" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="564" y="510" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="514" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="522" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="451.0" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="451.0" y="539" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">alerting</text>
+<text x="459.0" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">règles, incidents, détection</text>
+<rect x="608" y="502" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="844" y="510" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="514" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="522" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="731.0" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="731.0" y="539" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">diagnostic</text>
+<text x="739.0" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">causes, cause racine</text>
+<rect x="888" y="502" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="1124" y="510" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="514" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="522" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="1011.0" y="522" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="1011.0" y="539" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">remediation</text>
+<text x="1019.0" y="556" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">actions correctives</text>
+<text x="48" y="600" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="700" font-style="normal" fill="#0f5f7a">Exploitation et communication</text>
+<rect x="48" y="608" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="284" y="616" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="620" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="279" y="628" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="171.0" y="628" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="171.0" y="645" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">oncall</text>
+<text x="179.0" y="662" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">astreinte, escalade</text>
+<rect x="328" y="608" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="564" y="616" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="620" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="559" y="628" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="451.0" y="628" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="451.0" y="645" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">reporting</text>
+<text x="459.0" y="662" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">notifications, rapports PDF</text>
+<rect x="608" y="608" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="844" y="616" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="620" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="839" y="628" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="731.0" y="628" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="731.0" y="645" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">statuspage</text>
+<text x="739.0" y="662" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">pages de statut</text>
+<rect x="888" y="608" width="262" height="70" rx="2" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="1124" y="616" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="620" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1119" y="628" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="1011.0" y="628" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="1011.0" y="645" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">threat</text>
+<text x="1019.0" y="662" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">sécurité des journaux</text>
+<text x="600" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">Modules complémentaires : common, impact, postmortem, risk, chatops · dépendances internes vérifiées par ArchUnit</text>
+<line x1="270" y1="230" x2="270" y2="204" stroke="#0f5f7a" stroke-width="1.3"/>
+<circle cx="270" cy="195" r="9" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.4"/>
+<text x="286" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="600" font-style="normal" fill="#1d2328">API REST /api/v1 (HTTPS, JSON, JWT)</text>
+<line x1="270" y1="128" x2="270" y2="179" stroke="#0f5f7a" stroke-width="1.3"/>
+<path d="M256,182 A14,14 0 0 0 284,182" fill="none" stroke="#47606d" stroke-width="1.3"/>
+<line x1="930" y1="230" x2="930" y2="204" stroke="#0f5f7a" stroke-width="1.3"/>
+<circle cx="930" cy="195" r="9" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.4"/>
+<text x="946" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" text-anchor="start" font-weight="600" font-style="normal" fill="#1d2328">API agent /api/v1/agent/** (jeton d'agent)</text>
+<line x1="930" y1="128" x2="930" y2="179" stroke="#0f5f7a" stroke-width="1.3"/>
+<path d="M916,182 A14,14 0 0 0 944,182" fill="none" stroke="#47606d" stroke-width="1.3"/>
+<rect x="450" y="770" width="300" height="80" rx="2" fill="#eef5f7" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="724" y="778" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="719" y="782" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="719" y="790" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="592.0" y="790" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="592.0" y="807" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">PostgreSQL 16</text>
+<text x="600.0" y="824" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">tables partitionnées, LISTEN/NOTIFY</text>
+<text x="600.0" y="838" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">migrations Flyway V1 à V64</text>
+<line x1="600" y1="700" x2="600" y2="768" stroke="#47606d" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="606" y="740" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" font-style="italic" fill="#1d2328">«use» JDBC</text>
+<rect x="40" y="770" width="330" height="80" rx="2" fill="#eef5f7" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="344" y="778" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="339" y="782" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="339" y="790" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="197.0" y="790" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="197.0" y="807" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">Équipements réseau</text>
+<text x="205.0" y="824" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">SNMP 161 · traps 1162</text>
+<text x="205.0" y="838" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">Syslog 1514 · NetFlow 2055 (UDP)</text>
+<line x1="205" y1="768" x2="205" y2="702" stroke="#47606d" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="211" y="740" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" font-style="italic" fill="#1d2328">«use» UDP</text>
+<rect x="830" y="770" width="330" height="80" rx="2" fill="#eef5f7" stroke="#0f5f7a" stroke-width="1.3"/>
+<rect x="1134" y="778" width="16" height="20" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1129" y="782" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<rect x="1129" y="790" width="10" height="4" rx="0" fill="#ffffff" stroke="#0f5f7a" stroke-width="1.1"/>
+<text x="987.0" y="790" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="italic" fill="#1d2328">«component»</text>
+<text x="987.0" y="807" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" text-anchor="middle" font-weight="700" font-style="normal" fill="#1d2328">Services externes</text>
+<text x="995.0" y="824" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">Proxmox VE, SMTP, Telegram, Teams,</text>
+<text x="995.0" y="838" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" text-anchor="middle" font-weight="normal" font-style="normal" fill="#47606d">Slack, SIEM, annuaire LDAP / OIDC</text>
+<line x1="995" y1="702" x2="995" y2="768" stroke="#47606d" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<text x="1001" y="740" font-family="Segoe UI, Arial, sans-serif" font-size="11" text-anchor="start" font-weight="normal" font-style="italic" fill="#1d2328">«use» HTTPS, SMTP, LDAPS</text>
+</svg>
