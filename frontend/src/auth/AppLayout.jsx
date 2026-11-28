@@ -90,6 +90,8 @@ const SECTIONS = [
   },
   {
     title: "Réglages",
+    // Le lecteur n'a rien à régler : ni la section, ni ses pages (ADR 0058).
+    roles: ["ADMIN", "NOC_OPERATOR"],
     links: [
       { to: "/regles", label: "Règles", icon: SlidersHorizontal, roles: ["ADMIN"] },
       { to: "/regles-evenements", label: "Règles d'événements", icon: Funnel, roles: ["ADMIN"] },
@@ -136,7 +138,12 @@ function AppLayout() {
   }, [open]);
 
   const initials = (username ?? "?").slice(0, 2).toUpperCase();
-  const pages = SECTIONS.filter((section) => !section.admin || role === "ADMIN")
+  // Sections visibles pour ce rôle (administration, réglages réservés).
+  const sections = SECTIONS.filter(
+    (section) =>
+      (!section.admin || role === "ADMIN") && (!section.roles || section.roles.includes(role)),
+  );
+  const pages = sections
     .flatMap((section) => section.links)
     .filter((link) => !link.roles || link.roles.includes(role));
 
@@ -168,7 +175,7 @@ function AppLayout() {
         </div>
         <CommandPalette pages={pages} />
 
-        {SECTIONS.filter((section) => !section.admin || role === "ADMIN").map((section) => (
+        {sections.map((section) => (
           <div key={section.title} className="rail-section">
             <p className="rail-group">{section.title}</p>
             {section.links.filter((link) => !link.roles || link.roles.includes(role)).map(({ to, label, icon: Icon }) => (

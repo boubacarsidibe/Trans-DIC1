@@ -100,3 +100,14 @@ describe("badge du rôle", () => {
     expect(roleBadgeText("VIEWER", null)).toBe("Lecteur");
   });
 });
+
+describe("menu du lecteur", () => {
+  it("n'a pas de section Réglages, et ses pages le renvoient au tableau de bord", async () => {
+    renderAt("/notifications", "VIEWER");
+    const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
+    expect(within(nav).queryByText("Réglages")).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Mes notifications" })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: "Double authentification" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Mes notifications" })).not.toBeInTheDocument();
+  });
+});

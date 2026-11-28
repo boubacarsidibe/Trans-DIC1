@@ -71,11 +71,11 @@ function App() {
           <Route path="/rapports" element={<ReportsPage />} />
           <Route path="/evenements" element={<EventsPage />} />
           <Route path="/trafic" element={<TrafficPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/double-authentification" element={<TwoFactorPage />} />
           {/* Moindre privilège (ADR 0058) : réservé à l'administrateur, comme côté serveur. */}
           <Route element={<ProtectedRoute roles={["ADMIN", "NOC_OPERATOR"]} />}>
             <Route path="/mon-poste" element={<MyDeskPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/double-authentification" element={<TwoFactorPage />} />
           </Route>
           <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
             <Route path="/import" element={<ImportPage />} />
