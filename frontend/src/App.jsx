@@ -21,6 +21,7 @@ import TwoFactorPage from "./pages/TwoFactorPage.jsx";
 import ReportSchedulesPage from "./pages/ReportSchedulesPage.jsx";
 import ReportsPage from "./pages/ReportsPage.jsx";
 import SecurityPage from "./pages/SecurityPage.jsx";
+import EndpointSecurityPage from "./pages/EndpointSecurityPage.jsx";
 import TrafficPage from "./pages/TrafficPage.jsx";
 import RulesPage from "./pages/RulesPage.jsx";
 import MetricsPage from "./pages/MetricsPage.jsx";
@@ -70,6 +71,7 @@ function App() {
           <Route path="/pages-statut/:id" element={<StatusPageViewPage />} />
           <Route path="/rapports" element={<ReportsPage />} />
           <Route path="/evenements" element={<EventsPage />} />
+          <Route path="/securite/postes" element={<EndpointSecurityPage />} />
           <Route path="/trafic" element={<TrafficPage />} />
           {/* Moindre privilège (ADR 0059) : réservé à l'administrateur, comme côté serveur. */}
           <Route element={<ProtectedRoute roles={["ADMIN", "NOC_OPERATOR"]} />}>

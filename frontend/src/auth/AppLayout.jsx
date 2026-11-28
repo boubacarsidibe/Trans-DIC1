@@ -24,6 +24,7 @@ import {
   PhoneCall,
   Radar,
   ScrollText,
+  ScanSearch,
   ShieldAlert,
   ShieldCheck,
   Send,
@@ -63,7 +64,8 @@ const SECTIONS = [
       { to: "/astreinte", label: "Astreinte", icon: PhoneCall },
       { to: "/pages-statut", label: "Pages de statut", icon: Gauge, roles: ["ADMIN", "VIEWER"] },
       { to: "/evenements", label: "Événements", icon: Activity },
-      { to: "/securite", label: "Sécurité", icon: ShieldAlert, roles: ["ADMIN"] },
+      { to: "/securite", label: "Sécurité", icon: ShieldAlert, roles: ["ADMIN"], end: true },
+      { to: "/securite/postes", label: "Sécurité des postes", icon: ScanSearch },
       { to: "/trafic", label: "Trafic", icon: Waypoints, roles: ["ADMIN", "VIEWER"] },
       { to: "/rapports", label: "Rapports", icon: FileBarChart2, roles: ["ADMIN", "VIEWER"] },
     ],
@@ -178,8 +180,8 @@ function AppLayout() {
         {sections.map((section) => (
           <div key={section.title} className="rail-section">
             <p className="rail-group">{section.title}</p>
-            {section.links.filter((link) => !link.roles || link.roles.includes(role)).map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} className="rail-link" onClick={() => setOpen(false)}>
+            {section.links.filter((link) => !link.roles || link.roles.includes(role)).map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} className="rail-link" onClick={() => setOpen(false)}>
                 <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
                 {label}
               </NavLink>
