@@ -28,6 +28,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Send,
+  Inbox,
   Server,
   SlidersHorizontal,
   Timer,
@@ -38,6 +39,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "./AuthContext.jsx";
+import RoleBadge, { useSupportLevel } from "./RoleBadge.jsx";
 import CommandPalette from "../ui/CommandPalette.jsx";
 
 const ROLE_LABELS = {
@@ -50,31 +52,34 @@ const SECTIONS = [
   {
     title: "Supervision",
     links: [
+      { to: "/mon-poste", label: "Mon poste", icon: Inbox, roles: ["NOC_OPERATOR"] },
       { to: "/tableau-de-bord", label: "Tableau de bord", icon: LayoutDashboard },
-      { to: "/vues", label: "Mes vues", icon: LayoutTemplate },
+      // Menu plus léger pour l'opérateur : vues, pages de statut, trafic et rapports restent
+      // accessibles par leur adresse, mais ne chargent pas son menu.
+      { to: "/vues", label: "Mes vues", icon: LayoutTemplate, roles: ["ADMIN", "VIEWER"] },
       { to: "/alertes", label: "Alertes", icon: BellRing },
       { to: "/incidents", label: "Incidents", icon: Layers },
       { to: "/indicateurs", label: "Indicateurs", icon: Timer },
       { to: "/risques", label: "Risque de panne", icon: BrainCircuit },
       { to: "/astreinte", label: "Astreinte", icon: PhoneCall },
-      { to: "/pages-statut", label: "Pages de statut", icon: Gauge },
+      { to: "/pages-statut", label: "Pages de statut", icon: Gauge, roles: ["ADMIN", "VIEWER"] },
       { to: "/evenements", label: "Événements", icon: Activity },
-      { to: "/securite", label: "Sécurité", icon: ShieldAlert, end: true },
+      { to: "/securite", label: "Sécurité", icon: ShieldAlert, roles: ["ADMIN"], end: true },
       { to: "/securite/postes", label: "Sécurité des postes", icon: ScanSearch },
-      { to: "/trafic", label: "Trafic", icon: Waypoints },
-      { to: "/rapports", label: "Rapports", icon: FileBarChart2 },
+      { to: "/trafic", label: "Trafic", icon: Waypoints, roles: ["ADMIN", "VIEWER"] },
+      { to: "/rapports", label: "Rapports", icon: FileBarChart2, roles: ["ADMIN", "VIEWER"] },
     ],
   },
   {
     title: "Parc",
     links: [
       { to: "/equipements", label: "Équipements", icon: Server },
-      { to: "/modeles", label: "Modèles", icon: LibraryBig },
-      { to: "/sites", label: "Sites", icon: Building2 },
+      { to: "/modeles", label: "Modèles", icon: LibraryBig, roles: ["ADMIN"] },
+      { to: "/sites", label: "Sites", icon: Building2, roles: ["ADMIN", "VIEWER"] },
       { to: "/topologie", label: "Topologie", icon: Network },
-      { to: "/dependances", label: "Dépendances", icon: GitBranch },
+      { to: "/dependances", label: "Dépendances", icon: GitBranch, roles: ["ADMIN", "VIEWER"] },
       { to: "/maintenances", label: "Maintenances", icon: Wrench },
-      { to: "/import", label: "Import CSV", icon: Upload, roles: ["ADMIN", "NOC_OPERATOR"] },
+      { to: "/import", label: "Import CSV", icon: Upload, roles: ["ADMIN"] },
       { to: "/decouverte", label: "Découverte", icon: Radar, roles: ["ADMIN"] },
       { to: "/hyperviseurs", label: "Hyperviseurs", icon: HardDrive, roles: ["ADMIN"] },
       {
@@ -87,11 +92,13 @@ const SECTIONS = [
   },
   {
     title: "Réglages",
+    // Le lecteur n'a rien à régler : ni la section, ni ses pages (ADR 0059).
+    roles: ["ADMIN", "NOC_OPERATOR"],
     links: [
-      { to: "/regles", label: "Règles", icon: SlidersHorizontal },
-      { to: "/regles-evenements", label: "Règles d'événements", icon: Funnel },
+      { to: "/regles", label: "Règles", icon: SlidersHorizontal, roles: ["ADMIN"] },
+      { to: "/regles-evenements", label: "Règles d'événements", icon: Funnel, roles: ["ADMIN"] },
       { to: "/notifications", label: "Mes notifications", icon: Bell },
-      { to: "/jetons", label: "Jetons d'API", icon: KeyRound },
+      { to: "/jetons", label: "Jetons d'API", icon: KeyRound, roles: ["ADMIN"] },
       { to: "/double-authentification", label: "Double authentification", icon: ShieldCheck },
     ],
   },
@@ -122,6 +129,7 @@ function Brand() {
 function AppLayout() {
   const { role, username, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const level = useSupportLevel(role);
 
   // Sur téléphone, le menu se referme après un choix (clic sur un lien) ou avec Échap.
   useEffect(() => {
@@ -132,7 +140,12 @@ function AppLayout() {
   }, [open]);
 
   const initials = (username ?? "?").slice(0, 2).toUpperCase();
-  const pages = SECTIONS.filter((section) => !section.admin || role === "ADMIN")
+  // Sections visibles pour ce rôle (administration, réglages réservés).
+  const sections = SECTIONS.filter(
+    (section) =>
+      (!section.admin || role === "ADMIN") && (!section.roles || section.roles.includes(role)),
+  );
+  const pages = sections
     .flatMap((section) => section.links)
     .filter((link) => !link.roles || link.roles.includes(role));
 
@@ -140,6 +153,7 @@ function AppLayout() {
     <div className="shell">
       <div className="topbar">
         <Brand />
+        <RoleBadge role={role} level={level} />
         <button
           type="button"
           className="topbar-toggle"
@@ -159,10 +173,11 @@ function AppLayout() {
       >
         <div className="rail-head">
           <Brand />
+          <RoleBadge role={role} level={level} />
         </div>
         <CommandPalette pages={pages} />
 
-        {SECTIONS.filter((section) => !section.admin || role === "ADMIN").map((section) => (
+        {sections.map((section) => (
           <div key={section.title} className="rail-section">
             <p className="rail-group">{section.title}</p>
             {section.links.filter((link) => !link.roles || link.roles.includes(role)).map(({ to, label, icon: Icon, end }) => (

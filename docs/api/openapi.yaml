@@ -16,6 +16,10 @@ tags:
     \ NOC_OPERATOR et ADMIN ; assignation, archivage et suppression pour ADMIN."
 - name: Utilisateurs
   description: "Gestion des comptes, réservée aux administrateurs."
+- name: Dépendances des services
+  description: "Un service dépend d'un autre service : chaîne parcourue par la recherche\
+    \ de cause racine (ADR 0056). Lecture pour tous, saisie pour les administrateurs\
+    \ (ADR 0059)."
 - name: Services découverts
   description: "Services système actifs et ports en écoute vus par l'agent ; suivre\
     \ un service en un clic ajoute service.up[nom] sans toucher à la configuration\
@@ -23,6 +27,9 @@ tags:
 - name: Collecte SNMP
   description: Configuration de la lecture SNMP d'un équipement. Secrets par référence
     (env:NOM) uniquement.
+- name: Équipements
+  description: Inventaire des équipements supervisés. Écriture réservée à ADMIN (ADR
+    0059).
 - name: Sécurité des postes (EDR)
   description: "Constats de l'EDR léger : programmes, démarrages automatiques, comptes,\
     \ fichiers sensibles et connexions suspects sur les postes équipés de l'agent,\
@@ -31,9 +38,6 @@ tags:
   description: "Lecture sans connexion d'une page de statut publique et active (ADR\
     \ 0026). Limitée par adresse IP, mise en cache 30 s, sans aucune donnée technique\
     \ interne."
-- name: Équipements
-  description: Inventaire des équipements supervisés. Écriture réservée aux rôles
-    ADMIN et NOC_OPERATOR.
 - name: Règles d'alerte
   description: "Seuils, durée de confirmation, seuil de retour et portée. Lecture\
     \ pour tous les rôles, écriture réservée aux administrateurs."
@@ -41,19 +45,9 @@ tags:
   description: "Recherche SNMP d'équipements sur une plage autorisée par l'exploitation.\
     \ Les équipements trouvés sont proposés, jamais créés automatiquement. Réservé\
     \ aux administrateurs."
-- name: Import de l'inventaire
-  description: "Import CSV des équipements (code_inventaire;nom;adresse;type;statut;site)\
-    \ : aperçu puis import des lignes valides. Réservé aux rôles ADMIN et NOC_OPERATOR."
 - name: Inscription des agents
   description: "Jetons d'inscription partagés (administrateur) et inscription d'un\
     \ agent par lui-même : il reçoit en retour son jeton personnel (ADR 0054)."
-- name: Sites
-  description: Emplacements regroupant les équipements. Écriture réservée à ADMIN
-    et NOC_OPERATOR.
-- name: Maintenances
-  description: "Fenêtres pendant lesquelles les alertes d'un site ou d'un équipement\
-    \ sont tracées sans notification. Lecture pour tous, planification et annulation\
-    \ pour ADMIN et NOC_OPERATOR."
 - name: Authentification
   description: Jeton d'accès (corps de la réponse) et jeton de renouvellement (cookie
     HttpOnly).
@@ -67,10 +61,9 @@ tags:
   description: Jetons personnels pour appeler l'API depuis un autre outil.
 - name: Sécurité
   description: Journaux de sécurité et attaques repérées.
-- name: Dépendances des services
-  description: "Un service dépend d'un autre service : chaîne parcourue par la recherche\
-    \ de cause racine (ADR 0056). Lecture pour tous, saisie pour les opérateurs NOC\
-    \ et administrateurs."
+- name: Import de l'inventaire
+  description: "Import CSV des équipements (code_inventaire;nom;adresse;type;statut;site)\
+    \ : aperçu puis import des lignes valides. Réservé à ADMIN (ADR 0059)."
 - name: Actions correctives
   description: "Remédiation automatique (ADR 0050) : une règle d'alerte peut demander\
     \ à l'agent de l'équipement d'exécuter une action qu'il a lui-même déclarée (par\
@@ -80,6 +73,10 @@ tags:
     \ 0042). Consultation pour tous les rôles dans la limite du périmètre d'accès\
     \ ; acceptation et rejet réservés aux administrateurs et audités. Une proposition\
     \ ne sert à rien avant d'être acceptée."
+- name: Maintenances
+  description: "Fenêtres pendant lesquelles les alertes d'un site ou d'un équipement\
+    \ sont tracées sans notification. Lecture pour tous, planification et annulation\
+    \ pour ADMIN (ADR 0059)."
 - name: Incidents
   description: "Alertes regroupées en incidents (M10, ADR 0039) : un fait, une notification.\
     \ Consultation pour tous les rôles, dans la limite du périmètre d'accès. La prise\
@@ -93,6 +90,9 @@ tags:
   description: "Contrôles de disponibilité lancés depuis le serveur, sans agent (port\
     \ TCP, HTTP, HTTPS, ICMP, certificat TLS). Lecture selon le périmètre par site,\
     \ écriture réservée aux administrateurs."
+- name: Demandes de maintenance
+  description: L'opérateur NOC demande une maintenance ; l'administrateur la valide
+    (elle est alors planifiée) ou la refuse avec un motif (ADR 0059).
 - name: Pages de statut
   description: "Pages de statut des services (ADR 0026) : lecture des pages actives\
     \ pour tous les rôles (composants filtrés par le périmètre de sites), administration\
@@ -119,6 +119,9 @@ tags:
   description: "Connexion, renouvellement, mot de passe et double authentification."
 - name: Temps réel
   description: Flux d'événements serveur (SSE) pour rafraîchir les écrans.
+- name: Sites
+  description: Emplacements regroupant les équipements. Écriture réservée à ADMIN
+    (ADR 0059).
 - name: Proxys de collecte
   description: "Enregistrement par un administrateur du relais de collecte d'un site,\
     \ et réception de ses lots de mesures, tampon hors ligne compris (jeton de proxy)."
@@ -150,6 +153,10 @@ tags:
   description: Chiffres clés du tableau de bord.
 - name: Trafic
   description: Flux réseau rapportés par les équipements (NetFlow).
+- name: Escalade
+  description: "Journal d'intervention, escalade au niveau supérieur et renvoi au\
+    \ niveau inférieur (ADR 0060). Opérateurs NOC et administrateurs ; un opérateur\
+    \ n'agit que sur les alertes de son niveau ou d'un niveau inférieur."
 - name: Authentification
   description: "Connexion, renouvellement et mot de passe."
 - name: Journal d'audit
@@ -1836,6 +1843,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /api/v1/utilisateurs/{id}/niveau:
+    post:
+      tags:
+      - Utilisateurs
+      summary: Fixer le niveau de support d'un opérateur
+      description: "N1, N2 ou N3 (ADR 0060), ou vide pour le retirer. Réservé aux\
+        \ opérateurs NOC : un administrateur agit à tous les niveaux, un lecteur à\
+        \ aucun."
+      operationId: setSupportLevel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupportLevelRequest"
+        required: true
+      responses:
+        "400":
+          description: Niveau invalide ou compte non opérateur
+        "404":
+          description: Utilisateur introuvable
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /api/v1/utilisateurs/{id}/mot-de-passe:
     post:
       tags:
@@ -2932,13 +2978,147 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /api/v1/maintenances/demandes:
+    get:
+      tags:
+      - Demandes de maintenance
+      summary: Lister les demandes
+      description: "L'administrateur voit toutes les demandes de son périmètre, l'opé\
+        rateur les siennes."
+      operationId: list_8
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MaintenanceDemandResponse"
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      tags:
+      - Demandes de maintenance
+      summary: Demander une maintenance
+      operationId: request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceDemandRequest"
+        required: true
+      responses:
+        "400":
+          description: "Cible, dates ou motif invalides"
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MaintenanceDemandResponse"
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/maintenances/demandes/{id}/validation:
+    post:
+      tags:
+      - Demandes de maintenance
+      summary: "Valider une demande : la maintenance est planifiée"
+      operationId: approve
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceDemandDecision"
+      responses:
+        "404":
+          description: Demande introuvable
+        "409":
+          description: Demande déjà décidée
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/maintenances/demandes/{id}/refus:
+    post:
+      tags:
+      - Demandes de maintenance
+      summary: "Refuser une demande, avec un motif"
+      operationId: refuse
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaintenanceDemandDecision"
+        required: true
+      responses:
+        "400":
+          description: Motif manquant
+        "404":
+          description: Demande introuvable
+        "409":
+          description: Demande déjà décidée
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /api/v1/jetons:
     get:
       tags:
       - Jetons d'API
       summary: Lister ses jetons
       description: Le secret n'est jamais renvoyé.
-      operationId: list_8
+      operationId: list_9
       responses:
         "200":
           description: OK
@@ -3097,7 +3277,7 @@ paths:
       summary: Approuver des demandes d'inscription
       description: L'équipement est créé aussitôt ; l'agent reçoit son jeton à sa
         prochaine demande.
-      operationId: approve
+      operationId: approve_1
       requestBody:
         content:
           application/json:
@@ -3128,7 +3308,7 @@ paths:
       tags:
       - Hyperviseurs
       summary: Lister les connecteurs d'hyperviseur
-      operationId: list_9
+      operationId: list_10
       responses:
         "200":
           description: OK
@@ -3367,7 +3547,7 @@ paths:
       summary: Lister les équipements
       description: "Liste paginée (20 par page, tri par nom), filtrable par site,\
         \ type et statut."
-      operationId: list_10
+      operationId: list_11
       parameters:
       - name: siteId
         in: query
@@ -3861,7 +4041,7 @@ paths:
       tags:
       - Dépendances des services
       summary: Lister les dépendances entre services
-      operationId: list_11
+      operationId: list_12
       responses:
         "200":
           description: OK
@@ -4582,6 +4762,40 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /api/v1/alertes/{id}/renvoi:
+    post:
+      tags:
+      - Escalade
+      summary: "Renvoyer au niveau inférieur, avec une consigne"
+      operationId: sendBack
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendBackRequest"
+        required: true
+      responses:
+        "409":
+          description: Aucun niveau inférieur occupé
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /api/v1/alertes/{id}/prise-en-charge:
     post:
       tags:
@@ -4611,6 +4825,112 @@ paths:
                 $ref: "#/components/schemas/ApiError"
         "403":
           description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/alertes/{id}/notes:
+    post:
+      tags:
+      - Escalade
+      summary: Ajouter une note au journal d'intervention
+      operationId: note
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AlertResponse"
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/alertes/{id}/escalade:
+    get:
+      tags:
+      - Escalade
+      summary: Niveau visé par une escalade et destinataires possibles
+      description: Niveau supérieur occupé suivant ; vide quand ce sont les administrateurs.
+      operationId: target
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EscalationTarget"
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+    post:
+      tags:
+      - Escalade
+      summary: Escalader au niveau supérieur
+      operationId: escalate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EscalationRequest"
+        required: true
+      responses:
+        "400":
+          description: Case ou destinataire invalide
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "409":
+          description: "Alerte fermée, déjà au plus haut ou changée de niveau entre-temps"
+        "401":
+          description: Authentification requise ou jeton expiré
           content:
             application/json:
               schema:
@@ -5060,7 +5380,7 @@ paths:
       tags:
       - Actions correctives
       summary: Refuser une action corrective
-      description: Opérateurs NOC et administrateurs.
+      description: Administrateurs seulement (ADR 0059).
       operationId: reject_2
       parameters:
       - name: jobId
@@ -5091,8 +5411,8 @@ paths:
       tags:
       - Actions correctives
       summary: Approuver une action corrective
-      description: Opérateurs NOC et administrateurs.
-      operationId: approve_1
+      description: Administrateurs seulement (ADR 0059).
+      operationId: approve_2
       parameters:
       - name: jobId
         in: path
@@ -5369,8 +5689,9 @@ paths:
       - Risque de panne
       summary: Équipements les plus à risque
       description: "Probabilité de panne (perte de collecte ou alerte critique) dans\
-        \ les 24 heures, avec les trois faits qui la poussent le plus, et la fiche\
-        \ du modèle. Tous les rôles ; limité au périmètre par site."
+        \ les 24 heures, avec les trois faits qui la poussent le plus. Tous les rô\
+        les ; limité au périmètre par site. La fiche du modèle n'y figure que pour\
+        \ un administrateur (ADR 0059)."
       operationId: overview_4
       parameters:
       - name: limit
@@ -5405,7 +5726,8 @@ paths:
       - Risque de panne
       summary: Fiche du modèle de risque
       description: "Poids de chaque variable (appris et initial), facteur de risque,\
-        \ volume d'apprentissage et scores d'évaluation sur la dernière semaine."
+        \ volume d'apprentissage et scores d'évaluation sur la dernière semaine. Administrateurs\
+        \ (ADR 0059)."
       operationId: model
       responses:
         "200":
@@ -5638,7 +5960,7 @@ paths:
       tags:
       - Périmètres d'accès
       summary: Comptes limités à certains sites
-      operationId: list_12
+      operationId: list_13
       responses:
         "200":
           description: OK
@@ -5948,7 +6270,8 @@ paths:
         solution), part des alertes prises en charge dans l'objectif, par sévérité\
         , par site, par opérateur et par semaine, et MTBF des équipements les plus\
         \ touchés. Moyenne et médiane en minutes. Tous les rôles ; limité au périmè\
-        tre par site. Période d'un an au plus."
+        tre par site. La ligne par opérateur ne montre à un non-administrateur que\
+        \ ses propres chiffres (ADR 0059). Période d'un an au plus."
       operationId: serviceKpis
       parameters:
       - name: from
@@ -6000,7 +6323,7 @@ paths:
       description: "Liste paginée (20 par page, plus récents d'abord), filtrable par\
         \ état. Chaque incident indique le nombre d'alertes et les équipements touché\
         s."
-      operationId: list_13
+      operationId: list_14
       parameters:
       - name: state
         in: query
@@ -6274,7 +6597,7 @@ paths:
       description: "Liste paginée (50 par page, plus récents d'abord), filtrable par\
         \ équipement, source, sévérité minimale (EMERGENCY la plus grave), période\
         \ [from, to[ et texte (titre, détails, OID). 200 événements par page au plus."
-      operationId: list_14
+      operationId: list_15
       parameters:
       - name: equipmentId
         in: query
@@ -6702,7 +7025,7 @@ paths:
       description: "Les plus confiants d'abord. Un lien n'est listé que si les deux\
         \ équipements sont visibles : une proposition porte sur leur couple, en montrer\
         \ la moitié n'aurait aucun sens."
-      operationId: list_15
+      operationId: list_16
       responses:
         "200":
           description: OK
@@ -6889,7 +7212,7 @@ paths:
       summary: Consulter le journal
       description: "Liste paginée (50 par page, plus récentes d'abord), filtrable\
         \ par période (from inclus, to exclu), compte, action et cible."
-      operationId: list_16
+      operationId: list_17
       parameters:
       - name: from
         in: query
@@ -7162,7 +7485,7 @@ paths:
       description: "Liste paginée (20 par page, plus récentes d'abord), filtrable\
         \ par état, équipement, sévérité ou alertes actives. Les alertes supprimé\
         es sont masquées."
-      operationId: list_17
+      operationId: list_18
       parameters:
       - name: state
         in: query
@@ -7338,6 +7661,33 @@ paths:
       responses:
         "404":
           description: Alerte introuvable
+        "401":
+          description: Authentification requise ou jeton expiré
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "403":
+          description: Rôle insuffisant pour cette action
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /api/v1/alertes/mon-poste:
+    get:
+      tags:
+      - Escalade
+      summary: Mon poste
+      description: "Mes alertes en cours, celles qui attendent à mon niveau et celles\
+        \ qu'on m'a escaladées ou renvoyées (ADR 0060)."
+      operationId: myDesk
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MyDesk"
         "401":
           description: Authentification requise ou jeton expiré
           content:
@@ -8747,6 +9097,9 @@ components:
         createdAt:
           type: string
           format: date-time
+        supportLevel:
+          type: integer
+          format: int32
     RoleChangeRequest:
       type: object
       properties:
@@ -8758,6 +9111,14 @@ components:
           - VIEWER
       required:
       - role
+    SupportLevelRequest:
+      type: object
+      properties:
+        level:
+          type: integer
+          format: int32
+          maximum: 3
+          minimum: 1
     PasswordResetRequest:
       type: object
       properties:
@@ -9297,6 +9658,87 @@ components:
         cancelledAt:
           type: string
           format: date-time
+    MaintenanceDemandRequest:
+      type: object
+      properties:
+        siteId:
+          type: string
+          format: uuid
+        equipmentId:
+          type: string
+          format: uuid
+        alertId:
+          type: string
+          format: uuid
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - endAt
+      - reason
+      - startAt
+    MaintenanceDemandResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        siteId:
+          type: string
+          format: uuid
+        siteName:
+          type: string
+        equipmentId:
+          type: string
+          format: uuid
+        equipmentName:
+          type: string
+        alertId:
+          type: string
+          format: uuid
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        state:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REFUSED
+        requester:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        decidedBy:
+          type: string
+        decidedAt:
+          type: string
+          format: date-time
+        decisionComment:
+          type: string
+        maintenanceId:
+          type: string
+          format: uuid
+    MaintenanceDemandDecision:
+      type: object
+      properties:
+        comment:
+          type: string
+          maxLength: 500
+          minLength: 0
     CreateRequest:
       type: object
       properties:
@@ -9660,6 +10102,19 @@ components:
         serviceId:
           type: string
           format: uuid
+        etat:
+          type: string
+        demarrage:
+          type: string
+        statut:
+          type: string
+        arretAnormal:
+          type: boolean
+        suiviAutomatique:
+          type: boolean
+        releveLe:
+          type: string
+          format: date-time
     Options:
       type: object
       properties:
@@ -10064,6 +10519,124 @@ components:
           type: string
           maxLength: 1000
           minLength: 0
+    SendBackRequest:
+      type: object
+      properties:
+        instruction:
+          type: string
+          maxLength: 200
+          minLength: 0
+        expectedLevel:
+          type: integer
+          format: int32
+      required:
+      - instruction
+    NoteRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - text
+    AlertResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        equipmentId:
+          type: string
+          format: uuid
+        equipmentName:
+          type: string
+        ruleName:
+          type: string
+        type:
+          type: string
+          enum:
+          - THRESHOLD
+          - COLLECTION
+          - ANOMALY
+          - FORECAST
+          - EVENT
+          - PEER
+          - NO_DATA
+          - SECURITY
+        state:
+          type: string
+          enum:
+          - OPEN
+          - IN_PROGRESS
+          - RESOLVED
+          - ARCHIVED
+          - DELETED
+        severity:
+          type: string
+          enum:
+          - INFO
+          - WARNING
+          - CRITICAL
+        message:
+          type: string
+        triggeredAt:
+          type: string
+          format: date-time
+        takenAt:
+          type: string
+          format: date-time
+        resolvedAt:
+          type: string
+          format: date-time
+        assignee:
+          type: string
+        assignees:
+          type: array
+          items:
+            type: string
+        parentAlertId:
+          type: string
+          format: uuid
+        correlationReason:
+          type: string
+        metricInstance:
+          type: string
+        context:
+          type: string
+        flappingSince:
+          type: string
+          format: date-time
+          description: "Depuis quand l'alerte est tenue pour instable (ouvertures\
+            \ répétées) : elle reste visible mais ne notifie plus. Nulle si l'alerte\
+            \ est normale."
+        currentLevel:
+          type: integer
+          format: int32
+          description: "Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun."
+    EscalationRequest:
+      type: object
+      properties:
+        checks:
+          type: array
+          items:
+            type: string
+            maxLength: 40
+            minLength: 0
+          maxItems: 5
+          minItems: 0
+        reason:
+          type: string
+          maxLength: 200
+          minLength: 0
+        recipientId:
+          type: string
+          format: uuid
+        expectedLevel:
+          type: integer
+          format: int32
+      required:
+      - reason
     CauseConfirmationRequest:
       type: object
       description: "Cause reconnue par l'opérateur, ou aucune"
@@ -10229,6 +10802,12 @@ components:
             $ref: "#/components/schemas/ListeningPort"
           maxItems: 200
           minItems: 0
+        serviceStates:
+          type: array
+          items:
+            $ref: "#/components/schemas/ServiceState"
+          maxItems: 300
+          minItems: 0
       required:
       - hostname
       - os
@@ -10283,6 +10862,20 @@ components:
             $ref: "#/components/schemas/ProcessLine"
           maxItems: 10
           minItems: 0
+    ServiceState:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 128
+          minLength: 0
+        active:
+          type: boolean
+        startMode:
+          type: string
+          pattern: AUTO|AUTO_DELAYED|MANUAL|DISABLED|UNKNOWN
+      required:
+      - name
     Account:
       type: object
       properties:
@@ -11550,6 +12143,19 @@ components:
         mtbfHours:
           type: number
           format: double
+    Escalations:
+      type: object
+      properties:
+        escalated:
+          type: integer
+          format: int64
+        ratePercent:
+          type: number
+          format: double
+        byLevel:
+          type: array
+          items:
+            $ref: "#/components/schemas/LevelEscalation"
     Figures:
       type: object
       description: Chiffres d'un groupe d'alertes ; une moyenne est nulle sans donnée
@@ -11593,6 +12199,18 @@ components:
           type: string
         figures:
           $ref: "#/components/schemas/Figures"
+    LevelEscalation:
+      type: object
+      properties:
+        fromLevel:
+          type: integer
+          format: int32
+        escalations:
+          type: integer
+          format: int64
+        medianMinutes:
+          type: number
+          format: double
     Operator:
       type: object
       properties:
@@ -11646,6 +12264,10 @@ components:
           type: boolean
         method:
           type: string
+        escalations:
+          $ref: "#/components/schemas/Escalations"
+          description: "Escalades de niveau (ADR 0060) : taux et délai par niveau\
+            \ de départ"
     Week:
       type: object
       properties:
@@ -12370,6 +12992,9 @@ components:
           type: string
         role:
           type: string
+        supportLevel:
+          type: integer
+          format: int32
     Status:
       type: object
       properties:
@@ -12432,76 +13057,6 @@ components:
           format: date-time
         override:
           type: boolean
-    AlertResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        equipmentId:
-          type: string
-          format: uuid
-        equipmentName:
-          type: string
-        ruleName:
-          type: string
-        type:
-          type: string
-          enum:
-          - THRESHOLD
-          - COLLECTION
-          - ANOMALY
-          - FORECAST
-          - EVENT
-          - PEER
-          - NO_DATA
-          - SECURITY
-        state:
-          type: string
-          enum:
-          - OPEN
-          - IN_PROGRESS
-          - RESOLVED
-          - ARCHIVED
-          - DELETED
-        severity:
-          type: string
-          enum:
-          - INFO
-          - WARNING
-          - CRITICAL
-        message:
-          type: string
-        triggeredAt:
-          type: string
-          format: date-time
-        takenAt:
-          type: string
-          format: date-time
-        resolvedAt:
-          type: string
-          format: date-time
-        assignee:
-          type: string
-        assignees:
-          type: array
-          items:
-            type: string
-        parentAlertId:
-          type: string
-          format: uuid
-        correlationReason:
-          type: string
-        metricInstance:
-          type: string
-        context:
-          type: string
-        flappingSince:
-          type: string
-          format: date-time
-          description: "Depuis quand l'alerte est tenue pour instable (ouvertures\
-            \ répétées) : elle reste visible mais ne notifie plus. Nulle si l'alerte\
-            \ est normale."
     PagedModelAlertResponse:
       type: object
       properties:
@@ -12511,6 +13066,32 @@ components:
             $ref: "#/components/schemas/AlertResponse"
         page:
           $ref: "#/components/schemas/PageMetadata"
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        role:
+          type: string
+        supportLevel:
+          type: integer
+          format: int32
+    EscalationTarget:
+      type: object
+      properties:
+        fromLevel:
+          type: integer
+          format: int32
+        toLevel:
+          type: integer
+          format: int32
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Candidate"
     AlerteVoisine:
       type: object
       properties:
@@ -12875,6 +13456,24 @@ components:
         valeur:
           type: number
           format: double
+    MyDesk:
+      type: object
+      properties:
+        level:
+          type: integer
+          format: int32
+        mine:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertResponse"
+        waiting:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertResponse"
+        escalatedToMe:
+          type: array
+          items:
+            $ref: "#/components/schemas/AlertResponse"
     FollowedNames:
       type: object
       properties:

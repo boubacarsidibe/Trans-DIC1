@@ -469,6 +469,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/utilisateurs/{id}/niveau": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fixer le niveau de support d'un opérateur
+         * @description N1, N2 ou N3 (ADR 0060), ou vide pour le retirer. Réservé aux opérateurs NOC : un administrateur agit à tous les niveaux, un lecteur à aucun.
+         */
+        post: operations["setSupportLevel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/utilisateurs/{id}/mot-de-passe": {
         parameters: {
             query?: never;
@@ -945,6 +965,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/maintenances/demandes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lister les demandes
+         * @description L'administrateur voit toutes les demandes de son périmètre, l'opérateur les siennes.
+         */
+        get: operations["list_8"];
+        put?: never;
+        /** Demander une maintenance */
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenances/demandes/{id}/validation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Valider une demande : la maintenance est planifiée */
+        post: operations["approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenances/demandes/{id}/refus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuser une demande, avec un motif */
+        post: operations["refuse"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jetons": {
         parameters: {
             query?: never;
@@ -956,7 +1031,7 @@ export interface paths {
          * Lister ses jetons
          * @description Le secret n'est jamais renvoyé.
          */
-        get: operations["list_8"];
+        get: operations["list_9"];
         put?: never;
         /**
          * Créer un jeton
@@ -1023,7 +1098,7 @@ export interface paths {
          * Approuver des demandes d'inscription
          * @description L'équipement est créé aussitôt ; l'agent reçoit son jeton à sa prochaine demande.
          */
-        post: operations["approve"];
+        post: operations["approve_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1038,7 +1113,7 @@ export interface paths {
             cookie?: never;
         };
         /** Lister les connecteurs d'hyperviseur */
-        get: operations["list_9"];
+        get: operations["list_10"];
         put?: never;
         /**
          * Créer un connecteur d'hyperviseur
@@ -1150,7 +1225,7 @@ export interface paths {
          * Lister les équipements
          * @description Liste paginée (20 par page, tri par nom), filtrable par site, type et statut.
          */
-        get: operations["list_10"];
+        get: operations["list_11"];
         put?: never;
         /** Créer un équipement */
         post: operations["create_10"];
@@ -1334,7 +1409,7 @@ export interface paths {
             cookie?: never;
         };
         /** Lister les dépendances entre services */
-        get: operations["list_11"];
+        get: operations["list_12"];
         put?: never;
         /**
          * Déclarer qu'un service dépend d'un autre
@@ -1681,6 +1756,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/alertes/{id}/renvoi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Renvoyer au niveau inférieur, avec une consigne */
+        post: operations["sendBack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/alertes/{id}/prise-en-charge": {
         parameters: {
             query?: never;
@@ -1692,6 +1784,44 @@ export interface paths {
         put?: never;
         /** Prendre en charge une alerte ouverte */
         post: operations["take"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertes/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter une note au journal d'intervention */
+        post: operations["note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertes/{id}/escalade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Niveau visé par une escalade et destinataires possibles
+         * @description Niveau supérieur occupé suivant ; vide quand ce sont les administrateurs.
+         */
+        get: operations["target"];
+        put?: never;
+        /** Escalader au niveau supérieur */
+        post: operations["escalate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1947,7 +2077,7 @@ export interface paths {
         put?: never;
         /**
          * Refuser une action corrective
-         * @description Opérateurs NOC et administrateurs.
+         * @description Administrateurs seulement (ADR 0059).
          */
         post: operations["reject_2"];
         delete?: never;
@@ -1967,9 +2097,9 @@ export interface paths {
         put?: never;
         /**
          * Approuver une action corrective
-         * @description Opérateurs NOC et administrateurs.
+         * @description Administrateurs seulement (ADR 0059).
          */
-        post: operations["approve_1"];
+        post: operations["approve_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2139,7 +2269,7 @@ export interface paths {
         };
         /**
          * Équipements les plus à risque
-         * @description Probabilité de panne (perte de collecte ou alerte critique) dans les 24 heures, avec les trois faits qui la poussent le plus, et la fiche du modèle. Tous les rôles ; limité au périmètre par site.
+         * @description Probabilité de panne (perte de collecte ou alerte critique) dans les 24 heures, avec les trois faits qui la poussent le plus. Tous les rôles ; limité au périmètre par site. La fiche du modèle n'y figure que pour un administrateur (ADR 0059).
          */
         get: operations["overview_4"];
         put?: never;
@@ -2159,7 +2289,7 @@ export interface paths {
         };
         /**
          * Fiche du modèle de risque
-         * @description Poids de chaque variable (appris et initial), facteur de risque, volume d'apprentissage et scores d'évaluation sur la dernière semaine.
+         * @description Poids de chaque variable (appris et initial), facteur de risque, volume d'apprentissage et scores d'évaluation sur la dernière semaine. Administrateurs (ADR 0059).
          */
         get: operations["model"];
         put?: never;
@@ -2278,7 +2408,7 @@ export interface paths {
             cookie?: never;
         };
         /** Comptes limités à certains sites */
-        get: operations["list_12"];
+        get: operations["list_13"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2434,7 +2564,7 @@ export interface paths {
         };
         /**
          * Indicateurs de service du NOC
-         * @description MTTA (délai moyen de prise en charge), MTTR (délai moyen de résolution), part des alertes prises en charge dans l'objectif, par sévérité, par site, par opérateur et par semaine, et MTBF des équipements les plus touchés. Moyenne et médiane en minutes. Tous les rôles ; limité au périmètre par site. Période d'un an au plus.
+         * @description MTTA (délai moyen de prise en charge), MTTR (délai moyen de résolution), part des alertes prises en charge dans l'objectif, par sévérité, par site, par opérateur et par semaine, et MTBF des équipements les plus touchés. Moyenne et médiane en minutes. Tous les rôles ; limité au périmètre par site. La ligne par opérateur ne montre à un non-administrateur que ses propres chiffres (ADR 0059). Période d'un an au plus.
          */
         get: operations["serviceKpis"];
         put?: never;
@@ -2456,7 +2586,7 @@ export interface paths {
          * Lister les incidents
          * @description Liste paginée (20 par page, plus récents d'abord), filtrable par état. Chaque incident indique le nombre d'alertes et les équipements touchés.
          */
-        get: operations["list_13"];
+        get: operations["list_14"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2610,7 +2740,7 @@ export interface paths {
          * Lister les événements réseau
          * @description Liste paginée (50 par page, plus récents d'abord), filtrable par équipement, source, sévérité minimale (EMERGENCY la plus grave), période [from, to[ et texte (titre, détails, OID). 200 événements par page au plus.
          */
-        get: operations["list_14"];
+        get: operations["list_15"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2818,7 +2948,7 @@ export interface paths {
          * Lister les liens proposés
          * @description Les plus confiants d'abord. Un lien n'est listé que si les deux équipements sont visibles : une proposition porte sur leur couple, en montrer la moitié n'aurait aucun sens.
          */
-        get: operations["list_15"];
+        get: operations["list_16"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2936,7 +3066,7 @@ export interface paths {
          * Consulter le journal
          * @description Liste paginée (50 par page, plus récentes d'abord), filtrable par période (from inclus, to exclu), compte, action et cible.
          */
-        get: operations["list_16"];
+        get: operations["list_17"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3076,7 +3206,7 @@ export interface paths {
          * Lister les alertes
          * @description Liste paginée (20 par page, plus récentes d'abord), filtrable par état, équipement, sévérité ou alertes actives. Les alertes supprimées sont masquées.
          */
-        get: operations["list_17"];
+        get: operations["list_18"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3138,6 +3268,26 @@ export interface paths {
          * @description Calculée à la demande (ADR 0056) : depuis le service ou l'équipement en panne, la chaîne est descendue — services dont il dépend, équipement où il tourne, ressources saturées, hôte et amont réseau — jusqu'à la cause la plus basse en panne au même moment, avec ses preuves. Plusieurs causes sont classées par les poids du diagnostic. Tous les rôles ; même périmètre par site que la lecture de l'alerte.
          */
         get: operations["forAlert_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alertes/mon-poste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mon poste
+         * @description Mes alertes en cours, celles qui attendent à mon niveau et celles qu'on m'a escaladées ou renvoyées (ADR 0060).
+         */
+        get: operations["myDesk"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3745,10 +3895,16 @@ export interface components {
             active?: boolean;
             /** Format: date-time */
             createdAt?: string;
+            /** Format: int32 */
+            supportLevel?: number;
         };
         RoleChangeRequest: {
             /** @enum {string} */
             role: "ADMIN" | "NOC_OPERATOR" | "VIEWER";
+        };
+        SupportLevelRequest: {
+            /** Format: int32 */
+            level?: number;
         };
         PasswordResetRequest: {
             password: string;
@@ -3989,6 +4145,50 @@ export interface components {
             /** Format: date-time */
             cancelledAt?: string;
         };
+        MaintenanceDemandRequest: {
+            /** Format: uuid */
+            siteId?: string;
+            /** Format: uuid */
+            equipmentId?: string;
+            /** Format: uuid */
+            alertId?: string;
+            /** Format: date-time */
+            startAt: string;
+            /** Format: date-time */
+            endAt: string;
+            reason: string;
+        };
+        MaintenanceDemandResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            siteId?: string;
+            siteName?: string;
+            /** Format: uuid */
+            equipmentId?: string;
+            equipmentName?: string;
+            /** Format: uuid */
+            alertId?: string;
+            /** Format: date-time */
+            startAt?: string;
+            /** Format: date-time */
+            endAt?: string;
+            reason?: string;
+            /** @enum {string} */
+            state?: "PENDING" | "APPROVED" | "REFUSED";
+            requester?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            decidedBy?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionComment?: string;
+            /** Format: uuid */
+            maintenanceId?: string;
+        };
+        MaintenanceDemandDecision: {
+            comment?: string;
+        };
         CreateRequest: {
             name: string;
             /**
@@ -4180,6 +4380,13 @@ export interface components {
             suivi?: boolean;
             /** Format: uuid */
             serviceId?: string;
+            etat?: string;
+            demarrage?: string;
+            statut?: string;
+            arretAnormal?: boolean;
+            suiviAutomatique?: boolean;
+            /** Format: date-time */
+            releveLe?: string;
         };
         Options: {
             /** @enum {string} */
@@ -4371,6 +4578,60 @@ export interface components {
         CommentRequest: {
             comment?: string;
         };
+        SendBackRequest: {
+            instruction: string;
+            /** Format: int32 */
+            expectedLevel?: number;
+        };
+        NoteRequest: {
+            text: string;
+        };
+        AlertResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            equipmentId?: string;
+            equipmentName?: string;
+            ruleName?: string;
+            /** @enum {string} */
+            type?: "THRESHOLD" | "COLLECTION" | "ANOMALY" | "FORECAST" | "EVENT" | "PEER" | "NO_DATA" | "SECURITY";
+            /** @enum {string} */
+            state?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "ARCHIVED" | "DELETED";
+            /** @enum {string} */
+            severity?: "INFO" | "WARNING" | "CRITICAL";
+            message?: string;
+            /** Format: date-time */
+            triggeredAt?: string;
+            /** Format: date-time */
+            takenAt?: string;
+            /** Format: date-time */
+            resolvedAt?: string;
+            assignee?: string;
+            assignees?: string[];
+            /** Format: uuid */
+            parentAlertId?: string;
+            correlationReason?: string;
+            metricInstance?: string;
+            context?: string;
+            /**
+             * Format: date-time
+             * @description Depuis quand l'alerte est tenue pour instable (ouvertures répétées) : elle reste visible mais ne notifie plus. Nulle si l'alerte est normale.
+             */
+            flappingSince?: string;
+            /**
+             * Format: int32
+             * @description Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun.
+             */
+            currentLevel?: number;
+        };
+        EscalationRequest: {
+            checks?: string[];
+            reason: string;
+            /** Format: uuid */
+            recipientId?: string;
+            /** Format: int32 */
+            expectedLevel?: number;
+        };
         /** @description Cause reconnue par l'opérateur, ou aucune */
         CauseConfirmationRequest: {
             /**
@@ -4457,6 +4718,7 @@ export interface components {
             processes?: components["schemas"]["Processes"];
             services?: string[];
             listeningPorts?: components["schemas"]["ListeningPort"][];
+            serviceStates?: components["schemas"]["ServiceState"][];
         };
         ListeningPort: {
             protocol: string;
@@ -4476,6 +4738,11 @@ export interface components {
         Processes: {
             byCpu?: components["schemas"]["ProcessLine"][];
             byMemory?: components["schemas"]["ProcessLine"][];
+        };
+        ServiceState: {
+            name: string;
+            active?: boolean;
+            startMode?: string;
         };
         Account: {
             name: string;
@@ -5109,6 +5376,13 @@ export interface components {
             /** Format: double */
             mtbfHours?: number;
         };
+        Escalations: {
+            /** Format: int64 */
+            escalated?: number;
+            /** Format: double */
+            ratePercent?: number;
+            byLevel?: components["schemas"]["LevelEscalation"][];
+        };
         /** @description Chiffres d'un groupe d'alertes ; une moyenne est nulle sans donnée */
         Figures: {
             /** Format: int64 */
@@ -5137,6 +5411,14 @@ export interface components {
             label?: string;
             figures?: components["schemas"]["Figures"];
         };
+        LevelEscalation: {
+            /** Format: int32 */
+            fromLevel?: number;
+            /** Format: int64 */
+            escalations?: number;
+            /** Format: double */
+            medianMinutes?: number;
+        };
         Operator: {
             username?: string;
             /** Format: int64 */
@@ -5162,6 +5444,8 @@ export interface components {
             equipments?: components["schemas"]["EquipmentReliability"][];
             truncated?: boolean;
             method?: string;
+            /** @description Escalades de niveau (ADR 0060) : taux et délai par niveau de départ */
+            escalations?: components["schemas"]["Escalations"];
         };
         Week: {
             /** Format: date */
@@ -5608,6 +5892,8 @@ export interface components {
         Me: {
             username?: string;
             role?: string;
+            /** Format: int32 */
+            supportLevel?: number;
         };
         Status: {
             enabled?: boolean;
@@ -5645,42 +5931,24 @@ export interface components {
             endsAt?: string;
             override?: boolean;
         };
-        AlertResponse: {
-            /** Format: uuid */
-            id?: string;
-            /** Format: uuid */
-            equipmentId?: string;
-            equipmentName?: string;
-            ruleName?: string;
-            /** @enum {string} */
-            type?: "THRESHOLD" | "COLLECTION" | "ANOMALY" | "FORECAST" | "EVENT" | "PEER" | "NO_DATA" | "SECURITY";
-            /** @enum {string} */
-            state?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "ARCHIVED" | "DELETED";
-            /** @enum {string} */
-            severity?: "INFO" | "WARNING" | "CRITICAL";
-            message?: string;
-            /** Format: date-time */
-            triggeredAt?: string;
-            /** Format: date-time */
-            takenAt?: string;
-            /** Format: date-time */
-            resolvedAt?: string;
-            assignee?: string;
-            assignees?: string[];
-            /** Format: uuid */
-            parentAlertId?: string;
-            correlationReason?: string;
-            metricInstance?: string;
-            context?: string;
-            /**
-             * Format: date-time
-             * @description Depuis quand l'alerte est tenue pour instable (ouvertures répétées) : elle reste visible mais ne notifie plus. Nulle si l'alerte est normale.
-             */
-            flappingSince?: string;
-        };
         PagedModelAlertResponse: {
             content?: components["schemas"]["AlertResponse"][];
             page?: components["schemas"]["PageMetadata"];
+        };
+        Candidate: {
+            /** Format: uuid */
+            id?: string;
+            username?: string;
+            role?: string;
+            /** Format: int32 */
+            supportLevel?: number;
+        };
+        EscalationTarget: {
+            /** Format: int32 */
+            fromLevel?: number;
+            /** Format: int32 */
+            toLevel?: number;
+            candidates?: components["schemas"]["Candidate"][];
         };
         AlerteVoisine: {
             /** Format: uuid */
@@ -5871,6 +6139,13 @@ export interface components {
             le?: string;
             /** Format: double */
             valeur?: number;
+        };
+        MyDesk: {
+            /** Format: int32 */
+            level?: number;
+            mine?: components["schemas"]["AlertResponse"][];
+            waiting?: components["schemas"]["AlertResponse"][];
+            escalatedToMe?: components["schemas"]["AlertResponse"][];
         };
         FollowedNames: {
             services?: string[];
@@ -8125,6 +8400,55 @@ export interface operations {
             };
         };
     };
+    setSupportLevel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportLevelRequest"];
+            };
+        };
+        responses: {
+            /** @description Niveau invalide ou compte non opérateur */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Utilisateur introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     resetPassword: {
         parameters: {
             query?: never;
@@ -9597,6 +9921,198 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "*/*": components["schemas"]["MaintenanceDemandResponse"][];
+                };
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceDemandRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MaintenanceDemandResponse"];
+                };
+            };
+            /** @description Cible, dates ou motif invalides */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceDemandDecision"];
+            };
+        };
+        responses: {
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Demande introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demande déjà décidée */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refuse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceDemandDecision"];
+            };
+        };
+        responses: {
+            /** @description Motif manquant */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Demande introuvable */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Demande déjà décidée */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_9: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "*/*": components["schemas"]["TokenView"][];
                 };
             };
@@ -9798,7 +10314,7 @@ export interface operations {
             };
         };
     };
-    approve: {
+    approve_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9840,7 +10356,7 @@ export interface operations {
             };
         };
     };
-    list_9: {
+    list_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -10137,7 +10653,7 @@ export interface operations {
             };
         };
     };
-    list_10: {
+    list_11: {
         parameters: {
             query: {
                 siteId?: string;
@@ -10744,7 +11260,7 @@ export interface operations {
             };
         };
     };
-    list_11: {
+    list_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -11715,6 +12231,48 @@ export interface operations {
             };
         };
     };
+    sendBack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendBackRequest"];
+            };
+        };
+        responses: {
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Aucun niveau inférieur occupé */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     take: {
         parameters: {
             query?: never;
@@ -11749,6 +12307,139 @@ export interface operations {
                 };
             };
             /** @description Transition impossible depuis l'état actuel de l'alerte */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    note: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AlertResponse"];
+                };
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    target: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["EscalationTarget"];
+                };
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    escalate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EscalationRequest"];
+            };
+        };
+        responses: {
+            /** @description Case ou destinataire invalide */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Alerte fermée, déjà au plus haut ou changée de niveau entre-temps */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12374,7 +13065,7 @@ export interface operations {
             };
         };
     };
-    approve_1: {
+    approve_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -13000,7 +13691,7 @@ export interface operations {
             };
         };
     };
-    list_12: {
+    list_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -13413,7 +14104,7 @@ export interface operations {
             };
         };
     };
-    list_13: {
+    list_14: {
         parameters: {
             query: {
                 state?: "OPEN" | "RESOLVED";
@@ -13740,7 +14431,7 @@ export interface operations {
             };
         };
     };
-    list_14: {
+    list_15: {
         parameters: {
             query: {
                 equipmentId?: string;
@@ -14188,7 +14879,7 @@ export interface operations {
             };
         };
     };
-    list_15: {
+    list_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -14447,7 +15138,7 @@ export interface operations {
             };
         };
     };
-    list_16: {
+    list_17: {
         parameters: {
             query: {
                 from?: string;
@@ -14713,7 +15404,7 @@ export interface operations {
             };
         };
     };
-    list_17: {
+    list_18: {
         parameters: {
             query: {
                 state?: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "ARCHIVED" | "DELETED";
@@ -14922,6 +15613,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    myDesk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["MyDesk"];
+                };
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
             };
         };
     };

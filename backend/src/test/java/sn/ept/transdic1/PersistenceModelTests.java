@@ -327,9 +327,11 @@ class PersistenceModelTests {
             "ServiceDependency",
             // Redémarrage forcé d'une VM, sur approbation (ADR 0057).
             "HypervisorAction",
+            // Demande de maintenance d'un opérateur, décidée par un administrateur (ADR 0059).
+            "MaintenanceDemand",
             // Constats de l'EDR léger sur les postes (ADR 0058).
             "EndpointFinding")
-        .hasSize(60);
+        .hasSize(61);
   }
 
   @Test

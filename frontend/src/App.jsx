@@ -7,6 +7,8 @@ import EventsPage from "./pages/EventsPage.jsx";
 import EventRulesPage from "./pages/EventRulesPage.jsx";
 import AppLayout from "./auth/AppLayout.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
+import HomeRedirect from "./auth/HomeRedirect.jsx";
+import MyDeskPage from "./pages/MyDeskPage.jsx";
 import DashboardPage from "./pages/DashboardPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MaintenancesPage from "./pages/MaintenancesPage.jsx";
@@ -56,7 +58,6 @@ function App() {
           <Route path="/equipements" element={<EquipmentPage />} />
           <Route path="/equipements/:id/historique" element={<MetricsPage />} />
           <Route path="/equipements/:id/sondes" element={<ProbesPage />} />
-          <Route path="/modeles" element={<TemplatesPage />} />
           <Route path="/sites" element={<SitesPage />} />
           <Route path="/topologie" element={<TopologyPage />} />
           <Route path="/dependances" element={<DependenciesPage />} />
@@ -69,19 +70,22 @@ function App() {
           <Route path="/pages-statut" element={<StatusPagesPage />} />
           <Route path="/pages-statut/:id" element={<StatusPageViewPage />} />
           <Route path="/rapports" element={<ReportsPage />} />
-          <Route path="/regles" element={<RulesPage />} />
           <Route path="/evenements" element={<EventsPage />} />
-          <Route path="/securite" element={<SecurityPage />} />
           <Route path="/securite/postes" element={<EndpointSecurityPage />} />
           <Route path="/trafic" element={<TrafficPage />} />
-          <Route path="/regles-evenements" element={<EventRulesPage />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
-          <Route path="/jetons" element={<TokensPage />} />
-          <Route path="/double-authentification" element={<TwoFactorPage />} />
+          {/* Moindre privilège (ADR 0059) : réservé à l'administrateur, comme côté serveur. */}
           <Route element={<ProtectedRoute roles={["ADMIN", "NOC_OPERATOR"]} />}>
-            <Route path="/import" element={<ImportPage />} />
+            <Route path="/mon-poste" element={<MyDeskPage />} />
+            <Route path="/notifications" element={<NotificationsPage />} />
+            <Route path="/double-authentification" element={<TwoFactorPage />} />
           </Route>
           <Route element={<ProtectedRoute roles={["ADMIN"]} />}>
+            <Route path="/import" element={<ImportPage />} />
+            <Route path="/regles" element={<RulesPage />} />
+            <Route path="/regles-evenements" element={<EventRulesPage />} />
+            <Route path="/securite" element={<SecurityPage />} />
+            <Route path="/jetons" element={<TokensPage />} />
+            <Route path="/modeles" element={<TemplatesPage />} />
             <Route path="/decouverte" element={<DiscoveryPage />} />
             <Route path="/inscription-agents" element={<AgentEnrollmentPage />} />
             <Route path="/hyperviseurs" element={<HypervisorsPage />} />
@@ -96,7 +100,7 @@ function App() {
           </Route>
         </Route>
       </Route>
-      <Route path="/" element={<Navigate to="/tableau-de-bord" replace />} />
+      <Route path="/" element={<HomeRedirect />} />
       <Route path="*" element={<Navigate to="/tableau-de-bord" replace />} />
     </Routes>
   );

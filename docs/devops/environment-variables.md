@@ -60,6 +60,7 @@
 | `COLLECTION_ENROLLMENT_RATE_LIMIT_PER_MINUTE`, `COLLECTION_ENROLLMENT_RETRY_SECONDS` | Non | Tous | Inscription automatique des agents (ADR 0054). `RATE_LIMIT_PER_MINUTE` (30) : demandes d'inscription acceptées par minute et par adresse avant une réponse 429 ; l'agent attend `Retry-After` et réessaie, il ne perd rien. Derrière une même adresse NAT, un bâtiment de 300 machines s'inscrit donc en une dizaine de minutes. `RETRY_SECONDS` (60) : délai conseillé à un agent dont la demande attend un administrateur. **Sans jeton d'inscription créé, ces réglages ne servent à rien.** |
 | `COLLECTION_HYPERVISOR_TICK_MS`, `COLLECTION_HYPERVISOR_TIMEOUT_SECONDS`, `COLLECTION_HYPERVISOR_FAILURE_THRESHOLD`, `COLLECTION_HYPERVISOR_ADDRESS_LOOKUPS_PER_RUN` | Non | Tous | Connecteurs d'hyperviseur (ADR 0055). `TICK_MS` (30000) : fréquence à laquelle on regarde quels connecteurs sont dus. `TIMEOUT_SECONDS` (15) : délai d'un appel à l'API. `FAILURE_THRESHOLD` (3) : passages sans réponse avant une alerte de collecte sur les hôtes (un jeton ou un certificat refusé n'en ouvre jamais). `ADDRESS_LOOKUPS_PER_RUN` (50) : lectures d'adresse par l'agent invité au plus par passage. Le secret du jeton de chaque connecteur est une variable de plus, au nom choisi par l'administrateur (ex. `PVE_CAMPUS_TOKEN`), référencée `env:NOM` dans la plateforme. Le second jeton, celui du redémarrage des VM (ADR 0057, facultatif), est une variable de plus, distincte (ex. `PVE_CAMPUS_POWER_TOKEN`). |
 | `COLLECTION_SERVICES_EXCLUDE`, `DIAGNOSTIC_ROOT_CAUSE_WINDOW_MINUTES` | Non | Tous | Services et cause racine (ADR 0056). `SERVICES_EXCLUDE` : motifs séparés par des virgules (`*` = n'importe quelle suite) des services système masqués sur la fiche d'un équipement (`systemd-*,getty@*,…` par défaut). `ROOT_CAUSE_WINDOW_MINUTES` (15) : marge autour de l'ouverture d'une alerte pour juger qu'une autre panne a lieu « au même moment » ; l'élargir fait entrer des pannes sans rapport, la réduire fait manquer une cause lente à se déclarer. |
+| `COLLECTION_SERVICES_AUTO_FOLLOW` | Non | Tous | Suivi automatique des services (ADR 0061), `true` par défaut : un service à démarrage automatique vu démarré par l'agent 2.3 est suivi d'office, sauf s'il est exclu par `COLLECTION_SERVICES_EXCLUDE` ou ignoré par un administrateur. `false` revient au suivi à la demande seul. |
 | `LDAP_URL`, `LDAP_USER_DN_PATTERN`, `LDAP_GROUP_ADMIN`, `LDAP_GROUP_OPERATOR`, `LDAP_GROUP_VIEWER`, `LDAP_EMAIL_ATTRIBUTE`, `LDAP_MEMBER_OF_ATTRIBUTE`, `LDAP_GROUP_SEARCH_BASE`, `LDAP_GROUP_FILTER`, `LDAP_ALLOW_INSECURE`, `LDAP_TIMEOUT_MS` (propriétés `ldap.*`) | Non | Tous | Connexion par l'annuaire (ADR 0046). **Sans `LDAP_URL` ni `LDAP_USER_DN_PATTERN`, la fonction n'existe pas.** Employez `ldaps://` : sur `ldap://` le service se déclare inactif pour ne pas envoyer le mot de passe en clair, sauf `LDAP_ALLOW_INSECURE=true` assumé. Aucun groupe reconnu vaut refus : il n'y a pas de rôle par défaut. Exemple : `LDAP_USER_DN_PATTERN=uid={0},ou=people,dc=ept,dc=sn` |
 | `DIAGNOSTIC_LEARNING_ENABLED`, `DIAGNOSTIC_LEARNING_SMOOTHING`, `DIAGNOSTIC_LEARNING_MIN_CONFIRMATIONS` (propriétés `diagnostic.learning.*`) | Non | Tous | Poids du diagnostic appris des confirmations (ADR 0045) : actif par défaut, lissage de 10 cas fictifs accordés aux poids fixés à la main, et affichage « poids appris » au-delà de 20 confirmations. Sans confirmation, les poids sont exactement ceux d'origine |
 | `DIAGNOSTIC_CORRELATION_WINDOW_MINUTES`, `DIAGNOSTIC_CORRELATION_MIN_POINTS`, `DIAGNOSTIC_CORRELATION_MIN`, `DIAGNOSTIC_CORRELATION_ALPHA`, `DIAGNOSTIC_CORRELATION_MAX_NEIGHBOURS`, `DIAGNOSTIC_CORRELATION_MAX_GAP_MINUTES` (propriétés `diagnostic.correlation.*`) | Non | Tous | Mesures liées à une alerte (ADR 0040) : deux heures de fenêtre, dix variations communes minimales, corrélation de rang de 0,7 exigée, risque de hasard de 5 % **divisé par le nombre de séries éprouvées**, six voisins directs au plus, et variations ignorées au-delà de cinq minutes d'écart entre deux relevés |
@@ -131,6 +132,46 @@ Les variables non retenues par la stack devront être supprimées du contrat plu
 | `RISK_EVALUATION_DAYS` | 7 | Derniers jours gardés pour l'évaluation du modèle |
 | `RISK_SHRINKAGE` | 20 | Rappel vers les poids initiaux tant que les pannes sont rares |
 | `RISK_TRAINING_CRON` | `0 20 3 * * *` | Heure de l'apprentissage nocturne (heure de Dakar) |
+
+## Telegram : notifications et prise en charge (ADR 0051)
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `TELEGRAM_NOC_URL` | — | URL complète d'envoi du canal NOC, jeton et destinataire compris ; le canal TELEGRAM y renvoie par `env:TELEGRAM_NOC_URL` |
+| `TELEGRAM_BOT_TOKEN` | — | Jeton du bot donné par BotFather ; jamais écrit ailleurs que dans `.env` |
+| `CHATOPS_TELEGRAM_ENABLED` | false | Active les boutons « Je prends » / « Résolu » et l'écoute du bot |
+| `CHATOPS_TELEGRAM_BOT_TOKEN` | — | Référence du jeton, `env:TELEGRAM_BOT_TOKEN` (la référence, pas la valeur) |
+| `CHATOPS_TELEGRAM_BOT_USERNAME` | — | Nom du bot sans @, affiché dans « Mes notifications » |
+
+Les cinq variables sont transmises au conteneur `backend` par `docker-compose.yml` et
+`docker-compose.prod.yml` ; vides par défaut, elles laissent Telegram éteint. Aucune ne va dans
+Git ni dans la base : la base ne garde que des références `env:NOM`.
+
+Mise en place avec BotFather :
+
+1. Dans Telegram, ouvrir une conversation avec `@BotFather`, envoyer `/newbot`, choisir un nom
+   puis un identifiant finissant par `bot` (par exemple `vigie_ept_bot`). BotFather répond avec
+   le jeton du bot.
+2. Dans `.env` (jamais dans `.env.example`) : `TELEGRAM_BOT_TOKEN=<jeton>`,
+   `CHATOPS_TELEGRAM_BOT_TOKEN=env:TELEGRAM_BOT_TOKEN`,
+   `CHATOPS_TELEGRAM_BOT_USERNAME=vigie_ept_bot` et `CHATOPS_TELEGRAM_ENABLED=true`.
+3. Trouver l'identifiant du groupe NOC (`chat_id`) : ajouter le bot au groupe, y écrire un
+   message, puis ouvrir `https://api.telegram.org/bot<jeton>/getUpdates` ; l'identifiant est la
+   valeur `chat.id` (négative pour un groupe). Si l'écoute du bot est déjà active, la couper le
+   temps de cette lecture : Telegram ne livre les messages qu'à un seul lecteur.
+4. Dans `.env` :
+   `TELEGRAM_NOC_URL=https://api.telegram.org/bot<jeton>/sendMessage?chat_id=<chat_id>`.
+5. Redémarrer le backend (`docker compose up -d backend`).
+6. Dans l'écran Canaux, créer le canal TELEGRAM avec la référence `env:TELEGRAM_NOC_URL` et
+   envoyer le test.
+7. Chaque opérateur lie son compte dans « Mes notifications » : « Générer un code de liaison »,
+   puis envoyer `/lier CODE` au bot. Les alertes reçues portent alors les boutons d'action, qui
+   agissent avec les droits et le périmètre de ce compte.
+
+Si « Mes notifications » affiche « L'état de la liaison Telegram n'a pas pu être lu », le
+backend ne répond pas sur `/api/v1/moi/telegram` : vérifier qu'il tourne et que les variables
+ci-dessus lui sont bien transmises (`docker compose exec backend sh -c 'env | cut -d= -f1 | grep TELEGRAM'`, qui
+liste les noms sans afficher les valeurs).
 
 ## Différences d'environnement
 
