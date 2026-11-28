@@ -30,7 +30,7 @@ import sn.ept.transdic1.alerting.service.MaintenanceService;
     name = "Maintenances",
     description =
         "Fenêtres pendant lesquelles les alertes d'un site ou d'un équipement sont tracées sans notification."
-            + " Lecture pour tous, planification et annulation pour ADMIN (ADR 0058).")
+            + " Lecture pour tous, planification et annulation pour ADMIN (ADR 0059).")
 @RestController
 @RequestMapping("/api/v1/maintenances")
 public class MaintenanceController {

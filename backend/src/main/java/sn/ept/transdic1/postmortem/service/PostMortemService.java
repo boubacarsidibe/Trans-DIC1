@@ -429,7 +429,7 @@ public class PostMortemService {
                     "Rattachée à la panne racine" + where,
                     e.comment(),
                     e.author());
-            // Journal d'intervention (ADR 0059).
+            // Journal d'intervention (ADR 0060).
             case "NOTE" ->
                 new TimelineEntry(e.at(), "NOTE", "Note" + where, e.comment(), e.author());
             case "LEVEL_ESCALATED" ->

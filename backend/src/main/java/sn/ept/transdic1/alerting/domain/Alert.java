@@ -84,7 +84,7 @@ public class Alert {
   @Column(name = "flapping_since")
   private Instant flappingSince;
 
-  /** Niveau de support courant (1 à 3, ADR 0059) ; nul tant que personne ne l'a fixé. */
+  /** Niveau de support courant (1 à 3, ADR 0060) ; nul tant que personne ne l'a fixé. */
   @Column(name = "current_level")
   private Integer currentLevel;
 

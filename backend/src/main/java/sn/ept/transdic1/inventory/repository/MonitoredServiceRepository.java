@@ -34,7 +34,7 @@ public interface MonitoredServiceRepository extends JpaRepository<MonitoredServi
 
   List<MonitoredService> findByEquipmentIdOrderByName(UUID equipmentId);
 
-  /** Service suivi par l'agent d'un équipement, par son nom (message de l'alerte, ADR 0060). */
+  /** Service suivi par l'agent d'un équipement, par son nom (message de l'alerte, ADR 0061). */
   Optional<MonitoredService> findFirstByEquipmentIdAndNameAndType(
       UUID equipmentId, String name, ServiceType type);
 

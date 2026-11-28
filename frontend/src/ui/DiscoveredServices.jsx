@@ -12,7 +12,7 @@ const START_MODE = {
   UNKNOWN: "Inconnu",
 };
 
-// Une plateforme d'avant l'ADR 0060 ne renvoie que « suivi ».
+// Une plateforme d'avant l'ADR 0061 ne renvoie que « suivi ».
 function status(service) {
   return service.statut ?? (service.suivi ? "SUIVI" : "NON_SUIVI");
 }
@@ -33,7 +33,7 @@ function statusLabel(service) {
 }
 
 /**
- * Services et ports vus par l'agent (ADR 0056, ADR 0060) : état, mode de démarrage, suivi et date du
+ * Services et ports vus par l'agent (ADR 0056, ADR 0061) : état, mode de démarrage, suivi et date du
  * relevé. Les services à démarrage automatique sont suivis d'office ; l'administrateur suit un
  * service manuel en un clic, cesse d'en suivre un (il devient « ignoré ») ou le réactive. Silencieux
  * sans inventaire.

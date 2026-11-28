@@ -39,7 +39,7 @@ function AlertList({ title, alerts, empty }) {
 }
 
 /**
- * Page d'accueil de l'opérateur (ADR 0059) : ses alertes en cours, celles qui attendent à son
+ * Page d'accueil de l'opérateur (ADR 0060) : ses alertes en cours, celles qui attendent à son
  * niveau, celles qu'on lui a escaladées, et sa garde d'astreinte.
  */
 function MyDeskPage() {

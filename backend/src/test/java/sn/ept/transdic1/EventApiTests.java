@@ -213,7 +213,7 @@ class EventApiTests {
 
   @Test
   void lesRèglesParDéfautSontLivréesInactives() throws Exception {
-    // ADR 0058 : les règles d'événements sont réservées à l'administrateur.
+    // ADR 0059 : les règles d'événements sont réservées à l'administrateur.
     call(get(RULES + "?size=100"), viewer).andExpect(status().isForbidden());
     call(get(RULES + "?size=100"), noc).andExpect(status().isForbidden());
     call(get(RULES + "?size=100"), admin)

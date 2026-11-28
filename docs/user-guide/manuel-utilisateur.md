@@ -315,7 +315,7 @@ Le rapport **SLA par site** compare la disponibilité mesurée de chaque site à
 
 ### Mon poste, rôle et niveau
 
-À la connexion, l'opérateur arrive sur **Mon poste** : les alertes **escaladées vers lui**, **ses alertes en cours**, celles qui **attendent à son niveau**, et **sa garde d'astreinte**. En haut de l'écran, un badge rappelle le rôle et le niveau (« Opérateur N1 », « Administrateur », « Lecteur »), d'une couleur par rôle. Le menu de l'opérateur est plus léger : règles, modèles, sécurité, jetons, import et rapports n'y figurent pas (ADR 0058).
+À la connexion, l'opérateur arrive sur **Mon poste** : les alertes **escaladées vers lui**, **ses alertes en cours**, celles qui **attendent à son niveau**, et **sa garde d'astreinte**. En haut de l'écran, un badge rappelle le rôle et le niveau (« Opérateur N1 », « Administrateur », « Lecteur »), d'une couleur par rôle. Le menu de l'opérateur est plus léger : règles, modèles, sécurité, jetons, import et rapports n'y figurent pas (ADR 0059).
 
 Un administrateur peut donner à chaque opérateur un **niveau de support** (N1, N2 ou N3). Un opérateur prend les alertes de son niveau ou d'un niveau inférieur ; un opérateur sans niveau prend tout.
 
@@ -347,13 +347,13 @@ Une alerte regroupée sous une alerte racine se résout en général avec elle :
 
 Sur la fiche d'un équipement équipé d'un agent (onglet de vue d'ensemble), **Services et ports** liste **tous** les services (agent 2.3) avec leur **état**, leur **mode de démarrage**, leur **suivi** et la date du relevé, et les ports TCP en écoute, mis à jour toutes les 5 minutes. Les services système sans intérêt sont masqués (le nombre masqué est indiqué). Le filtre **Afficher** propose « Tous », « Suivis » et « Arrêtés anormalement ».
 
-Les services à **démarrage automatique** vus démarrés sont **suivis d'office** : s'ils s'arrêtent, l'alerte dit « Le service X devrait tourner (démarrage automatique) mais il est arrêté ». Rien n'alerte à la première découverte. L'administrateur suit un service manuel en un clic (**Suivre**), cesse d'en suivre un (**Ne plus suivre** : il devient « ignoré » et n'est plus jamais suivi d'office) ou le **réactive** (ADR 0060).
+Les services à **démarrage automatique** vus démarrés sont **suivis d'office** : s'ils s'arrêtent, l'alerte dit « Le service X devrait tourner (démarrage automatique) mais il est arrêté ». Rien n'alerte à la première découverte. L'administrateur suit un service manuel en un clic (**Suivre**), cesse d'en suivre un (**Ne plus suivre** : il devient « ignoré » et n'est plus jamais suivi d'office) ou le **réactive** (ADR 0061).
 
 **Parc → Dépendances** dit quel service dépend de quel autre (l'ENT dépend de PostgreSQL, PostgreSQL du service postgresql de sa VM). Ajoutez-les une à une, ou importez un fichier CSV d'une ligne par dépendance (`code_equipement;service;code_equipement;service`) : le bilan dit ce qui a été créé et pourquoi chaque ligne écartée l'a été. Une dépendance qui ferait une boucle est refusée. Tout le monde voit la liste ; seul l'administrateur la modifie.
 
 ### Gérer l'inventaire
 
-Depuis l'ADR 0058, l'inventaire (équipements, sites, import CSV, dépendances, suivi des services) est modifié par l'**administrateur** ; l'opérateur le consulte.
+Depuis l'ADR 0059, l'inventaire (équipements, sites, import CSV, dépendances, suivi des services) est modifié par l'**administrateur** ; l'opérateur le consulte.
 
 - **Ajouter un équipement** (page Équipements) : code d'inventaire unique, nom, adresse de gestion, site, type, statut.
 - Les boutons crayon et corbeille modifient ou suppriment un équipement. Toute modification est tracée dans le journal d'audit.
@@ -401,7 +401,7 @@ Mes notifications** comme les autres, avec sa sévérité minimale.
 
 ### Jetons d'API
 
-**Réglages > Jetons d'API** (administrateur, ADR 0058) : créer un jeton pour qu'un autre outil (tableau Grafana, script, ordonnanceur) appelle l'API en votre nom, sans partager votre mot de passe. Le jeton s'utilise dans l'en-tête `Authorization: Bearer <jeton>`, exactement comme un jeton de connexion.
+**Réglages > Jetons d'API** (administrateur, ADR 0059) : créer un jeton pour qu'un autre outil (tableau Grafana, script, ordonnanceur) appelle l'API en votre nom, sans partager votre mot de passe. Le jeton s'utilise dans l'en-tête `Authorization: Bearer <jeton>`, exactement comme un jeton de connexion.
 
 Le secret n'est **affiché qu'une seule fois**, à la création : copiez-le aussitôt, il n'est plus récupérable. La base n'en garde qu'une empreinte.
 
@@ -423,7 +423,7 @@ Quand une alerte (avertissement ou critique) s'ouvre sur un site couvert, hors m
 2. si personne n'a pris l'alerte en charge après **10 minutes** (5 si critique), la personne secondaire est prévenue ;
 3. après 30 minutes (10 si critique), les administrateurs sont prévenus, comme avant.
 
-**Prendre en charge** ou **résoudre** l'alerte arrête la chaîne. Chaque étape apparaît dans l'**Historique** de l'alerte (« Astreinte : awa prévenu(e) (niveau principal) »). La personne d'astreinte est prévenue sur le canal de sa préférence active dans **Mes notifications**, et **par e-mail** si elle n'en a pas réglé (ADR 0059). Il n'y a ni SMS ni appel : choisissez un canal qui sonne sur votre téléphone (application Teams ou Slack, e-mail avec notifications).
+**Prendre en charge** ou **résoudre** l'alerte arrête la chaîne. Chaque étape apparaît dans l'**Historique** de l'alerte (« Astreinte : awa prévenu(e) (niveau principal) »). La personne d'astreinte est prévenue sur le canal de sa préférence active dans **Mes notifications**, et **par e-mail** si elle n'en a pas réglé (ADR 0060). Il n'y a ni SMS ni appel : choisissez un canal qui sonne sur votre téléphone (application Teams ou Slack, e-mail avec notifications).
 
 **Passer sa garde** : un opérateur empêché clique sur **Passer ma garde** dans **Mes gardes**, choisit le collègue qui reprend et confirme. Un remplacement est créé de maintenant à la fin de la garde ; la garde d'origine reste dans l'historique et l'action est tracée dans le journal d'audit. On ne peut passer que ses propres gardes (un administrateur peut passer celles de tous) et pas une garde terminée.
 
@@ -436,7 +436,7 @@ Quand une alerte (avertissement ou critique) s'ouvre sur un site couvert, hors m
 **Administration > Utilisateurs** :
 - **Ajouter un compte** : nom, e-mail, mot de passe d'au moins 12 caractères, rôle ;
 - changer le rôle, **Désactiver** un compte, réinitialiser son **Mot de passe**.
-- **Niveau** d'un opérateur NOC : N1, N2, N3 ou sans niveau (ADR 0059). Il décide quelles alertes il prend et à qui va une escalade ; le changement est tracé dans le journal d'audit.
+- **Niveau** d'un opérateur NOC : N1, N2, N3 ou sans niveau (ADR 0060). Il décide quelles alertes il prend et à qui va une escalade ; le changement est tracé dans le journal d'audit.
 
 Changer le rôle, désactiver un compte ou réinitialiser son mot de passe ferme ses sessions ouvertes, immédiatement : la personne est renvoyée à l'écran de connexion dès sa requête suivante. Le mot de passe saisi à la création ou à la réinitialisation est **temporaire** : la personne doit le changer à sa première connexion. Le transmettre par un canal sûr.
 

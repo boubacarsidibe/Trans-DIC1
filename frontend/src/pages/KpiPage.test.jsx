@@ -89,7 +89,7 @@ describe("KpiPage", () => {
     });
   });
 
-  it("titre « Mes prises en charge » pour un non-administrateur (ADR 0058)", async () => {
+  it("titre « Mes prises en charge » pour un non-administrateur (ADR 0059)", async () => {
     role = "NOC_OPERATOR";
     render(<KpiPage />);
     expect(await screen.findByRole("heading", { name: "Mes prises en charge" })).toBeInTheDocument();

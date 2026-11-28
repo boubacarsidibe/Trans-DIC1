@@ -89,7 +89,7 @@ public class PostMortemController {
               + " alertes prises en charge dans l'objectif, par sévérité, par site, par opérateur"
               + " et par semaine, et MTBF des équipements les plus touchés. Moyenne et médiane"
               + " en minutes. Tous les rôles ; limité au périmètre par site. La ligne par opérateur"
-              + " ne montre à un non-administrateur que ses propres chiffres (ADR 0058). Période"
+              + " ne montre à un non-administrateur que ses propres chiffres (ADR 0059). Période"
               + " d'un an au plus.")
   @ApiResponse(responseCode = "200", description = "Indicateurs calculés")
   @ApiResponse(responseCode = "400", description = "Période invalide", content = @Content)
@@ -104,7 +104,7 @@ public class PostMortemController {
   }
 
   /**
-   * Comparer les opérateurs entre eux est l'affaire de l'administrateur (ADR 0058) : les autres
+   * Comparer les opérateurs entre eux est l'affaire de l'administrateur (ADR 0059) : les autres
    * rôles ne voient, dans la ligne par opérateur, que leurs propres chiffres.
    */
   static ServiceKpiResponse ownFiguresOnly(ServiceKpiResponse r, Authentication authentication) {

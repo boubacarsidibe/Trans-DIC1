@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Moindre privilège (ADR 0058) : chaque endpoint réservé à l'administrateur par cette décision
+ * Moindre privilège (ADR 0059) : chaque endpoint réservé à l'administrateur par cette décision
  * répond 403 à l'opérateur NOC et au lecteur. Les corps sont valides, pour que le refus vienne bien
  * du rôle et non de la validation.
  */

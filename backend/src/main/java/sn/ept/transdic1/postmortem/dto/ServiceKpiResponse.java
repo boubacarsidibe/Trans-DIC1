@@ -24,7 +24,7 @@ public record ServiceKpiResponse(
     List<EquipmentReliability> equipments,
     boolean truncated,
     String method,
-    @Schema(description = "Escalades de niveau (ADR 0059) : taux et délai par niveau de départ")
+    @Schema(description = "Escalades de niveau (ADR 0060) : taux et délai par niveau de départ")
         Escalations escalations) {
 
   /**

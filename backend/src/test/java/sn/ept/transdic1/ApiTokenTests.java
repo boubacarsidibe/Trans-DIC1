@@ -122,7 +122,7 @@ class ApiTokenTests {
 
   @Test
   void lesJetonsDUnOperateurOuDUnLecteurSontRefusesALUsageEtTraces() throws Exception {
-    // Jetons créés avant l'ADR 0058 : ils ne sont pas révoqués, mais refusés.
+    // Jetons créés avant l'ADR 0059 : ils ne sont pas révoqués, mais refusés.
     for (Role role : new Role[] {Role.NOC_OPERATOR, Role.VIEWER}) {
       AppUser user = account("jeton-ancien", role);
       String secret = tokens.create(user.getUsername(), "Ancien script", null).secret();

@@ -19,7 +19,7 @@ const formatDate = (value) =>
 const errorText = (failure, fallback) => failure?.response?.data?.error ?? fallback;
 
 /**
- * Fenêtre d'escalade (ADR 0059), pensée pour moins de dix secondes : quelques cases, une phrase
+ * Fenêtre d'escalade (ADR 0060), pensée pour moins de dix secondes : quelques cases, une phrase
  * obligatoire, un destinataire facultatif. Le récapitulatif, c'est le journal.
  */
 function EscalateDialog({ alert, target, onDone, onClose }) {
@@ -182,7 +182,7 @@ function describe(event) {
 }
 
 /**
- * Journal d'intervention d'une alerte (ADR 0059) : notes datées et signées, entrées automatiques
+ * Journal d'intervention d'une alerte (ADR 0060) : notes datées et signées, entrées automatiques
  * (prise en charge, diagnostic consulté, cause confirmée, action corrective), escalades et renvois.
  */
 function InterventionLog({ alert, events, canAct, onChanged }) {

@@ -108,7 +108,7 @@ describe("page des règles", () => {
     expect(screen.getByText(/retour à 80/)).toBeInTheDocument();
   });
 
-  it("n'ouvre pas les règles à l'opérateur ni au lecteur (ADR 0058)", async () => {
+  it("n'ouvre pas les règles à l'opérateur ni au lecteur (ADR 0059)", async () => {
     for (const role of ["NOC_OPERATOR", "VIEWER"]) {
       mockGets();
       const { unmount } = renderPage(role);

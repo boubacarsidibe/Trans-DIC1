@@ -263,7 +263,7 @@ class PostMortemApiTests {
         .andExpect(jsonPath("$.overall.acknowledged").value(1))
         .andExpect(jsonPath("$.overall.mttaMinutes").value(6.0))
         .andExpect(jsonPath("$.overall.resolved").value(2))
-        // ADR 0058 : un non-administrateur ne voit pas les chiffres des autres opérateurs.
+        // ADR 0059 : un non-administrateur ne voit pas les chiffres des autres opérateurs.
         .andExpect(jsonPath("$.byOperator.length()").value(0))
         .andExpect(jsonPath("$.bySeverity[0].key").value("CRITICAL"))
         .andExpect(jsonPath("$.equipments.length()").value(2));

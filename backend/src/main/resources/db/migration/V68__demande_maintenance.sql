@@ -1,4 +1,4 @@
--- Demande de maintenance (ADR 0058). Planifier une maintenance coupe les notifications : c'est
+-- Demande de maintenance (ADR 0059). Planifier une maintenance coupe les notifications : c'est
 -- reserve a l'administrateur. L'operateur NOC en fait la demande, motivee ; l'administrateur la
 -- valide (la maintenance est alors creee, a son nom) ou la refuse, avec un motif. Table a part :
 -- une demande en attente ne coupe jamais rien.

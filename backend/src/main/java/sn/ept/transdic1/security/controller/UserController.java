@@ -75,7 +75,7 @@ public class UserController {
   @Operation(
       summary = "Fixer le niveau de support d'un opérateur",
       description =
-          "N1, N2 ou N3 (ADR 0059), ou vide pour le retirer. Réservé aux opérateurs NOC : un"
+          "N1, N2 ou N3 (ADR 0060), ou vide pour le retirer. Réservé aux opérateurs NOC : un"
               + " administrateur agit à tous les niveaux, un lecteur à aucun.")
   @ApiResponse(
       responseCode = "400",

@@ -131,7 +131,7 @@ public class AgentController {
   void snapshot(
       @AuthenticationPrincipal AgentPrincipal agent, @Valid @RequestBody AgentSnapshotDto body) {
     snapshots.store(agent.equipmentId(), body);
-    // Services à démarrage automatique : suivis d'office (ADR 0060).
+    // Services à démarrage automatique : suivis d'office (ADR 0061).
     discovery.followAutomatic(agent.equipmentId(), body);
   }
 

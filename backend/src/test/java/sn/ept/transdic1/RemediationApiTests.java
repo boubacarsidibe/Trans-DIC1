@@ -238,7 +238,7 @@ class RemediationApiTests {
             post("/api/v1/actions-correctives/" + job.getId() + "/approbation")
                 .with(user("viewer").roles("VIEWER")))
         .andExpect(status().isForbidden());
-    // ADR 0058 : l'opérateur lance une action autorisée, mais n'approuve ni ne refuse.
+    // ADR 0059 : l'opérateur lance une action autorisée, mais n'approuve ni ne refuse.
     for (String decision : List.of("approbation", "refus")) {
       mockMvc
           .perform(

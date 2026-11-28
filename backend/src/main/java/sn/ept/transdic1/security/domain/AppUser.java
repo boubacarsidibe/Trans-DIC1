@@ -50,7 +50,7 @@ public class AppUser {
   @Column(name = "password_change_required", nullable = false)
   private boolean passwordChangeRequired;
 
-  /** Niveau de support d'un opérateur NOC (1 à 3, ADR 0059), facultatif. */
+  /** Niveau de support d'un opérateur NOC (1 à 3, ADR 0060), facultatif. */
   @Column(name = "support_level")
   private Integer supportLevel;
 

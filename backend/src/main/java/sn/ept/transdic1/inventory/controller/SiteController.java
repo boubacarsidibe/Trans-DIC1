@@ -28,7 +28,7 @@ import sn.ept.transdic1.inventory.service.SiteService;
 
 @Tag(
     name = "Sites",
-    description = "Emplacements regroupant les équipements. Écriture réservée à ADMIN (ADR 0058).")
+    description = "Emplacements regroupant les équipements. Écriture réservée à ADMIN (ADR 0059).")
 @RestController
 @RequestMapping("/api/v1/sites")
 public class SiteController {

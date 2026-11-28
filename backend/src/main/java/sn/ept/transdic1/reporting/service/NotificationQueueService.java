@@ -149,7 +149,7 @@ public class NotificationQueueService {
   }
 
   /**
-   * Changement de niveau d'une alerte (ADR 0059) : chaque destinataire est prévenu sur son canal
+   * Changement de niveau d'une alerte (ADR 0060) : chaque destinataire est prévenu sur son canal
    * (sa préférence active, sinon son e-mail), avec le modèle d'astreinte et un préfixe qui dit ce
    * qui arrive (« [Escalade vers N2] »). Clé d'idempotence par ligne de la chronologie, personne et
    * canal. Retourne les noms des personnes prévenues.
@@ -210,7 +210,7 @@ public class NotificationQueueService {
     if (!scope.allowsUser(user.getId(), siteOf(alert))) {
       return OnCallDelivery.OUT_OF_SCOPE;
     }
-    // La personne d'astreinte est prévenue même sans préférence (ADR 0059) : par e-mail.
+    // La personne d'astreinte est prévenue même sans préférence (ADR 0060) : par e-mail.
     var found = channelOf(user);
     if (found == null) {
       return OnCallDelivery.NO_CHANNEL;

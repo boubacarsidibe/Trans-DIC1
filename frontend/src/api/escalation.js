@@ -1,6 +1,6 @@
 import apiClient from "./client.js";
 
-/** Journal d'intervention, escalade et renvoi (ADR 0059). */
+/** Journal d'intervention, escalade et renvoi (ADR 0060). */
 
 export const ESCALATION_CHECKS = [
   { value: "SERVICE_RESTARTED", label: "Service redémarré" },

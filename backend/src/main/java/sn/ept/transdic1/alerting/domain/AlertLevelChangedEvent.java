@@ -3,7 +3,7 @@ package sn.ept.transdic1.alerting.domain;
 import java.util.UUID;
 
 /**
- * Une alerte change de niveau de support (ADR 0059) : escalade au niveau supérieur, renvoi au
+ * Une alerte change de niveau de support (ADR 0060) : escalade au niveau supérieur, renvoi au
  * niveau inférieur, ou alerte critique montée d'office au plus haut niveau occupé. Le module
  * d'astreinte l'écoute pour choisir les destinataires (astreinte de ce niveau, sinon ses
  * opérateurs, sinon les administrateurs) et les prévenir ; alerting ne connaît ni l'astreinte ni

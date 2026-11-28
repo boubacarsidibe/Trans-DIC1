@@ -162,7 +162,7 @@ class AgentCompletTests {
 
   @Test
   void anAutomaticServiceStoppedSaysItShouldBeRunning() {
-    // ADR 0060 : la règle générique « Service arrêté », message clair pour un service automatique.
+    // ADR 0061 : la règle générique « Service arrêté », message clair pour un service automatique.
     var stopped =
         rules.save(
             new AlertRule(

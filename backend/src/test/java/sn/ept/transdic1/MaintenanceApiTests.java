@@ -176,7 +176,7 @@ class MaintenanceApiTests {
     }
     mockMvc.perform(get(BASE)).andExpect(status().isUnauthorized());
     plan(viewer, onEquipment(in(1), in(2))).andExpect(status().isForbidden());
-    // ADR 0058 : l'opérateur NOC demande une maintenance, il ne la planifie plus.
+    // ADR 0059 : l'opérateur NOC demande une maintenance, il ne la planifie plus.
     plan(noc, onEquipment(in(1), in(2))).andExpect(status().isForbidden());
   }
 

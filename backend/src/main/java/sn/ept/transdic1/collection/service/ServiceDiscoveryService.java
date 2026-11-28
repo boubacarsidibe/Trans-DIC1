@@ -34,7 +34,7 @@ import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 import sn.ept.transdic1.inventory.repository.MonitoredServiceRepository;
 
 /**
- * Services découverts par l'agent et services suivis (ADR 0056, ADR 0060).
+ * Services découverts par l'agent et services suivis (ADR 0056, ADR 0061).
  *
  * <p>Suivre un service crée un service supervisé de type {@code AGENT_SERVICE} : l'agent lit la
  * liste des services suivis de son équipement et remonte leur état dans {@code service.up[nom]},

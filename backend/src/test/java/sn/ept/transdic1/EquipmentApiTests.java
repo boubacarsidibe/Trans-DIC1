@@ -120,7 +120,7 @@ class EquipmentApiTests {
   @Test
   @WithMockUser(roles = "NOC_OPERATOR")
   void unOperateurNocNePeutPasCreerUnEquipement() throws Exception {
-    // ADR 0058 : l'inventaire est réservé à l'administrateur.
+    // ADR 0059 : l'inventaire est réservé à l'administrateur.
     mockMvc
         .perform(
             post("/api/v1/equipements")

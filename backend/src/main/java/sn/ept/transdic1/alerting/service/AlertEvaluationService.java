@@ -327,7 +327,7 @@ public class AlertEvaluationService {
   }
 
   /**
-   * Service suivi par l'agent, à démarrage automatique, vu arrêté (ADR 0060) : le message dit ce
+   * Service suivi par l'agent, à démarrage automatique, vu arrêté (ADR 0061) : le message dit ce
    * qui ne va pas en clair. Un service en démarrage manuel garde le message générique de la règle.
    */
   private String shouldRunMessage(

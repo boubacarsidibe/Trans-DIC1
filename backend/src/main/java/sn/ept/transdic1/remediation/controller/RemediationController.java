@@ -135,7 +135,7 @@ public class RemediationController {
 
   @Operation(
       summary = "Approuver une action corrective",
-      description = "Administrateurs seulement (ADR 0058).")
+      description = "Administrateurs seulement (ADR 0059).")
   @ApiResponse(responseCode = "404", description = "Exécution introuvable", content = @Content)
   @ApiResponse(responseCode = "409", description = "N'attend pas d'approbation", content = @Content)
   @PostMapping("/actions-correctives/{jobId}/approbation")
@@ -146,7 +146,7 @@ public class RemediationController {
 
   @Operation(
       summary = "Refuser une action corrective",
-      description = "Administrateurs seulement (ADR 0058).")
+      description = "Administrateurs seulement (ADR 0059).")
   @ApiResponse(responseCode = "404", description = "Exécution introuvable", content = @Content)
   @ApiResponse(responseCode = "409", description = "N'attend pas d'approbation", content = @Content)
   @PostMapping("/actions-correctives/{jobId}/refus")

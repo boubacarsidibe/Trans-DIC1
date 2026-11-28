@@ -53,7 +53,7 @@ describe("RemediationPanel", () => {
     expect(screen.getByText("nginx redémarré")).toBeInTheDocument();
   });
 
-  it("l'opérateur voit l'attente de décision mais n'approuve pas (ADR 0058)", async () => {
+  it("l'opérateur voit l'attente de décision mais n'approuve pas (ADR 0059)", async () => {
     render(<RemediationPanel alertId="a1" canAct alertOpen />);
     expect(await screen.findByText(/décision d'un administrateur/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Approuver" })).not.toBeInTheDocument();

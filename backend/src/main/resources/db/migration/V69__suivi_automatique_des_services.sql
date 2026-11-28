@@ -1,4 +1,4 @@
--- Suivi automatique des services (ADR 0060). L'agent 2.3 remonte tous les services avec leur mode
+-- Suivi automatique des services (ADR 0061). L'agent 2.3 remonte tous les services avec leur mode
 -- de demarrage ; la plateforme suit d'office ceux qui demarrent automatiquement.
 
 -- 1. Mode de demarrage vu au dernier instantane (AUTO, AUTO_DELAYED, MANUAL, DISABLED, UNKNOWN) et

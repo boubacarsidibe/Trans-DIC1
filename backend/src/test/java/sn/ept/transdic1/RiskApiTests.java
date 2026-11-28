@@ -132,7 +132,7 @@ class RiskApiTests {
   @Test
   @DisplayName("Le classement pour tous ; la fiche du modèle et l'entraînement aux administrateurs")
   void api() throws Exception {
-    // ADR 0058 : le lecteur et l'opérateur voient le classement, pas la fiche du modèle.
+    // ADR 0059 : le lecteur et l'opérateur voient le classement, pas la fiche du modèle.
     mockMvc
         .perform(get("/api/v1/risques").param("limit", "5").with(user("lecteur").roles("VIEWER")))
         .andExpect(status().isOk())

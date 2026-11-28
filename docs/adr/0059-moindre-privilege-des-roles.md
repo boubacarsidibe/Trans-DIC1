@@ -1,4 +1,4 @@
-# ADR 0058 : moindre privilège des rôles
+# ADR 0059 : moindre privilège des rôles
 
 - Statut : accepté
 - Date : 2026-11-27
@@ -60,7 +60,7 @@ réservées ci-dessus.
 
 Planifier une maintenance coupe les notifications : l'opérateur n'en planifie plus, il en **demande**
 une (`POST /maintenances/demandes`), avec une cible, une période, un motif et, s'il y en a une,
-l'alerte d'origine. La demande vit dans une table à part (`maintenance_demand`, V65) : en attente,
+l'alerte d'origine. La demande vit dans une table à part (`maintenance_demand`, V68) : en attente,
 elle ne coupe rien. L'administrateur la **valide** (la maintenance est alors créée à son nom, avec le
 motif et le nom du demandeur) ou la **refuse avec un motif obligatoire**. Les trois étapes sont dans
 l'audit (`MAINTENANCE_REQUESTED`, `MAINTENANCE_REQUEST_APPROVED`, `MAINTENANCE_REQUEST_REFUSED`) et,

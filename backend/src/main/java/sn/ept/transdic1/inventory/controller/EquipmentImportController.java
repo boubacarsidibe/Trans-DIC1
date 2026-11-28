@@ -19,7 +19,7 @@ import sn.ept.transdic1.inventory.service.EquipmentImportService;
     name = "Import de l'inventaire",
     description =
         "Import CSV des équipements (code_inventaire;nom;adresse;type;statut;site) : aperçu puis"
-            + " import des lignes valides. Réservé à ADMIN (ADR 0058).")
+            + " import des lignes valides. Réservé à ADMIN (ADR 0059).")
 @RestController
 @RequestMapping("/api/v1/equipements/import")
 @PreAuthorize("hasRole('ADMIN')")

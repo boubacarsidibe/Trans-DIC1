@@ -468,7 +468,7 @@ class RootCauseApiTests {
             .andReturn()
             .getResponse()
             .getContentAsString();
-    // ADR 0058 : seul l'administrateur saisit les dépendances.
+    // ADR 0059 : seul l'administrateur saisit les dépendances.
     declare(api, db, limitedJwt).andExpect(status().isForbidden());
     declare(api, db, adminJwt).andExpect(status().isCreated());
     declare(ent, api, adminJwt).andExpect(status().isConflict());
@@ -509,7 +509,7 @@ class RootCauseApiTests {
             equipment("vm-b", EquipmentType.VIRTUAL_MACHINE, datacenter),
             "LDAP",
             ServiceType.TCP_PORT);
-    // L'opérateur ne saisit plus de dépendance (ADR 0058) : refus avant même le périmètre.
+    // L'opérateur ne saisit plus de dépendance (ADR 0059) : refus avant même le périmètre.
     declare(mine, theirs, limitedJwt).andExpect(status().isForbidden());
   }
 

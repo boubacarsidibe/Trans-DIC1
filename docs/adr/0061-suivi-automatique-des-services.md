@@ -1,10 +1,10 @@
-# ADR 0060 : suivi automatique des services
+# ADR 0061 : suivi automatique des services
 
 - Statut : accepté
 - Date : 2026-11-28
 - Évolution demandée par les encadrants (supervision des services plus complète)
 - Complète l'[ADR 0056](0056-services-et-cause-racine.md) sans en changer le principe ; s'appuie sur
-  l'[ADR 0058](0058-moindre-privilege-des-roles.md) (suivre, ignorer, réactiver : administrateur)
+  l'[ADR 0059](0059-moindre-privilege-des-roles.md) (suivre, ignorer, réactiver : administrateur)
 
 ## Contexte
 
@@ -71,7 +71,7 @@ commande `systemctl is-active` par paquet de 50 noms.
   instantané.
 - **Fiche de l'équipement.** État, mode de démarrage, suivi (d'office, à la main, ignoré, non suivi),
   date du relevé ; filtres « tous », « suivis », « arrêtés anormalement ». Suivre, ignorer et
-  réactiver sont réservés à l'administrateur (ADR 0058).
+  réactiver sont réservés à l'administrateur (ADR 0059).
 - Les services suivis, d'office ou non, restent des services `AGENT_SERVICE` : ils figurent dans les
   dépendances, la cause racine, l'analyse d'impact et les pages de statut comme avant.
 

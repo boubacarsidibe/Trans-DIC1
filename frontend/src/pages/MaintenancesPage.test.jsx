@@ -167,7 +167,7 @@ describe("page des maintenances", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Maintenance annulée.");
   });
 
-  it("l'opérateur demande une maintenance au lieu de la planifier (ADR 0058)", async () => {
+  it("l'opérateur demande une maintenance au lieu de la planifier (ADR 0059)", async () => {
     mockGets([maintenance()]);
     apiClient.post.mockResolvedValue({ data: { id: "d1", state: "PENDING" } });
     renderPage("NOC_OPERATOR");

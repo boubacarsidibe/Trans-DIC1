@@ -80,7 +80,7 @@ public class MonitoredService {
   @Column(name = "consecutive_failures", nullable = false)
   private int consecutiveFailures;
 
-  /** Service suivi par l'agent : mode de démarrage vu au dernier instantané (ADR 0060). */
+  /** Service suivi par l'agent : mode de démarrage vu au dernier instantané (ADR 0061). */
   @Column(name = "start_mode", length = 16)
   private String startMode;
 

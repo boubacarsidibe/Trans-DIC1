@@ -90,7 +90,7 @@ public class JwtFilter extends OncePerRequestFilter {
     c.doFilter(r, s);
   }
 
-  /** Jeton d'un opérateur ou d'un lecteur, créé avant l'ADR 0058 : refus explicite. */
+  /** Jeton d'un opérateur ou d'un lecteur, créé avant l'ADR 0059 : refus explicite. */
   private static void apiTokenAdminOnly(HttpServletResponse s) throws IOException {
     s.setStatus(HttpServletResponse.SC_FORBIDDEN);
     s.setContentType(MediaType.APPLICATION_JSON_VALUE);

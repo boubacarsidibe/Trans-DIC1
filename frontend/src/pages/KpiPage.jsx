@@ -63,7 +63,7 @@ function FiguresTable({ caption, groups }) {
  * (MTTR), part dans l'objectif, tendance par semaine et fiabilité (MTBF) des équipements.
  */
 function KpiPage() {
-  // ADR 0058 : seul l'administrateur compare les opérateurs ; les autres voient leurs chiffres.
+  // ADR 0059 : seul l'administrateur compare les opérateurs ; les autres voient leurs chiffres.
   const { role } = useAuth();
   const operatorTitle =
     role === "ADMIN" ? "Prises en charge par opérateur" : "Mes prises en charge";

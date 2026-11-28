@@ -117,7 +117,7 @@ describe("page des événements", () => {
     renderPage();
     const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(within(nav).getByRole("link", { name: "Événements" })).toHaveAttribute("href", "/evenements");
-    // ADR 0058 : les règles d'événements ne figurent que dans le menu de l'administrateur.
+    // ADR 0059 : les règles d'événements ne figurent que dans le menu de l'administrateur.
     expect(within(nav).queryByRole("link", { name: "Règles d'événements" })).not.toBeInTheDocument();
   });
 

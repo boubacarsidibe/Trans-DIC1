@@ -106,7 +106,7 @@ describe("page des règles d'événements", () => {
     expect(screen.getByText("Désactivée")).toBeInTheDocument();
   });
 
-  it("n'ouvre pas les règles d'événements à l'opérateur ni au lecteur (ADR 0058)", async () => {
+  it("n'ouvre pas les règles d'événements à l'opérateur ni au lecteur (ADR 0059)", async () => {
     for (const role of ["NOC_OPERATOR", "VIEWER"]) {
       mockGets();
       const { unmount } = renderPage(role);

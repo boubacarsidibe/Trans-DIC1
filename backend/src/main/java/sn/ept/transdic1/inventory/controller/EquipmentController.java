@@ -17,7 +17,7 @@ import sn.ept.transdic1.inventory.service.EquipmentService;
 
 @Tag(
     name = "Équipements",
-    description = "Inventaire des équipements supervisés. Écriture réservée à ADMIN (ADR 0058).")
+    description = "Inventaire des équipements supervisés. Écriture réservée à ADMIN (ADR 0059).")
 @RestController
 @RequestMapping("/api/v1/equipements")
 public class EquipmentController {

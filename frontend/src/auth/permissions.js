@@ -15,7 +15,7 @@ export function canAdministerAlerts(role) {
 }
 
 // Confort d'affichage uniquement : le contrôle réel reste côté serveur.
-// Moindre privilège (ADR 0058) : parc, sites, import, dépendances et suivi des services sont
+// Moindre privilège (ADR 0059) : parc, sites, import, dépendances et suivi des services sont
 // réservés à l'administrateur.
 export function canManageEquipment(role) {
   return role === ROLES.ADMIN;

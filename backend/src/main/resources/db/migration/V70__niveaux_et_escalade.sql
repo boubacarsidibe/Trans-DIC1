@@ -1,4 +1,4 @@
--- Niveaux de support et escalade traçable (ADR 0059).
+-- Niveaux de support et escalade traçable (ADR 0060).
 
 -- 1. Niveau de support facultatif d'un operateur NOC (1 = N1, 2 = N2, 3 = N3), fixe par
 --    l'administrateur. Vide : l'operateur n'a pas de niveau, et un niveau sans personne est saute.

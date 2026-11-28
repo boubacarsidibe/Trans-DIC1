@@ -34,7 +34,7 @@ public class DiagnosticController {
       sn.ept.transdic1.alerting.service.AlertLevelService journal) {
     this.service = service;
     this.confirmations = confirmations;
-    // Journal d'intervention (ADR 0059) : diagnostic consulté et cause confirmée.
+    // Journal d'intervention (ADR 0060) : diagnostic consulté et cause confirmée.
     this.journal = journal;
   }
 

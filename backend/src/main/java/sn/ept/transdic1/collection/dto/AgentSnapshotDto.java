@@ -12,7 +12,7 @@ import java.util.List;
  * Inventaire et top des processus envoyés par l'agent. Noms de processus seulement, jamais de ligne
  * de commande : elle contient souvent des mots de passe. Depuis l'agent 2.2 (ADR 0056), les
  * services système actifs et les ports TCP en écoute, absents d'un agent plus ancien ; depuis
- * l'agent 2.3 (ADR 0060), tous les services avec leur état et leur mode de démarrage.
+ * l'agent 2.3 (ADR 0061), tous les services avec leur état et leur mode de démarrage.
  */
 public record AgentSnapshotDto(
     @NotBlank @Size(max = 255) String hostname,

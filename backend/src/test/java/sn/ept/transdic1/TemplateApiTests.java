@@ -156,7 +156,7 @@ class TemplateApiTests {
 
   @Test
   void theAdministratorReadsTheCatalogueWithFilters() throws Exception {
-    // ADR 0058 : le catalogue des modèles est réservé à l'administrateur.
+    // ADR 0059 : le catalogue des modèles est réservé à l'administrateur.
     call(get("/api/v1/modeles"), reader).andExpect(status().isForbidden());
     call(get("/api/v1/modeles"), noc).andExpect(status().isForbidden());
     call(get("/api/v1/modeles/linux-net-snmp"), noc).andExpect(status().isForbidden());

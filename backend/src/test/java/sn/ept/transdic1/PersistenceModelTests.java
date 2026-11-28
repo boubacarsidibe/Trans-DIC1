@@ -327,7 +327,7 @@ class PersistenceModelTests {
             "ServiceDependency",
             // Redémarrage forcé d'une VM, sur approbation (ADR 0057).
             "HypervisorAction",
-            // Demande de maintenance d'un opérateur, décidée par un administrateur (ADR 0058).
+            // Demande de maintenance d'un opérateur, décidée par un administrateur (ADR 0059).
             "MaintenanceDemand")
         .hasSize(60);
   }

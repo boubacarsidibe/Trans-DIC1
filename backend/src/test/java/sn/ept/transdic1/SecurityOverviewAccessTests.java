@@ -11,7 +11,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** Écran Sécurité : réservé à l'administrateur (ADR 0058). */
+/** Écran Sécurité : réservé à l'administrateur (ADR 0059). */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")

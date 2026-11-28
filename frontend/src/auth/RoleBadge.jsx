@@ -13,7 +13,7 @@ export function roleBadgeText(role, level) {
   return ROLE_TEXT[role] ?? role ?? "";
 }
 
-/** Niveau de support du compte connecté (ADR 0059), lu une fois par /auth/moi ; nul sinon. */
+/** Niveau de support du compte connecté (ADR 0060), lu une fois par /auth/moi ; nul sinon. */
 export function useSupportLevel(role) {
   const [level, setLevel] = useState(null);
   useEffect(() => {
@@ -31,7 +31,7 @@ export function useSupportLevel(role) {
   return role === "NOC_OPERATOR" ? level : null;
 }
 
-/** Badge du rôle et du niveau, d'une couleur par rôle, en haut de l'écran (ADR 0058, 0059). */
+/** Badge du rôle et du niveau, d'une couleur par rôle, en haut de l'écran (ADR 0059, 0060). */
 function RoleBadge({ role, level }) {
   if (!role) return null;
   const tone = { ADMIN: "role-admin", NOC_OPERATOR: "role-operator", VIEWER: "role-viewer" }[role];

@@ -39,7 +39,7 @@ public class AlertEvent {
   @Column(name = "occurred_at", nullable = false)
   private Instant occurredAt;
 
-  /** Escalade ou renvoi (ADR 0059) : niveau de départ et d'arrivée. */
+  /** Escalade ou renvoi (ADR 0060) : niveau de départ et d'arrivée. */
   @Column(name = "from_level")
   private Integer fromLevel;
 

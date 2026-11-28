@@ -136,7 +136,7 @@ class SiteApiTests {
       call("GET", jwt, BASE, null).andExpect(status().isOk());
     }
     call("GET", null, BASE, null).andExpect(status().isUnauthorized());
-    // ADR 0058 : l'opérateur NOC lit les sites mais ne les modifie plus.
+    // ADR 0059 : l'opérateur NOC lit les sites mais ne les modifie plus.
     for (String jwt : new String[] {noc, viewer}) {
       call("POST", jwt, BASE, site("B" + suffix, "Interdit")).andExpect(status().isForbidden());
       call("PUT", jwt, BASE + "/" + id, site("A" + suffix, "Interdit"))

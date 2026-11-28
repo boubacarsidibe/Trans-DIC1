@@ -26,7 +26,7 @@ import sn.ept.transdic1.alerting.service.MaintenanceDemandService;
     name = "Demandes de maintenance",
     description =
         "L'opérateur NOC demande une maintenance ; l'administrateur la valide (elle est alors"
-            + " planifiée) ou la refuse avec un motif (ADR 0058).")
+            + " planifiée) ou la refuse avec un motif (ADR 0059).")
 @RestController
 @RequestMapping("/api/v1/maintenances/demandes")
 public class MaintenanceDemandController {

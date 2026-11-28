@@ -19,7 +19,7 @@ function localInput(date) {
  */
 function ImpactPanel({ equipmentId, onClose }) {
   const { role } = useAuth();
-  // ADR 0058 : l'administrateur planifie ; l'opérateur NOC en fait la demande.
+  // ADR 0059 : l'administrateur planifie ; l'opérateur NOC en fait la demande.
   const canPlan = role === "ADMIN";
   const canRequest = role === "NOC_OPERATOR";
   const [data, setData] = useState(null);

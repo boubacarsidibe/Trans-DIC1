@@ -40,7 +40,7 @@ public class ServiceKpiService {
 
   @Transactional(readOnly = true)
   /**
-   * Escalades de niveau (ADR 0059) : part des alertes escaladées au moins une fois, et, par niveau
+   * Escalades de niveau (ADR 0060) : part des alertes escaladées au moins une fois, et, par niveau
    * de départ, le nombre d'escalades et le délai médian passé à ce niveau avant d'escalader.
    */
   ServiceKpiResponse.Escalations escalations(List<KpiAlertRow> rows) {

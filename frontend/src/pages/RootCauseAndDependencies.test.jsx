@@ -116,7 +116,7 @@ describe("services découverts", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("montre état, mode de démarrage, suivi et filtre les arrêts anormaux (ADR 0060)", async () => {
+  it("montre état, mode de démarrage, suivi et filtre les arrêts anormaux (ADR 0061)", async () => {
     apiClient.get.mockResolvedValue({
       data: {
         recuLe: "2026-11-26T10:00:00Z",

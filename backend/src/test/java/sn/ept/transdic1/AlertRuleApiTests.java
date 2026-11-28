@@ -177,7 +177,7 @@ class AlertRuleApiTests {
 
     send("GET", admin, BASE + "/" + id, null).andExpect(status().isOk());
     send("GET", admin, BASE, null).andExpect(status().isOk());
-    // ADR 0058 : les règles ne sont plus lisibles par l'opérateur ni par le lecteur.
+    // ADR 0059 : les règles ne sont plus lisibles par l'opérateur ni par le lecteur.
     for (String jwt : new String[] {noc, viewer}) {
       send("GET", jwt, BASE + "/" + id, null).andExpect(status().isForbidden());
       send("GET", jwt, BASE, null).andExpect(status().isForbidden());

@@ -28,7 +28,7 @@ import sn.ept.transdic1.inventory.service.ServiceDependencyService;
     name = "Dépendances des services",
     description =
         "Un service dépend d'un autre service : chaîne parcourue par la recherche de cause racine"
-            + " (ADR 0056). Lecture pour tous, saisie pour les administrateurs (ADR 0058).")
+            + " (ADR 0056). Lecture pour tous, saisie pour les administrateurs (ADR 0059).")
 @RestController
 @RequestMapping("/api/v1/dependances")
 public class ServiceDependencyController {

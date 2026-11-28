@@ -35,7 +35,7 @@ public class RiskController {
       description =
           "Probabilité de panne (perte de collecte ou alerte critique) dans les 24 heures, avec les"
               + " trois faits qui la poussent le plus. Tous les rôles ; limité au périmètre par"
-              + " site. La fiche du modèle n'y figure que pour un administrateur (ADR 0058).")
+              + " site. La fiche du modèle n'y figure que pour un administrateur (ADR 0059).")
   @GetMapping
   public RiskOverview overview(
       @RequestParam(defaultValue = "10") int limit, Authentication authentication) {
@@ -50,7 +50,7 @@ public class RiskController {
       summary = "Fiche du modèle de risque",
       description =
           "Poids de chaque variable (appris et initial), facteur de risque, volume d'apprentissage"
-              + " et scores d'évaluation sur la dernière semaine. Administrateurs (ADR 0058).")
+              + " et scores d'évaluation sur la dernière semaine. Administrateurs (ADR 0059).")
   @GetMapping("/modele")
   @PreAuthorize("hasRole('ADMIN')")
   public ModelCard model() {

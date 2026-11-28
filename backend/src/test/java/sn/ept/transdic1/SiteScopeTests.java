@@ -132,7 +132,7 @@ class SiteScopeTests {
         .andExpect(jsonPath("$.content[*].id", Matchers.contains(siteA.getId().toString())));
     call(get("/api/v1/sites/" + siteB.getId()), noc).andExpect(status().isNotFound());
 
-    // ADR 0058 : l'opérateur ne modifie plus l'inventaire, même dans son périmètre.
+    // ADR 0059 : l'opérateur ne modifie plus l'inventaire, même dans son périmètre.
     call(post("/api/v1/equipements").content(equipmentJson("C", siteB, 13)), noc)
         .andExpect(status().isForbidden());
     call(

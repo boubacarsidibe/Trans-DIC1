@@ -1,11 +1,11 @@
-# ADR 0059 : niveaux de support et escalade traçable
+# ADR 0060 : niveaux de support et escalade traçable
 
 - Statut : accepté
 - Date : 2026-11-28
 - Évolution demandée par les encadrants (niveaux d'escalade avec traçabilité)
 - Complète l'[ADR 0025](0025-astreinte.md) (astreinte) sans en changer la chaîne en temps, et les
   ADR [0007](0007-email-notifications.md) et [0008](0008-events-outbox-channels.md) (notifications) ;
-  s'appuie sur l'[ADR 0058](0058-moindre-privilege-des-roles.md) ; respecte l'[ADR
+  s'appuie sur l'[ADR 0059](0059-moindre-privilege-des-roles.md) ; respecte l'[ADR
   0018](0018-perimetre-par-site.md)
 
 ## Contexte

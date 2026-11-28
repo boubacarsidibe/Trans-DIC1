@@ -90,7 +90,7 @@ const SECTIONS = [
   },
   {
     title: "Réglages",
-    // Le lecteur n'a rien à régler : ni la section, ni ses pages (ADR 0058).
+    // Le lecteur n'a rien à régler : ni la section, ni ses pages (ADR 0059).
     roles: ["ADMIN", "NOC_OPERATOR"],
     links: [
       { to: "/regles", label: "Règles", icon: SlidersHorizontal, roles: ["ADMIN"] },

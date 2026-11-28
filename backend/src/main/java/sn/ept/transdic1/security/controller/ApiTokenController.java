@@ -34,7 +34,7 @@ import sn.ept.transdic1.security.service.ApiTokenService;
     description = "Jetons personnels pour appeler l'API depuis un autre outil.")
 @RestController
 @RequestMapping("/api/v1/jetons")
-// Jetons d'API réservés aux administrateurs (ADR 0058) ; les anciens jetons d'un autre rôle
+// Jetons d'API réservés aux administrateurs (ADR 0059) ; les anciens jetons d'un autre rôle
 // sont refusés à l'usage (voir ApiTokenService.authenticate).
 @PreAuthorize("hasRole('ADMIN')")
 public class ApiTokenController {

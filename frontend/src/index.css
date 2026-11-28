@@ -281,7 +281,7 @@ code {
   color: #8ea2bd;
 }
 
-/* Badge du rôle et du niveau (ADR 0058, 0059) : une couleur par rôle. */
+/* Badge du rôle et du niveau (ADR 0059, 0060) : une couleur par rôle. */
 .role-badge {
   display: inline-flex;
   align-items: center;

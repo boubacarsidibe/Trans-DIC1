@@ -243,7 +243,7 @@ class EquipmentImportApiTests {
 
   @Test
   void reserveALAdministrateur() throws Exception {
-    // ADR 0058 : l'opérateur NOC ne modifie plus l'inventaire.
+    // ADR 0059 : l'opérateur NOC ne modifie plus l'inventaire.
     for (String jwt : new String[] {noc, viewer}) {
       send("/apercu", jwt, sample()).andExpect(status().isForbidden());
       send("", jwt, sample()).andExpect(status().isForbidden());

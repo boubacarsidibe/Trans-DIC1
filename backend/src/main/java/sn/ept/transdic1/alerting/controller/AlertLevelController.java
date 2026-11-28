@@ -27,7 +27,7 @@ import sn.ept.transdic1.alerting.service.AlertLevelService;
     name = "Escalade",
     description =
         "Journal d'intervention, escalade au niveau supérieur et renvoi au niveau inférieur (ADR"
-            + " 0059). Opérateurs NOC et administrateurs ; un opérateur n'agit que sur les alertes"
+            + " 0060). Opérateurs NOC et administrateurs ; un opérateur n'agit que sur les alertes"
             + " de son niveau ou d'un niveau inférieur.")
 @RestController
 @RequestMapping("/api/v1/alertes")
@@ -42,7 +42,7 @@ public class AlertLevelController {
       summary = "Mon poste",
       description =
           "Mes alertes en cours, celles qui attendent à mon niveau et celles qu'on m'a escaladées"
-              + " ou renvoyées (ADR 0059).")
+              + " ou renvoyées (ADR 0060).")
   @GetMapping("/mon-poste")
   @PreAuthorize("hasAnyRole('ADMIN','NOC_OPERATOR')")
   public sn.ept.transdic1.alerting.dto.AlertLevelDtos.MyDesk myDesk(Authentication auth) {

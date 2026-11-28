@@ -480,7 +480,7 @@ export interface paths {
         put?: never;
         /**
          * Fixer le niveau de support d'un opérateur
-         * @description N1, N2 ou N3 (ADR 0059), ou vide pour le retirer. Réservé aux opérateurs NOC : un administrateur agit à tous les niveaux, un lecteur à aucun.
+         * @description N1, N2 ou N3 (ADR 0060), ou vide pour le retirer. Réservé aux opérateurs NOC : un administrateur agit à tous les niveaux, un lecteur à aucun.
          */
         post: operations["setSupportLevel"];
         delete?: never;
@@ -2037,7 +2037,7 @@ export interface paths {
         put?: never;
         /**
          * Refuser une action corrective
-         * @description Administrateurs seulement (ADR 0058).
+         * @description Administrateurs seulement (ADR 0059).
          */
         post: operations["reject_2"];
         delete?: never;
@@ -2057,7 +2057,7 @@ export interface paths {
         put?: never;
         /**
          * Approuver une action corrective
-         * @description Administrateurs seulement (ADR 0058).
+         * @description Administrateurs seulement (ADR 0059).
          */
         post: operations["approve_2"];
         delete?: never;
@@ -2212,7 +2212,7 @@ export interface paths {
         };
         /**
          * Équipements les plus à risque
-         * @description Probabilité de panne (perte de collecte ou alerte critique) dans les 24 heures, avec les trois faits qui la poussent le plus. Tous les rôles ; limité au périmètre par site. La fiche du modèle n'y figure que pour un administrateur (ADR 0058).
+         * @description Probabilité de panne (perte de collecte ou alerte critique) dans les 24 heures, avec les trois faits qui la poussent le plus. Tous les rôles ; limité au périmètre par site. La fiche du modèle n'y figure que pour un administrateur (ADR 0059).
          */
         get: operations["overview_3"];
         put?: never;
@@ -2232,7 +2232,7 @@ export interface paths {
         };
         /**
          * Fiche du modèle de risque
-         * @description Poids de chaque variable (appris et initial), facteur de risque, volume d'apprentissage et scores d'évaluation sur la dernière semaine. Administrateurs (ADR 0058).
+         * @description Poids de chaque variable (appris et initial), facteur de risque, volume d'apprentissage et scores d'évaluation sur la dernière semaine. Administrateurs (ADR 0059).
          */
         get: operations["model"];
         put?: never;
@@ -2507,7 +2507,7 @@ export interface paths {
         };
         /**
          * Indicateurs de service du NOC
-         * @description MTTA (délai moyen de prise en charge), MTTR (délai moyen de résolution), part des alertes prises en charge dans l'objectif, par sévérité, par site, par opérateur et par semaine, et MTBF des équipements les plus touchés. Moyenne et médiane en minutes. Tous les rôles ; limité au périmètre par site. La ligne par opérateur ne montre à un non-administrateur que ses propres chiffres (ADR 0058). Période d'un an au plus.
+         * @description MTTA (délai moyen de prise en charge), MTTR (délai moyen de résolution), part des alertes prises en charge dans l'objectif, par sévérité, par site, par opérateur et par semaine, et MTBF des équipements les plus touchés. Moyenne et médiane en minutes. Tous les rôles ; limité au périmètre par site. La ligne par opérateur ne montre à un non-administrateur que ses propres chiffres (ADR 0059). Période d'un an au plus.
          */
         get: operations["serviceKpis"];
         put?: never;
@@ -3228,7 +3228,7 @@ export interface paths {
         };
         /**
          * Mon poste
-         * @description Mes alertes en cours, celles qui attendent à mon niveau et celles qu'on m'a escaladées ou renvoyées (ADR 0059).
+         * @description Mes alertes en cours, celles qui attendent à mon niveau et celles qu'on m'a escaladées ou renvoyées (ADR 0060).
          */
         get: operations["myDesk"];
         put?: never;
@@ -4556,7 +4556,7 @@ export interface components {
             flappingSince?: string;
             /**
              * Format: int32
-             * @description Niveau de support courant (1 à 3, ADR 0059) ; nul si aucun.
+             * @description Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun.
              */
             currentLevel?: number;
         };
@@ -5303,7 +5303,7 @@ export interface components {
             equipments?: components["schemas"]["EquipmentReliability"][];
             truncated?: boolean;
             method?: string;
-            /** @description Escalades de niveau (ADR 0059) : taux et délai par niveau de départ */
+            /** @description Escalades de niveau (ADR 0060) : taux et délai par niveau de départ */
             escalations?: components["schemas"]["Escalations"];
         };
         Week: {

@@ -71,7 +71,7 @@ function App() {
           <Route path="/rapports" element={<ReportsPage />} />
           <Route path="/evenements" element={<EventsPage />} />
           <Route path="/trafic" element={<TrafficPage />} />
-          {/* Moindre privilège (ADR 0058) : réservé à l'administrateur, comme côté serveur. */}
+          {/* Moindre privilège (ADR 0059) : réservé à l'administrateur, comme côté serveur. */}
           <Route element={<ProtectedRoute roles={["ADMIN", "NOC_OPERATOR"]} />}>
             <Route path="/mon-poste" element={<MyDeskPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />

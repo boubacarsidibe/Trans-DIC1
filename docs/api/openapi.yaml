@@ -26,10 +26,10 @@ tags:
 - name: Maintenances
   description: "Fenêtres pendant lesquelles les alertes d'un site ou d'un équipement\
     \ sont tracées sans notification. Lecture pour tous, planification et annulation\
-    \ pour ADMIN (ADR 0058)."
+    \ pour ADMIN (ADR 0059)."
 - name: Import de l'inventaire
   description: "Import CSV des équipements (code_inventaire;nom;adresse;type;statut;site)\
-    \ : aperçu puis import des lignes valides. Réservé à ADMIN (ADR 0058)."
+    \ : aperçu puis import des lignes valides. Réservé à ADMIN (ADR 0059)."
 - name: Statut public
   description: "Lecture sans connexion d'une page de statut publique et active (ADR\
     \ 0026). Limitée par adresse IP, mise en cache 30 s, sans aucune donnée technique\
@@ -46,11 +46,11 @@ tags:
     \ agent par lui-même : il reçoit en retour son jeton personnel (ADR 0054)."
 - name: Équipements
   description: Inventaire des équipements supervisés. Écriture réservée à ADMIN (ADR
-    0058).
+    0059).
 - name: Dépendances des services
   description: "Un service dépend d'un autre service : chaîne parcourue par la recherche\
     \ de cause racine (ADR 0056). Lecture pour tous, saisie pour les administrateurs\
-    \ (ADR 0058)."
+    \ (ADR 0059)."
 - name: Authentification
   description: Jeton d'accès (corps de la réponse) et jeton de renouvellement (cookie
     HttpOnly).
@@ -112,13 +112,13 @@ tags:
   description: "Connexion, renouvellement, mot de passe et double authentification."
 - name: Escalade
   description: "Journal d'intervention, escalade au niveau supérieur et renvoi au\
-    \ niveau inférieur (ADR 0059). Opérateurs NOC et administrateurs ; un opérateur\
+    \ niveau inférieur (ADR 0060). Opérateurs NOC et administrateurs ; un opérateur\
     \ n'agit que sur les alertes de son niveau ou d'un niveau inférieur."
 - name: Temps réel
   description: Flux d'événements serveur (SSE) pour rafraîchir les écrans.
 - name: Demandes de maintenance
   description: L'opérateur NOC demande une maintenance ; l'administrateur la valide
-    (elle est alors planifiée) ou la refuse avec un motif (ADR 0058).
+    (elle est alors planifiée) ou la refuse avec un motif (ADR 0059).
 - name: Proxys de collecte
   description: "Enregistrement par un administrateur du relais de collecte d'un site,\
     \ et réception de ses lots de mesures, tampon hors ligne compris (jeton de proxy)."
@@ -148,7 +148,7 @@ tags:
     \ 0021). Lecture pour tous les rôles, limitée au périmètre d'accès par site."
 - name: Sites
   description: Emplacements regroupant les équipements. Écriture réservée à ADMIN
-    (ADR 0058).
+    (ADR 0059).
 - name: Vue d'ensemble
   description: Chiffres clés du tableau de bord.
 - name: Trafic
@@ -1844,7 +1844,7 @@ paths:
       tags:
       - Utilisateurs
       summary: Fixer le niveau de support d'un opérateur
-      description: "N1, N2 ou N3 (ADR 0059), ou vide pour le retirer. Réservé aux\
+      description: "N1, N2 ou N3 (ADR 0060), ou vide pour le retirer. Réservé aux\
         \ opérateurs NOC : un administrateur agit à tous les niveaux, un lecteur à\
         \ aucun."
       operationId: setSupportLevel
@@ -5309,7 +5309,7 @@ paths:
       tags:
       - Actions correctives
       summary: Refuser une action corrective
-      description: Administrateurs seulement (ADR 0058).
+      description: Administrateurs seulement (ADR 0059).
       operationId: reject_2
       parameters:
       - name: jobId
@@ -5340,7 +5340,7 @@ paths:
       tags:
       - Actions correctives
       summary: Approuver une action corrective
-      description: Administrateurs seulement (ADR 0058).
+      description: Administrateurs seulement (ADR 0059).
       operationId: approve_2
       parameters:
       - name: jobId
@@ -5595,7 +5595,7 @@ paths:
       description: "Probabilité de panne (perte de collecte ou alerte critique) dans\
         \ les 24 heures, avec les trois faits qui la poussent le plus. Tous les rô\
         les ; limité au périmètre par site. La fiche du modèle n'y figure que pour\
-        \ un administrateur (ADR 0058)."
+        \ un administrateur (ADR 0059)."
       operationId: overview_3
       parameters:
       - name: limit
@@ -5631,7 +5631,7 @@ paths:
       summary: Fiche du modèle de risque
       description: "Poids de chaque variable (appris et initial), facteur de risque,\
         \ volume d'apprentissage et scores d'évaluation sur la dernière semaine. Administrateurs\
-        \ (ADR 0058)."
+        \ (ADR 0059)."
       operationId: model
       responses:
         "200":
@@ -6175,7 +6175,7 @@ paths:
         , par site, par opérateur et par semaine, et MTBF des équipements les plus\
         \ touchés. Moyenne et médiane en minutes. Tous les rôles ; limité au périmè\
         tre par site. La ligne par opérateur ne montre à un non-administrateur que\
-        \ ses propres chiffres (ADR 0058). Période d'un an au plus."
+        \ ses propres chiffres (ADR 0059). Période d'un an au plus."
       operationId: serviceKpis
       parameters:
       - name: from
@@ -7583,7 +7583,7 @@ paths:
       - Escalade
       summary: Mon poste
       description: "Mes alertes en cours, celles qui attendent à mon niveau et celles\
-        \ qu'on m'a escaladées ou renvoyées (ADR 0059)."
+        \ qu'on m'a escaladées ou renvoyées (ADR 0060)."
       operationId: myDesk
       responses:
         "200":
@@ -10505,7 +10505,7 @@ components:
         currentLevel:
           type: integer
           format: int32
-          description: "Niveau de support courant (1 à 3, ADR 0059) ; nul si aucun."
+          description: "Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun."
     EscalationRequest:
       type: object
       properties:
@@ -11962,7 +11962,7 @@ components:
           type: string
         escalations:
           $ref: "#/components/schemas/Escalations"
-          description: "Escalades de niveau (ADR 0059) : taux et délai par niveau\
+          description: "Escalades de niveau (ADR 0060) : taux et délai par niveau\
             \ de départ"
     Week:
       type: object

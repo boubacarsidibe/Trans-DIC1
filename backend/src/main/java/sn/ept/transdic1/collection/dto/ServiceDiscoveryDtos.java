@@ -11,7 +11,7 @@ public final class ServiceDiscoveryDtos {
   private ServiceDiscoveryDtos() {}
 
   /**
-   * Un service de la machine (ADR 0060) : état (ACTIF, ARRETE, ou nul si l'agent ne le dit pas),
+   * Un service de la machine (ADR 0061) : état (ACTIF, ARRETE, ou nul si l'agent ne le dit pas),
    * mode de démarrage, statut de suivi (SUIVI, IGNORE, NON_SUIVI), arrêt anormal (démarrage
    * automatique mais arrêté) et date du relevé.
    */

@@ -161,7 +161,7 @@ public class ApiTokenService {
    * révoqué, expiré, ou si son propriétaire est désactivé. La date de dernière utilisation est mise
    * à jour, ce qui permet de repérer les jetons oubliés.
    *
-   * <p>Les jetons d'API sont réservés aux administrateurs (ADR 0058). Un jeton créé avant par un
+   * <p>Les jetons d'API sont réservés aux administrateurs (ADR 0059). Un jeton créé avant par un
    * opérateur ou un lecteur n'est pas révoqué (la décision reste réversible) : il est refusé à
    * l'usage ({@code allowed = false}) et le refus est tracé dans l'audit.
    */

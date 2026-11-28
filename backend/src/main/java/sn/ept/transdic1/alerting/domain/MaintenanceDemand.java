@@ -8,7 +8,7 @@ import sn.ept.transdic1.inventory.domain.Site;
 import sn.ept.transdic1.security.domain.AppUser;
 
 /**
- * Demande de maintenance (ADR 0058) : l'opérateur NOC la fait, l'administrateur la valide ou la
+ * Demande de maintenance (ADR 0059) : l'opérateur NOC la fait, l'administrateur la valide ou la
  * refuse. Tant qu'elle attend, elle ne coupe aucune notification.
  */
 @Entity

@@ -38,7 +38,7 @@ import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
 
 /**
- * Niveaux de support et journal d'intervention (ADR 0059).
+ * Niveaux de support et journal d'intervention (ADR 0060).
  *
  * <p>Un opérateur NOC peut avoir un niveau (N1, N2, N3) ; une alerte a un niveau courant. Un
  * opérateur prend les alertes de son niveau ou d'un niveau inférieur ; un opérateur sans niveau et

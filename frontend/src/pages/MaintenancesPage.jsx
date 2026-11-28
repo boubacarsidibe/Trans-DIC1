@@ -135,7 +135,7 @@ function MaintenanceForm({
 }
 
 /**
- * Demandes de maintenance (ADR 0058). L'administrateur voit celles qui attendent et les valide ou
+ * Demandes de maintenance (ADR 0059). L'administrateur voit celles qui attendent et les valide ou
  * les refuse avec un motif ; l'opérateur suit les siennes et leur décision.
  */
 function DemandsPanel({ demands, canDecide, onDecided }) {

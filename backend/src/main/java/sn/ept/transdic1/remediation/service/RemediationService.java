@@ -590,7 +590,7 @@ public class RemediationService {
   }
 
   /**
-   * Journal d'intervention (ADR 0059) : l'action corrective et son résultat s'inscrivent dans la
+   * Journal d'intervention (ADR 0060) : l'action corrective et son résultat s'inscrivent dans la
    * chronologie de l'alerte, sans auteur (le nom de qui l'a lancée est dans le texte).
    */
   private void timeline(UUID alertId, String text) {

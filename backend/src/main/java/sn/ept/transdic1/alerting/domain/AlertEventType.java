@@ -13,7 +13,7 @@ public enum AlertEventType {
   DELETED,
   ESCALATED,
   CORRELATED,
-  /** Note datée et signée du journal d'intervention (ADR 0059). */
+  /** Note datée et signée du journal d'intervention (ADR 0060). */
   NOTE,
   /** Escalade manuelle au niveau supérieur, avec cases cochées, phrase et destinataires. */
   LEVEL_ESCALATED,

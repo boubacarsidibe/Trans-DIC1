@@ -11,7 +11,7 @@ test.describe("inventaire par rôle", () => {
     await admin.dispose();
   });
 
-  // Moindre privilège (ADR 0058) : seul l'administrateur modifie l'inventaire.
+  // Moindre privilège (ADR 0059) : seul l'administrateur modifie l'inventaire.
   test("un administrateur ajoute un équipement", async ({ page }) => {
     const name = unique("000 E2E Serveur");
     await loginAs(page, ACCOUNTS.admin);

@@ -23,7 +23,7 @@ export async function createMaintenance(payload) {
   return data;
 }
 
-/** Demandes de maintenance (ADR 0058) : l'opérateur demande, l'administrateur décide. */
+/** Demandes de maintenance (ADR 0059) : l'opérateur demande, l'administrateur décide. */
 export const DEMAND_LABELS = {
   PENDING: "En attente",
   APPROVED: "Validée",

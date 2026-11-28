@@ -208,7 +208,7 @@ class OnCallEscalationTests {
 
   @Test
   void unPrincipalSansPreferenceEstPrevenuParEMail() {
-    // ADR 0059 : la personne d'astreinte est prévenue même sans avoir réglé « Mes notifications ».
+    // ADR 0060 : la personne d'astreinte est prévenue même sans avoir réglé « Mes notifications ».
     preferences.delete(preferences.findByUserId(primary.getId()).orElseThrow());
     preferences.flush();
     Alert alert = alert(Severity.WARNING, AlertState.OPEN, 0);

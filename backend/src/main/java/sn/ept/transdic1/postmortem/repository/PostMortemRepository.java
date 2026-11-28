@@ -100,7 +100,7 @@ public class PostMortemRepository {
   public List<EventRow> events(UUID incidentId) {
     return jdbc.query(
         "SELECT ev.alert_id, ev.type, ev.new_state,"
-            // Escalade et renvoi (ADR 0059) : la phrase, les niveaux, les cases et les prévenus.
+            // Escalade et renvoi (ADR 0060) : la phrase, les niveaux, les cases et les prévenus.
             + " CASE WHEN ev.type IN ('LEVEL_ESCALATED', 'SENT_BACK') THEN concat_ws(' — ',"
             + " ev.comment, 'de ' || coalesce('N' || ev.from_level, 'sans niveau') || ' vers '"
             + " || CASE WHEN ev.to_level IS NULL OR ev.to_level > 3 THEN 'administrateurs'"
@@ -273,7 +273,7 @@ public class PostMortemRepository {
    * Alertes racines (non rattachées à une autre) ouvertes dans la période, hors alertes supprimées.
    * Plafonnée : au-delà, l'écran le signale plutôt que de saturer la mémoire.
    */
-  /** Changement de niveau d'une alerte (ADR 0059) : ligne de chronologie, dans l'ordre. */
+  /** Changement de niveau d'une alerte (ADR 0060) : ligne de chronologie, dans l'ordre. */
   public record LevelMoveRow(UUID alertId, String type, Integer fromLevel, Instant at) {}
 
   /** Escalades et renvois des alertes données, dans l'ordre de la chronologie. */

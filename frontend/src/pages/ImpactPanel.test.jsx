@@ -64,7 +64,7 @@ describe("ImpactPanel", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Maintenance planifiée sur 2 équipement(s)");
   });
 
-  it("l'opérateur demande la maintenance au lieu de la planifier (ADR 0058)", async () => {
+  it("l'opérateur demande la maintenance au lieu de la planifier (ADR 0059)", async () => {
     render(<ImpactPanel equipmentId="core" />);
     await screen.findByText(impact.summary);
     expect(screen.queryByRole("button", { name: /Planifier/ })).not.toBeInTheDocument();

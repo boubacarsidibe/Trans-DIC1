@@ -28,7 +28,7 @@ import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
 
 /**
- * Demandes de maintenance (ADR 0058). Planifier une maintenance coupe les notifications de sa cible
+ * Demandes de maintenance (ADR 0059). Planifier une maintenance coupe les notifications de sa cible
  * : c'est l'affaire de l'administrateur. L'opérateur NOC en fait la demande ; la demande, sa
  * validation (qui crée la maintenance au nom de l'administrateur) ou son refus motivé sont tracés
  * dans l'audit et, si la demande vient d'une alerte, dans la chronologie de cette alerte.

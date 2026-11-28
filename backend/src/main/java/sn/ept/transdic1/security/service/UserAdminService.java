@@ -99,7 +99,7 @@ public class UserAdminService {
     return UserResponse.from(user);
   }
 
-  /** Niveau de support d'un opérateur NOC (ADR 0059) ; tracé dans l'audit. */
+  /** Niveau de support d'un opérateur NOC (ADR 0060) ; tracé dans l'audit. */
   @Transactional
   public UserResponse setSupportLevel(UUID id, Integer level, String actor) {
     var user = find(id);

@@ -1,4 +1,4 @@
-"""Découverte des services et des ports TCP en écoute (ADR 0056, ADR 0060).
+"""Découverte des services et des ports TCP en écoute (ADR 0056, ADR 0061).
 
 Envoyée dans l'instantané (toutes les 5 minutes) : la plateforme affiche les services de la machine,
 leur état et leur mode de démarrage, suit d'office ceux qui démarrent automatiquement, et un

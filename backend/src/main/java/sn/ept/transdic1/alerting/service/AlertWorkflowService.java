@@ -122,7 +122,7 @@ public class AlertWorkflowService {
     Alert alert = find(id);
     requireState(alert, "prendre en charge", AlertState.OPEN);
     AppUser user = user(username);
-    // Niveaux de support (ADR 0059) : son niveau ou un niveau inférieur. Sans niveau fixé (pas
+    // Niveaux de support (ADR 0060) : son niveau ou un niveau inférieur. Sans niveau fixé (pas
     // d'astreinte prévenue), l'alerte prend celui de l'opérateur qui la prend.
     AlertLevelService.requireCanTake(user, alert);
     if (alert.getCurrentLevel() == null && user.getSupportLevel() != null) {

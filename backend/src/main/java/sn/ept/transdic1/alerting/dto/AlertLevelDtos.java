@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.UUID;
 
-/** Journal d'intervention, escalade et renvoi (ADR 0059). */
+/** Journal d'intervention, escalade et renvoi (ADR 0060). */
 public final class AlertLevelDtos {
   private AlertLevelDtos() {}
 
@@ -40,7 +40,7 @@ public final class AlertLevelDtos {
   public record Candidate(UUID id, String username, String role, Integer supportLevel) {}
 
   /**
-   * Page « Mon poste » d'un opérateur (ADR 0059) : ses alertes en cours, celles qui attendent à son
+   * Page « Mon poste » d'un opérateur (ADR 0060) : ses alertes en cours, celles qui attendent à son
    * niveau, et celles qu'on lui a escaladées ou renvoyées.
    */
   public record MyDesk(

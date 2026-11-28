@@ -12,7 +12,7 @@ import sn.ept.transdic1.threat.service.SecurityQueryService;
 
 /**
  * Écran Sécurité : ce qui a été repéré récemment dans les journaux, d'où cela vient et ce qui est
- * visé. Réservé à l'administrateur (moindre privilège, ADR 0058), dans son périmètre de sites.
+ * visé. Réservé à l'administrateur (moindre privilège, ADR 0059), dans son périmètre de sites.
  */
 @Tag(name = "Sécurité", description = "Journaux de sécurité et attaques repérées.")
 @RestController

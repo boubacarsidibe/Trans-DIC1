@@ -38,7 +38,7 @@ import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
 
 /**
- * Demande de maintenance (ADR 0058) : l'opérateur demande, l'administrateur valide ou refuse ; tout
+ * Demande de maintenance (ADR 0059) : l'opérateur demande, l'administrateur valide ou refuse ; tout
  * est tracé dans l'audit et dans la chronologie de l'alerte d'origine.
  */
 @SpringBootTest
