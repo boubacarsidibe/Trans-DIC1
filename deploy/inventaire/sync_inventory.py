@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synchronise l'inventaire Trans-DIC1 avec une liste de machines exportée d'une CMDB.
+"""Synchronise l'inventaire NetPulse avec une liste de machines exportée d'une CMDB.
 
 Usage :
     export TRANS_DIC1_API_TOKEN=...          # jeton d'API d'un administrateur ou d'un opérateur NOC
@@ -39,7 +39,7 @@ class SyncError(Exception):
 
 
 class Api:
-    """Client minimal de l'API Trans-DIC1, authentifié par un jeton d'API."""
+    """Client minimal de l'API NetPulse, authentifié par un jeton d'API."""
 
     def __init__(self, server, token, ca_file=None, timeout=20.0):
         self.base = server.rstrip("/") + "/api/v1"
@@ -237,7 +237,7 @@ def synchronize(api, machines, dry_run=False, out=sys.stdout):
 
 def main(argv=None, environ=None, out=sys.stdout):
     environ = os.environ if environ is None else environ
-    parser = argparse.ArgumentParser(description="Synchronise l'inventaire Trans-DIC1 avec une CMDB.")
+    parser = argparse.ArgumentParser(description="Synchronise l'inventaire NetPulse avec une CMDB.")
     parser.add_argument("--server", required=True, help="adresse de la plateforme (https://...)")
     parser.add_argument("--source", required=True, help="fichier CSV ou JSON exporté de la CMDB")
     parser.add_argument("--format", choices=("csv", "json"), help="format de la source (défaut : extension)")

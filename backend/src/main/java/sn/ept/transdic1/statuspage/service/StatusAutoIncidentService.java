@@ -32,7 +32,7 @@ import sn.ept.transdic1.statuspage.repository.StatusPageRepository;
 @Service
 public class StatusAutoIncidentService {
   public static final String TITLE = "Perturbation détectée";
-  public static final String AUTHOR = "Trans-DIC1 (automatique)";
+  public static final String AUTHOR = "NetPulse (automatique)";
   private static final Logger LOG = LoggerFactory.getLogger(StatusAutoIncidentService.class);
 
   private final StatusPageRepository pages;

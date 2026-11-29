@@ -201,7 +201,7 @@ class HttpProbeTests {
 
     assertThat(result.up()).isTrue();
     assertThat(host.get()).isEqualTo("app.example:" + port);
-    assertThat(userAgent.get()).isEqualTo("Trans-DIC1-Probe");
+    assertThat(userAgent.get()).isEqualTo("NetPulse-Probe");
   }
 
   @Test

@@ -121,7 +121,7 @@ function Brand() {
         <circle cx="13" cy="13" r="12" fill="none" stroke="#f2b705" strokeWidth="2" />
         <circle cx="13" cy="13" r="4" fill="#f2b705" />
       </svg>
-      Trans-DIC1
+      NetPulse
     </div>
   );
 }

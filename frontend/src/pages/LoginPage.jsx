@@ -119,7 +119,7 @@ function LoginPage() {
           <circle cx="13" cy="13" r="4" fill="#f2b705" />
         </svg>
         <div>
-          <p className="login-brand-name">Trans-DIC1</p>
+          <p className="login-brand-name">NetPulse</p>
           <p className="login-brand-sub">Supervision réseau · EPT</p>
         </div>
       </header>

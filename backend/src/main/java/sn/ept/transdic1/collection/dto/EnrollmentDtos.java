@@ -32,7 +32,7 @@ public final class EnrollmentDtos {
   }
 
   /**
-   * Ce qu'un agent déclare de sa machine. {@code machineId} est l'empreinte propre à Trans-DIC1 de
+   * Ce qu'un agent déclare de sa machine. {@code machineId} est l'empreinte propre à NetPulse de
    * /etc/machine-id ou de MachineGuid, calculée par l'agent : l'identifiant brut ne voyage pas.
    */
   public record AgentEnrollRequest(

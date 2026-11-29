@@ -1,4 +1,4 @@
-# Alertes techniques de la plateforme Trans-DIC1 (ARCH-08). Seuils dérivés des objectifs de
+# Alertes techniques de la plateforme NetPulse (ARCH-08). Seuils dérivés des objectifs de
 # docs/devops/operations.md. Les étiquettes « job » de l'application deviennent « exported_job »
 # dans Prometheus, qui réserve « job » au nom de la cible collectée.
 groups:

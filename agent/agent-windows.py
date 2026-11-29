@@ -1,4 +1,4 @@
-"""Agent Trans-DIC1 pour Windows.
+"""Agent NetPulse pour Windows.
 
 Relève CPU, mémoire, disque et disponibilité et les envoie à la plateforme,
 exactement dans le même format que l'agent Linux.

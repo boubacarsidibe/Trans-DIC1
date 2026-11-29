@@ -1,12 +1,12 @@
-# Trans-DIC1 — Monitoring des infrastructures EPT
+# NetPulse — Monitoring des infrastructures EPT
 
-Trans-DIC1 est la plateforme centralisée de supervision des infrastructures réseau et serveurs de l'École Polytechnique de Thiès (EPT).
+NetPulse (anciennement Trans-DIC1) est la plateforme centralisée de supervision des infrastructures réseau et serveurs de l'École Polytechnique de Thiès (EPT).
 
 ## État du projet
 
 La plateforme couvre les fonctions suivantes :
 - inventaire (sites, équipements, import CSV, découverte SNMP) ;
-- collecte par agent Trans-DIC1 et par SNMP ;
+- collecte par agent NetPulse et par SNMP ;
 - alertes avec seuils, hystérésis, prise en charge, escalade et maintenances ;
 - notifications par e-mail, Teams, Slack et webhook ;
 - rapports PDF et CSV, rôles, journal d'audit, temps réel (SSE) ;

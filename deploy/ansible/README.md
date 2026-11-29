@@ -1,4 +1,4 @@
-# Déploiement de l'agent Trans-DIC1 par Ansible
+# Déploiement de l'agent NetPulse par Ansible
 
 Rôle `trans_dic1_agent` (Linux par SSH, Windows par WinRM) et playbook de déploiement par vagues.
 Mode d'emploi complet, gestion des secrets, retour arrière et dépannage :

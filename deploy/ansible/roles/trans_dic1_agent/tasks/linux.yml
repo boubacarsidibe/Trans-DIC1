@@ -128,7 +128,7 @@
     path: "{{ trans_dic1_agent_linux_conf_dir }}/agent.conf"
     regexp: '^server_url\s*='
     line: "server_url = {{ trans_dic1_agent_server_url }}"
-  notify: Redémarrer l'agent Trans-DIC1 (Linux)
+  notify: Redémarrer l'agent NetPulse (Linux)
   when: trans_dic1_agent_installed | length > 0
 
 - name: Garder l'autorité de certification interne à jour
@@ -136,7 +136,7 @@
     path: "{{ trans_dic1_agent_linux_conf_dir }}/agent.conf"
     regexp: '^#?\s*ca_file\s*='
     line: "ca_file = {{ trans_dic1_agent_ca_file }}"
-  notify: Redémarrer l'agent Trans-DIC1 (Linux)
+  notify: Redémarrer l'agent NetPulse (Linux)
   when: trans_dic1_agent_ca_file | length > 0 and trans_dic1_agent_installed | length > 0
 
 - name: Déployer les actions correctives autorisées

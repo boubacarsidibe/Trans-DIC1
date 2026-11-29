@@ -1,4 +1,4 @@
-# Reverse proxy Trans-DIC1 (US23) : seul point d'entrée exposé. TLS terminé ici, interface servie
+# Reverse proxy NetPulse (US23) : seul point d'entrée exposé. TLS terminé ici, interface servie
 # par le conteneur frontend, API par le backend. ${PUBLIC_HOSTNAME} est remplacé au démarrage ;
 # les variables nginx ($host, $remote_addr...) ne le sont pas.
 

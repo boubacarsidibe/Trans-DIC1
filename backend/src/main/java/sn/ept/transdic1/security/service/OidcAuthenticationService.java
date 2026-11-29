@@ -85,7 +85,7 @@ public class OidcAuthenticationService {
     Optional<Role> role = role(jwt);
     String username = jwt.getClaimAsString("preferred_username");
     if (role.isEmpty() || username == null || username.isBlank()) {
-      LOG.info("Jeton OIDC sans rôle Trans-DIC1 ou sans nom d'utilisateur : accès refusé");
+      LOG.info("Jeton OIDC sans rôle NetPulse ou sans nom d'utilisateur : accès refusé");
       return Optional.empty();
     }
     AppUser user = provision(username.trim(), jwt.getClaimAsString("email"), role.get());

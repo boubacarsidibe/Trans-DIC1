@@ -184,7 +184,7 @@ public class HttpProbe implements Probe {
             + hostHeader
             + "\r\n"
             + "Connection: close\r\n"
-            + "User-Agent: Trans-DIC1-Probe\r\n"
+            + "User-Agent: NetPulse-Probe\r\n"
             + "\r\n";
     out.write(head.getBytes(StandardCharsets.US_ASCII));
     out.flush();

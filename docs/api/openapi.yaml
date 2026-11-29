@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: API Trans-DIC1
+  title: API NetPulse
   description: "API de supervision des infrastructures réseau et serveurs de l'EPT.\
     \ Obtenez un jeton avec POST /api/v1/auth/login, puis cliquez sur « Authorize\
     \ » et collez-le sans le préfixe Bearer."

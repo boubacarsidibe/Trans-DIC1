@@ -15,7 +15,7 @@ from .metrics import create_collector
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="trans-dic1-agent", description="Agent Trans-DIC1")
+    parser = argparse.ArgumentParser(prog="trans-dic1-agent", description="Agent NetPulse")
     parser.add_argument("--config", help="fichier de configuration (défaut : %s)" % config_module.DEFAULT_CONFIG_FILE)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--once", action="store_true", help="un seul relevé et envoi, puis arrêt")

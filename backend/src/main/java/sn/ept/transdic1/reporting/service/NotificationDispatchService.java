@@ -150,7 +150,7 @@ public class NotificationDispatchService {
 
   private String body(Notification notification) {
     if (notification.getAlert() == null) {
-      return notification.getSubject() + "\n\n— Trans-DIC1, supervision EPT\n";
+      return notification.getSubject() + "\n\n— NetPulse, supervision EPT\n";
     }
     return renderer.render(notification.getKind(), notification.getAlert()).body();
   }

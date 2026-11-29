@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Contrôle local type intégration continue de Trans-DIC1 (remplace les workflows GitHub Actions supprimés, risque R2).
+    Contrôle local type intégration continue de NetPulse (remplace les workflows GitHub Actions supprimés, risque R2).
 
 .DESCRIPTION
     Enchaîne, dans cet ordre : contrôle du dépôt, validation statique des fichiers Compose, tests du backend
@@ -470,7 +470,7 @@ $aborted = $false
 $totalClock = [System.Diagnostics.Stopwatch]::StartNew()
 
 Write-Host ''
-Write-Host "Trans-DIC1 : contrôle local ($($steps.Count) étapes, PowerShell $($PSVersionTable.PSVersion))" -ForegroundColor Cyan
+Write-Host "NetPulse : contrôle local ($($steps.Count) étapes, PowerShell $($PSVersionTable.PSVersion))" -ForegroundColor Cyan
 Write-Host "Dépôt    : $repositoryRoot"
 Write-Host "Journaux : $logDirectory"
 Write-Host ''

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Désinstalle l'agent Trans-DIC1. --purge supprime aussi la configuration, le jeton et le compte.
+# Désinstalle l'agent NetPulse. --purge supprime aussi la configuration, le jeton et le compte.
 #   sudo ./uninstall.sh [--purge]
 
 set -eu

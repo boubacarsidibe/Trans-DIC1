@@ -39,4 +39,4 @@
         {% for action in trans_dic1_agent_actions %}
         {{ action.name }} = {{ action.description | default(action.name) }}
         {% endfor %}
-  notify: Redémarrer l'agent Trans-DIC1 (Windows)
+  notify: Redémarrer l'agent NetPulse (Windows)

@@ -1,6 +1,6 @@
 {
   "realm": "trans-dic1",
-  "displayName": "Trans-DIC1 (développement)",
+  "displayName": "NetPulse (développement)",
   "enabled": true,
   "sslRequired": "external",
   "registrationAllowed": false,
@@ -17,16 +17,16 @@
   "defaultLocale": "fr",
   "roles": {
     "realm": [
-      { "name": "trans-dic1-admin", "description": "Administrateur Trans-DIC1 (ADMIN)" },
-      { "name": "trans-dic1-noc", "description": "Opérateur NOC Trans-DIC1 (NOC_OPERATOR)" },
-      { "name": "trans-dic1-viewer", "description": "Lecteur Trans-DIC1 (VIEWER)" }
+      { "name": "trans-dic1-admin", "description": "Administrateur NetPulse (ADMIN)" },
+      { "name": "trans-dic1-noc", "description": "Opérateur NOC NetPulse (NOC_OPERATOR)" },
+      { "name": "trans-dic1-viewer", "description": "Lecteur NetPulse (VIEWER)" }
     ]
   },
   "clients": [
     {
       "clientId": "trans-dic1-web",
-      "name": "Trans-DIC1",
-      "description": "Application web Trans-DIC1 : client public, Authorization Code + PKCE S256.",
+      "name": "NetPulse",
+      "description": "Application web NetPulse : client public, Authorization Code + PKCE S256.",
       "enabled": true,
       "publicClient": true,
       "protocol": "openid-connect",

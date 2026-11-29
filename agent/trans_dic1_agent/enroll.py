@@ -6,7 +6,7 @@ token_file avec des droits restreints avant de supprimer le jeton d'inscription.
 n'apparaît jamais dans un message.
 
 L'identifiant de machine envoyé n'est pas /etc/machine-id ni MachineGuid eux-mêmes, mais une
-empreinte HMAC-SHA256 propre à Trans-DIC1 (comme sd_id128_get_machine_app_specific de systemd) :
+empreinte HMAC-SHA256 propre à NetPulse (comme sd_id128_get_machine_app_specific de systemd) :
 l'identifiant brut ne quitte jamais la machine, et il reste stable d'une réinstallation à l'autre.
 """
 
@@ -81,7 +81,7 @@ def _machine_guid():
 
 
 def machine_id(raw=None):
-    """Empreinte stable et propre à Trans-DIC1 de l'identifiant de machine (64 caractères hexa)."""
+    """Empreinte stable et propre à NetPulse de l'identifiant de machine (64 caractères hexa)."""
     raw = raw if raw is not None else raw_machine_id()
     return hmac.new(raw.encode("ascii"), APP_KEY, hashlib.sha256).hexdigest()
 

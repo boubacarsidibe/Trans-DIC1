@@ -70,7 +70,7 @@ class TwoFactorTests {
             .andExpect(status().isOk())
             .andReturn();
     JsonNode body = JSON.readTree(result.getResponse().getContentAsString());
-    assertThat(body.get("uri").asText()).startsWith("otpauth://totp/Trans-DIC1:");
+    assertThat(body.get("uri").asText()).startsWith("otpauth://totp/NetPulse:");
     return body.get("secret").asText();
   }
 

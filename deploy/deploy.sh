@@ -1,5 +1,5 @@
 #!/bin/sh
-# Déploie une version de Trans-DIC1 et revient seul à la précédente si elle ne passe pas les
+# Déploie une version de NetPulse et revient seul à la précédente si elle ne passe pas les
 # contrôles (US23). À lancer sur le serveur, depuis une copie du dépôt à la version voulue.
 # Usage : deploy/deploy.sh <étiquette> [--build | --local]
 #   <étiquette> : version des images (ex. 1.4.0 ou le hash court du commit)

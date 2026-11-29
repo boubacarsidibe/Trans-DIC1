@@ -397,7 +397,7 @@ public class ChatOpsService {
   }
 
   private static String help() {
-    return "Bot de supervision Trans-DIC1.\n"
+    return "Bot de supervision NetPulse.\n"
         + "/lier CODE — lier votre compte (code généré dans l'application, rubrique Notifications)\n"
         + "/alertes — alertes ouvertes de votre périmètre, avec les boutons d'action\n"
         + "/delier — délier ce compte Telegram";

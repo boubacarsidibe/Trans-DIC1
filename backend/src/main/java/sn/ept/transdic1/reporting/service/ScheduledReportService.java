@@ -151,15 +151,14 @@ public class ScheduledReportService {
         pdf.availability(
             reports.availability(
                 period.from(), period.to(), sites.size() == 1 ? sites.get(0) : null));
-    String subject =
-        "Trans-DIC1 — " + schedule.getName() + " — " + DAY.format(period.fromDate(zone));
+    String subject = "NetPulse — " + schedule.getName() + " — " + DAY.format(period.fromDate(zone));
     String body =
         "Rapport de disponibilité du "
             + DAY.format(period.fromDate(zone))
             + " au "
             + DAY.format(period.toDate(zone))
-            + ".\n\nLe détail est en pièce jointe.\n\nEnvoi automatique de Trans-DIC1.";
-    String fileName = "trans-dic1-disponibilite-" + FILE_DAY.format(period.fromDate(zone)) + ".pdf";
+            + ".\n\nLe détail est en pièce jointe.\n\nEnvoi automatique de NetPulse.";
+    String fileName = "netpulse-disponibilite-" + FILE_DAY.format(period.fromDate(zone)) + ".pdf";
     int delivered = 0;
     for (String address : addresses) {
       if (send(address, subject, body, fileName, attachment)) {

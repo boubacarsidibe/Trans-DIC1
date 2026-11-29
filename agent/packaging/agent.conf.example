@@ -1,4 +1,4 @@
-# Configuration de l'agent Trans-DIC1 : /etc/trans-dic1-agent/agent.conf
+# Configuration de l'agent NetPulse : /etc/trans-dic1-agent/agent.conf
 # Chaque valeur peut être remplacée par une variable TRANS_DIC1_AGENT_<NOM> (ex. TRANS_DIC1_AGENT_INTERVAL).
 # Le jeton n'est jamais écrit ici : il est dans token_file (droits 600).
 
