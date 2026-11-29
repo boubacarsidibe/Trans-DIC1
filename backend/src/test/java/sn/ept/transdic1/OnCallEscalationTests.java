@@ -13,6 +13,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import sn.ept.transdic1.alerting.domain.Alert;
@@ -105,6 +108,37 @@ class OnCallEscalationTests {
         .anyMatch(
             c -> c.equals("Astreinte : oc-prim-" + suffix + " prévenu(e) (niveau principal)"));
     assertThat(subjectFor(alert, primary)).startsWith("Vous êtes d'astreinte : alerte");
+  }
+
+  /** Principal d'un agent : son toString dépasse les 64 caractères de la colonne de l'audit. */
+  record AgentPrincipal(UUID id, UUID equipmentId, String identifier) {}
+
+  @Test
+  void uneAlerteOuverteParLEnvoiDUnAgentPrevientLAstreinteEtTraceLAgent() {
+    // Avant : l'audit de la notification prenait le toString de l'agent pour nom, l'insertion
+    // échouait et tout l'envoi de mesures était refusé (HTTP 409) tant que l'alerte voulait
+    // s'ouvrir.
+    Alert alert = alert(Severity.WARNING, AlertState.OPEN, 0);
+    SecurityContextHolder.getContext()
+        .setAuthentication(
+            new UsernamePasswordAuthenticationToken(
+                new AgentPrincipal(UUID.randomUUID(), UUID.randomUUID(), "agent-" + suffix),
+                null,
+                List.of(new SimpleGrantedAuthority("ROLE_AGENT"))));
+    try {
+      publisher.publishEvent(new AlertChangedEvent(alert.getId(), AlertEventType.OPENED));
+      em.flush();
+    } finally {
+      SecurityContextHolder.clearContext();
+    }
+
+    assertThat(onCallNotifications(alert, primary)).isEqualTo(1);
+    assertThat(
+            jdbc.queryForList(
+                "SELECT username FROM audit_entry WHERE action = 'ONCALL_PRIMARY' AND target_id = ?",
+                String.class,
+                alert.getId()))
+        .containsExactly("agent");
   }
 
   @Test
