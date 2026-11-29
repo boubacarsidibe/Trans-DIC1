@@ -22,7 +22,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 @Service
 public class TwoFactorService {
   /** Nom affiché dans l'application d'authentification. */
-  static final String ISSUER = "Trans-DIC1";
+  static final String ISSUER = "NetPulse";
 
   private final UserRepository users;
   private final PasswordEncoder passwords;

@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-Désinstalle l'agent Trans-DIC1 d'un serveur Windows.
+Désinstalle l'agent NetPulse d'un serveur Windows.
 
 .DESCRIPTION
 Arrête et supprime la tâche planifiée, puis supprime les fichiers de l'agent. Sans -Purge, la

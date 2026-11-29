@@ -32,7 +32,7 @@
       {% for action in trans_dic1_agent_actions %}
       {{ action.name }} = {{ action.description | default(action.name) }}
       {% endfor %}
-  notify: Redémarrer l'agent Trans-DIC1 (Linux)
+  notify: Redémarrer l'agent NetPulse (Linux)
 
 - name: Règles sudo limitées aux commandes exactes
   ansible.builtin.copy:

@@ -333,7 +333,7 @@ class AgentApiTests {
   }
 
   /**
-   * Contrat avec l'agent Trans-DIC1 (agent/) : le lot qu'il produit, figé dans un fichier que ses
+   * Contrat avec l'agent NetPulse (agent/) : le lot qu'il produit, figé dans un fichier que ses
    * propres tests comparent à sa sortie, est accepté tel quel. Une mesure BAD est enregistrée sans
    * être évaluée.
    */

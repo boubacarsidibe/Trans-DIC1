@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installe ou met à jour l'agent Trans-DIC1 sur un serveur Linux (à lancer en root, depuis le
+# Installe ou met à jour l'agent NetPulse sur un serveur Linux (à lancer en root, depuis le
 # dossier décompressé du paquet).
 #   sudo ./install.sh --server-url https://supervision.example --token-file /chemin/jeton
 #   sudo ./install.sh --server-url https://supervision.example --token-stdin < /chemin/jeton

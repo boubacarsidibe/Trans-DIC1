@@ -1,5 +1,5 @@
 [Unit]
-Description=Agent Trans-DIC1 (CPU, mémoire, disque et disponibilité)
+Description=Agent NetPulse (CPU, mémoire, disque et disponibilité)
 Documentation=file:///opt/trans-dic1-agent/README.md
 After=network-online.target
 Wants=network-online.target

@@ -1,4 +1,4 @@
-"""Faux serveur Trans-DIC1 pour le test d'installation : accepte un lot puis s'arrête.
+"""Faux serveur NetPulse pour le test d'installation : accepte un lot puis s'arrête.
 
 Usage : python3 tests/fake_server.py <port> <jeton attendu> [<jeton d'inscription>]
 Affiche le nombre et les clés des mesures reçues ; renvoie 401 si le jeton ne correspond pas.

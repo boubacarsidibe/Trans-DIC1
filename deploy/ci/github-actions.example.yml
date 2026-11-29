@@ -3,7 +3,7 @@
 # Les étapes sont celles de gitlab-ci.example.yml ; l'approbation manuelle passe par
 # l'environnement « production » protégé (Settings > Environments > Required reviewers).
 # Secrets du dépôt : TRANS_DIC1_ENROLL_TOKEN, SSH_PRIVATE_KEY, ANSIBLE_INVENTORY (contenu YAML).
-name: Agent Trans-DIC1
+name: Agent NetPulse
 
 "on":
   push:

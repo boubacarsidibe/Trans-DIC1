@@ -52,7 +52,7 @@ public class PostMortemPdfService {
       PdfWriter writer = PdfWriter.getInstance(document, out);
       writer.setPageEvent(new Footer());
       document.addTitle("Post-mortem — " + pm.incident().title());
-      document.addCreator("Trans-DIC1");
+      document.addCreator("NetPulse");
       document.open();
 
       document.add(new Paragraph("Post-mortem d'incident", TITLE));
@@ -308,7 +308,7 @@ public class PostMortemPdfService {
       org.openpdf.text.pdf.ColumnText.showTextAligned(
           canvas,
           Element.ALIGN_CENTER,
-          new Phrase("Trans-DIC1 — post-mortem d'incident — page " + writer.getPageNumber(), SMALL),
+          new Phrase("NetPulse — post-mortem d'incident — page " + writer.getPageNumber(), SMALL),
           (page.getLeft() + page.getRight()) / 2,
           page.getBottom() + 28,
           0);

@@ -1,4 +1,4 @@
-"""Outils de test : faux serveur Trans-DIC1 et faux /proc."""
+"""Outils de test : faux serveur NetPulse et faux /proc."""
 
 import json
 import os

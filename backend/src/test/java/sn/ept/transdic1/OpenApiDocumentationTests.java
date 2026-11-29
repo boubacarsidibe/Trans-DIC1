@@ -28,7 +28,7 @@ class OpenApiDocumentationTests {
       mockMvc
           .perform(get("/v3/api-docs"))
           .andExpect(status().isOk())
-          .andExpect(jsonPath("$.info.title").value("API Trans-DIC1"))
+          .andExpect(jsonPath("$.info.title").value("API NetPulse"))
           .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
           .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat").value("JWT"))
           .andExpect(jsonPath("$.security[*].bearerAuth").exists());
@@ -72,7 +72,8 @@ class OpenApiDocumentationTests {
   }
 
   @Nested
-  @SpringBootTest(properties = {"springdoc.api-docs.enabled=false", "springdoc.swagger-ui.enabled=false"})
+  @SpringBootTest(
+      properties = {"springdoc.api-docs.enabled=false", "springdoc.swagger-ui.enabled=false"})
   @AutoConfigureMockMvc
   @ActiveProfiles("test")
   class Disabled {

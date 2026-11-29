@@ -139,7 +139,7 @@ function AgentSection({ equipmentId, onError, onNotice }) {
   return (
     <section aria-labelledby="agent-title" className="panel mt-5">
       <h2 id="agent-title" className="text-xl font-semibold text-white">
-        Agent Trans-DIC1
+        Agent NetPulse
       </h2>
       <p className="mt-1 text-sm text-slate-400">
         Installé sur le serveur, l'agent envoie lui-même ses mesures à l'API avec un jeton secret.

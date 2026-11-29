@@ -1,5 +1,5 @@
 ---
-# Rôle trans_dic1_agent : installe ou met à jour l'agent Trans-DIC1 (ADR 0054).
+# Rôle trans_dic1_agent : installe ou met à jour l'agent NetPulse (ADR 0054).
 # Aucune valeur secrète ici : le jeton d'inscription vient d'une variable masquée du pipeline
 # (TRANS_DIC1_ENROLL_TOKEN) ou d'Ansible Vault, jamais du dépôt.
 

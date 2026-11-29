@@ -1,4 +1,4 @@
-# Frontend Trans-DIC1
+# Frontend NetPulse
 
 Interface React 19 construite avec Vite, React Router, Axios et Tailwind CSS.
 

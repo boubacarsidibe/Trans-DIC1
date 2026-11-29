@@ -1,5 +1,5 @@
 [Unit]
-Description=Trans-DIC1 : chaîne de livraison sur le dernier commit de develop
+Description=NetPulse : chaîne de livraison sur le dernier commit de develop
 After=network-online.target docker.service
 Wants=network-online.target
 

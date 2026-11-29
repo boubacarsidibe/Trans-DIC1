@@ -209,7 +209,7 @@ public class ReportPdfService {
       writer.setPageEvent(new Footer());
       document.addTitle(title);
       document.addSubject("Période du " + from + " au " + to + " (UTC)");
-      document.addCreator("Trans-DIC1");
+      document.addCreator("NetPulse");
       document.open();
       document.add(new Paragraph(title, TITLE));
       Paragraph meta =
@@ -338,7 +338,7 @@ public class ReportPdfService {
         canvas.setFontAndSize(font, 8);
         canvas.setColorFill(INK);
         canvas.setTextMatrix(document.leftMargin(), 28);
-        canvas.showText("Trans-DIC1 · Supervision EPT");
+        canvas.showText("NetPulse · Supervision EPT");
         String label = "Page " + writer.getPageNumber();
         canvas.setTextMatrix(
             page.getRight() - document.rightMargin() - font.getWidthPoint(label, 8), 28);

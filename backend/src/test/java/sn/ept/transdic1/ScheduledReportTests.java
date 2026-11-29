@@ -116,7 +116,7 @@ class ScheduledReportTests {
     assertThat(SMTP.waitForIncomingEmail(10_000, 1)).isTrue();
     MimeMessage[] received = SMTP.getReceivedMessages();
     assertThat(received).hasSize(1);
-    assertThat(received[0].getSubject()).startsWith("Trans-DIC1 — Bilan du parc —");
+    assertThat(received[0].getSubject()).startsWith("NetPulse — Bilan du parc —");
     assertThat(received[0].getAllRecipients()[0].toString()).isEqualTo(reader.getEmail());
 
     // Le PDF est bien joint, et nommé par la période.
@@ -126,7 +126,7 @@ class ScheduledReportTests {
       String name = parts.getBodyPart(i).getFileName();
       if (name != null && name.endsWith(".pdf")) {
         pdf = true;
-        assertThat(name).startsWith("trans-dic1-disponibilite-");
+        assertThat(name).startsWith("netpulse-disponibilite-");
         assertThat(parts.getBodyPart(i).getSize()).isPositive();
       }
     }

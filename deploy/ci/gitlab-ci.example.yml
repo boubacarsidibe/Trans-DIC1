@@ -1,5 +1,5 @@
 ---
-# Pipeline d'exemple : construire, tester, publier et déployer l'agent Trans-DIC1 par vagues.
+# Pipeline d'exemple : construire, tester, publier et déployer l'agent NetPulse par vagues.
 # À copier en .gitlab-ci.yml dans le dépôt du CRI (ou à transposer dans un autre outil : les étapes
 # et les garde-fous comptent plus que la syntaxe). Documentation : docs/devops/deploiement-a-grande-echelle.md
 #

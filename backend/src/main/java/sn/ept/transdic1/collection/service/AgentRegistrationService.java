@@ -16,7 +16,7 @@ import sn.ept.transdic1.inventory.domain.CollectionAgent;
 import sn.ept.transdic1.inventory.repository.CollectionAgentRepository;
 import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 
-/** Enregistre et révoque l'agent Trans-DIC1 d'un équipement (un seul agent actif à la fois). */
+/** Enregistre et révoque l'agent NetPulse d'un équipement (un seul agent actif à la fois). */
 @Service
 public class AgentRegistrationService {
   private static final SecureRandom RANDOM = new SecureRandom();

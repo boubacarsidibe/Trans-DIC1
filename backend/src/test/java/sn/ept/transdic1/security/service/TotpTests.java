@@ -72,11 +72,11 @@ class TotpTests {
 
   @Test
   void lAdresseOtpauthPorteCeQuAttendentLesApplications() {
-    String uri = Totp.uri("Trans-DIC1", "awa noc", RFC_SECRET);
+    String uri = Totp.uri("NetPulse", "awa noc", RFC_SECRET);
 
     assertThat(uri)
-        .startsWith("otpauth://totp/Trans-DIC1:awa%20noc?secret=" + RFC_SECRET)
-        .contains("issuer=Trans-DIC1")
+        .startsWith("otpauth://totp/NetPulse:awa%20noc?secret=" + RFC_SECRET)
+        .contains("issuer=NetPulse")
         .contains("algorithm=SHA1")
         .contains("digits=6")
         .contains("period=30");

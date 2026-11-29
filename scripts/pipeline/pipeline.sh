@@ -1,5 +1,5 @@
 #!/bin/sh
-# Chaîne de livraison de Trans-DIC1 sans service de CI (OPS-01) : tests, construction des images,
+# Chaîne de livraison de NetPulse sans service de CI (OPS-01) : tests, construction des images,
 # analyse de vulnérabilités, publication, déploiement automatique en staging.
 # Lancée à chaque nouveau commit de develop par scripts/pipeline/watch-develop.sh (minuteur systemd
 # sur le serveur de staging), ou à la main.

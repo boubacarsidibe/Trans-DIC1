@@ -1,6 +1,6 @@
 {
   "uid": "trans-dic1-plateforme",
-  "title": "Trans-DIC1 — Santé de la plateforme",
+  "title": "NetPulse — Santé de la plateforme",
   "description": "Santé, latence, erreurs, collectes, alertes, notifications et sauvegardes (ARCH-08).",
   "tags": ["trans-dic1"],
   "timezone": "browser",

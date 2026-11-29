@@ -2,7 +2,7 @@
 galaxy_info:
   role_name: trans_dic1_agent
   author: EPT
-  description: Installe et met à jour l'agent de supervision Trans-DIC1 (Linux et Windows).
+  description: Installe et met à jour l'agent de supervision NetPulse (Linux et Windows).
   license: proprietary
   min_ansible_version: "2.15"
   platforms:

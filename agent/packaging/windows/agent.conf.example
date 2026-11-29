@@ -1,4 +1,4 @@
-# Configuration de l'agent Trans-DIC1 sous Windows : C:\ProgramData\Trans-DIC1-Agent\agent.conf
+# Configuration de l'agent NetPulse sous Windows : C:\ProgramData\Trans-DIC1-Agent\agent.conf
 # Chaque valeur peut être remplacée par une variable TRANS_DIC1_AGENT_<NOM> (ex. TRANS_DIC1_AGENT_INTERVAL).
 # Le jeton n'est jamais écrit ici : il est dans token_file, protégé par ACL (SYSTEM, administrateurs
 # et compte de l'agent seulement).

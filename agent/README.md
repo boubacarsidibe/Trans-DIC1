@@ -1,4 +1,4 @@
-# Agent Trans-DIC1
+# Agent NetPulse
 
 Programme léger, installé sur un serveur Linux ou Windows supervisé. Il relève le CPU, la mémoire, le disque et la disponibilité, puis les envoie à la plateforme en HTTPS avec son jeton d'agent (mode actif, ADR-0006).
 

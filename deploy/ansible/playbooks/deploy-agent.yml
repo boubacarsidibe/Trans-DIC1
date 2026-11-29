@@ -1,12 +1,12 @@
 ---
-# Déploie ou met à jour l'agent Trans-DIC1 par vagues (ADR 0054).
+# Déploie ou met à jour l'agent NetPulse par vagues (ADR 0054).
 #
 #   ansible-playbook -i inventory/exemple.yml playbooks/deploy-agent.yml --limit canari
 #   ansible-playbook -i inventory/exemple.yml playbooks/deploy-agent.yml --limit production
 #
 # serial : d'abord 10 % des machines visées, puis le reste. max_fail_percentage: 0 : une seule
 # machine en échec arrête la vague, et les suivantes ne sont pas touchées.
-- name: Déployer l'agent Trans-DIC1
+- name: Déployer l'agent NetPulse
   hosts: "{{ trans_dic1_targets | default('trans_dic1') }}"
   serial: "{{ trans_dic1_serial | default(['10%', '100%']) }}"
   max_fail_percentage: 0

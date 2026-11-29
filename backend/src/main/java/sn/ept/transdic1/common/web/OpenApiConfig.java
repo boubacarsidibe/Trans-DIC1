@@ -26,7 +26,7 @@ public class OpenApiConfig {
     return new OpenAPI()
         .info(
             new Info()
-                .title("API Trans-DIC1")
+                .title("API NetPulse")
                 .version("v1")
                 .description(
                     "API de supervision des infrastructures réseau et serveurs de l'EPT. "
@@ -47,21 +47,22 @@ public class OpenApiConfig {
   @Bean
   OpenApiCustomizer errorResponses() {
     return openApi -> {
-      Map<String, Schema> errorSchemas = ModelConverters.getInstance().read(ApiExceptionHandler.ApiError.class);
-      errorSchemas.forEach(
-          (name, schema) -> openApi.getComponents().addSchemas(name, schema));
+      Map<String, Schema> errorSchemas =
+          ModelConverters.getInstance().read(ApiExceptionHandler.ApiError.class);
+      errorSchemas.forEach((name, schema) -> openApi.getComponents().addSchemas(name, schema));
       if (openApi.getPaths() == null) return;
       openApi
           .getPaths()
-          .forEach(
-              (path, item) -> item.readOperations().forEach(OpenApiConfig::addErrors));
+          .forEach((path, item) -> item.readOperations().forEach(OpenApiConfig::addErrors));
     };
   }
 
   private static void addErrors(Operation operation) {
     boolean secured = operation.getSecurity() == null || !operation.getSecurity().isEmpty();
     if (secured) {
-      operation.getResponses().addApiResponse("401", error("Authentification requise ou jeton expiré"));
+      operation
+          .getResponses()
+          .addApiResponse("401", error("Authentification requise ou jeton expiré"));
       operation.getResponses().addApiResponse("403", error("Rôle insuffisant pour cette action"));
     }
   }

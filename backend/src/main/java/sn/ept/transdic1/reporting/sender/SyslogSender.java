@@ -19,7 +19,7 @@ import sn.ept.transdic1.reporting.port.NotificationSender;
 /**
  * Envoi des alertes à un collecteur syslog — un vrai SIEM, Wazuh ou autre (S8 du plan).
  *
- * <p>L'école n'a pas à choisir entre Trans-DIC1 et un SIEM : les alertes de la plateforme partent
+ * <p>L'école n'a pas à choisir entre NetPulse et un SIEM : les alertes de la plateforme partent
  * vers le collecteur, et les alertes du SIEM reviennent par le récepteur syslog déjà en place (ADR
  * 0021). Chacun fait ce qu'il sait faire.
  *

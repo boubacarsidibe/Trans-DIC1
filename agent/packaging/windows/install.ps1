@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-Installe l'agent Trans-DIC1 sur un serveur Windows.
+Installe l'agent NetPulse sur un serveur Windows.
 
 .DESCRIPTION
 Copie l'agent, écrit sa configuration, protège le fichier du jeton par ACL (équivalent du « 600 »
@@ -175,7 +175,7 @@ if ($WhatIfPreference) {
     exit 0
 }
 
-Write-Host "Installation de l'agent Trans-DIC1 ($pythonPath)"
+Write-Host "Installation de l'agent NetPulse ($pythonPath)"
 
 # --- Fichiers ----------------------------------------------------------------------------------
 Step "copie de l'agent dans $InstallDir"
@@ -203,7 +203,7 @@ if (-not $ServerUrl -and ($useEnrollment -or $TokenFile)) {
 elseif ($ServerUrl) {
     Step "écriture de la configuration $configFile"
     $lines = @(
-        '# Configuration de l''agent Trans-DIC1. Voir agent.conf.example pour le détail des paramètres.',
+        '# Configuration de l''agent NetPulse. Voir agent.conf.example pour le détail des paramètres.',
         '[agent]',
         "server_url = $($ServerUrl.TrimEnd('/'))",
         "token_file = $tokenPath",
@@ -302,7 +302,7 @@ if ($PSCmdlet.ShouldProcess($TaskName, 'Enregistrer et démarrer la tâche plani
         Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
     }
     Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Principal $principal `
-        -Settings $settings -Description 'Agent de supervision Trans-DIC1 (envoie CPU, mémoire, disque et disponibilité).' | Out-Null
+        -Settings $settings -Description 'Agent de supervision NetPulse (envoie CPU, mémoire, disque et disponibilité).' | Out-Null
     Start-ScheduledTask -TaskName $TaskName
     Start-Sleep -Seconds 5
     $info = Get-ScheduledTaskInfo -TaskName $TaskName
