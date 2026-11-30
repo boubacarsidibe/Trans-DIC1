@@ -364,6 +364,50 @@ class AlertApiTests {
   }
 
   @Test
+  void aReopenedAlertComesFirstWithItsLastOpening() throws Exception {
+    // Une alerte de 15:09 résolue puis rouverte à 23:12 par une nouvelle panne (avant archivage) :
+    // elle passe devant une alerte ouverte à 22:30, au lieu de rester enfouie à 15:09.
+    Instant base = Instant.parse("2026-11-29T00:00:00Z");
+    Alert old = alert;
+    old.setTriggeredAt(base.plusSeconds(15 * 3600 + 9 * 60));
+    alerts.saveAndFlush(old);
+    Alert recent = newAlert(AlertState.RESOLVED);
+    recent.setTriggeredAt(base.plusSeconds(22 * 3600 + 30 * 60));
+    alerts.saveAndFlush(recent);
+    Instant reopened = base.plusSeconds(23 * 3600 + 12 * 60);
+    em.persist(
+        new sn.ept.transdic1.alerting.domain.AlertEvent(
+            old, sn.ept.transdic1.alerting.domain.AlertEventType.OPENED, old.getTriggeredAt()));
+    em.persist(
+        new sn.ept.transdic1.alerting.domain.AlertEvent(
+            old, sn.ept.transdic1.alerting.domain.AlertEventType.OPENED, reopened));
+    em.flush();
+
+    mockMvc
+        .perform(
+            get("/api/v1/alertes")
+                .param("equipmentId", equipment.getId().toString())
+                .header("Authorization", "Bearer " + viewer))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[0].id").value(old.getId().toString()))
+        .andExpect(jsonPath("$.content[0].triggeredAt").value("2026-11-29T15:09:00Z"))
+        .andExpect(jsonPath("$.content[0].lastOpenedAt").value("2026-11-29T23:12:00Z"))
+        .andExpect(jsonPath("$.content[1].id").value(recent.getId().toString()))
+        // Sans événement d'ouverture, la dernière ouverture est le déclenchement.
+        .andExpect(jsonPath("$.content[1].lastOpenedAt").value("2026-11-29T22:30:00Z"));
+    act("GET", viewer, old.getId(), null, null)
+        .andExpect(jsonPath("$.alert.lastOpenedAt").value("2026-11-29T23:12:00Z"));
+    // Un tri demandé explicitement reste respecté.
+    mockMvc
+        .perform(
+            get("/api/v1/alertes")
+                .param("equipmentId", equipment.getId().toString())
+                .param("sort", "triggeredAt,desc")
+                .header("Authorization", "Bearer " + viewer))
+        .andExpect(jsonPath("$.content[0].id").value(recent.getId().toString()));
+  }
+
+  @Test
   void unknownAlertsAreNotFound() throws Exception {
     act("GET", admin, UUID.randomUUID(), null, null).andExpect(status().isNotFound());
     act("POST", noc, UUID.randomUUID(), "prise-en-charge", null).andExpect(status().isNotFound());

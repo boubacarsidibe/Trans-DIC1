@@ -48,7 +48,8 @@ public class AlertController {
   @Operation(
       summary = "Lister les alertes",
       description =
-          "Liste paginée (20 par page, plus récentes d'abord), filtrable par état, équipement, sévérité ou alertes actives."
+          "Liste paginée (20 par page, dernière ouverture d'abord : une alerte rouverte remonte en"
+              + " tête), filtrable par état, équipement, sévérité ou alertes actives."
               + " Les alertes supprimées sont masquées.")
   @GetMapping
   public Page<AlertResponse> list(
@@ -56,11 +57,8 @@ public class AlertController {
       @RequestParam(required = false) UUID equipmentId,
       @RequestParam(required = false) Severity severity,
       @RequestParam(defaultValue = "false") boolean active,
-      @PageableDefault(
-              size = 20,
-              sort = "triggeredAt",
-              direction = org.springframework.data.domain.Sort.Direction.DESC)
-          Pageable pageable) {
+      // Pas de tri par défaut : le service trie alors sur la dernière ouverture.
+      @PageableDefault(size = 20) Pageable pageable) {
     return service.list(state, equipmentId, severity, active, pageable);
   }
 

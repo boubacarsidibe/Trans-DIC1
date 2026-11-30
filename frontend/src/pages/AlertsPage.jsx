@@ -283,7 +283,13 @@ function AlertsPage() {
                     )}
                   </td>
                   <td>{alert.assignees?.length ? alert.assignees.join(", ") : (alert.assignee ?? "—")}</td>
-                  <td className="whitespace-nowrap">{formatDate(alert.triggeredAt)}</td>
+                  <td className="whitespace-nowrap">
+                    {formatDate(alert.triggeredAt)}
+                    {/* Rouverte avant archivage : la liste est triée sur cette date. */}
+                    {alert.lastOpenedAt && alert.lastOpenedAt !== alert.triggeredAt && (
+                      <span className="cell-sub">Rouverte le {formatDate(alert.lastOpenedAt)}</span>
+                    )}
+                  </td>
                   <td>
                     <div className="row-actions">
                       <button
