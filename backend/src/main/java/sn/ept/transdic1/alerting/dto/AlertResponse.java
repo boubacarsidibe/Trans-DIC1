@@ -33,10 +33,20 @@ public record AlertResponse(
         Instant flappingSince,
     @io.swagger.v3.oas.annotations.media.Schema(
             description = "Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun.")
-        Integer currentLevel) {
+        Integer currentLevel,
+    @io.swagger.v3.oas.annotations.media.Schema(
+            description =
+                "Dernière ouverture : égale à triggeredAt, ou plus tardive si l'alerte a été"
+                    + " rouverte avant archivage (nouvelle panne). La liste est triée dessus.")
+        Instant lastOpenedAt) {
 
   /** {@code assignee} reste le premier assigné, pour les clients qui n'en affichent qu'un. */
   public static AlertResponse from(Alert alert, java.util.List<String> assignees) {
+    return from(alert, assignees, alert.getTriggeredAt());
+  }
+
+  public static AlertResponse from(
+      Alert alert, java.util.List<String> assignees, Instant lastOpenedAt) {
     return new AlertResponse(
         alert.getId(),
         alert.getEquipment().getId(),
@@ -56,6 +66,7 @@ public record AlertResponse(
         alert.getMetricInstance(),
         alert.getContext(),
         alert.getFlappingSince(),
-        alert.getCurrentLevel());
+        alert.getCurrentLevel(),
+        lastOpenedAt);
   }
 }

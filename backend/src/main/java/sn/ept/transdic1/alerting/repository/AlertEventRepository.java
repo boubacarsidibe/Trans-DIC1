@@ -16,6 +16,15 @@ public interface AlertEventRepository extends JpaRepository<AlertEvent, UUID> {
   java.util.Optional<AlertEvent> findFirstByAlertIdAndTypeOrderByOccurredAtDesc(
       UUID alertId, AlertEventType type);
 
+  /** Dernière ouverture de chaque alerte d'une page : [identifiant de l'alerte, date]. */
+  @org.springframework.data.jpa.repository.Query(
+      "select e.alert.id, max(e.occurredAt) from AlertEvent e where e.alert.id in :alertIds"
+          + " and e.type = sn.ept.transdic1.alerting.domain.AlertEventType.OPENED"
+          + " group by e.alert.id")
+  List<Object[]> findLastOpenings(
+      @org.springframework.data.repository.query.Param("alertIds")
+          java.util.Collection<UUID> alertIds);
+
   /**
    * Événements d'ouverture et de clôture des alertes d'un type jusqu'à une date, regroupés par
    * alerte puis dans l'ordre du temps : de quoi reconstituer chaque coupure.

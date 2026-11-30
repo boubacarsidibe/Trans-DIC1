@@ -2,7 +2,10 @@ package sn.ept.transdic1.alerting.service;
 
 import jakarta.persistence.criteria.Predicate;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -99,16 +102,44 @@ public class AlertWorkflowService {
           // Périmètre d'accès (ADR 0018) : alertes des équipements des sites attribués.
           visible.ifPresent(
               ids -> predicates.add(root.get("equipment").get("site").get("id").in(ids)));
+          // Sans tri demandé : la dernière ouverture d'abord. Une alerte rouverte avant archivage
+          // garde son triggered_at d'origine ; triée dessus, une nouvelle panne restait enfouie
+          // derrière les alertes ouvertes entre-temps. Pas d'ordre pour la requête de comptage.
+          if (pageable.getSort().isUnsorted() && !Long.class.equals(query.getResultType())) {
+            var lastOpening = query.subquery(Instant.class);
+            var event = lastOpening.from(AlertEvent.class);
+            lastOpening
+                .select(cb.greatest(event.<Instant>get("occurredAt")))
+                .where(
+                    cb.equal(event.get("alert"), root),
+                    cb.equal(event.get("type"), AlertEventType.OPENED));
+            query.orderBy(
+                cb.desc(cb.coalesce(lastOpening, root.<Instant>get("triggeredAt"))),
+                cb.desc(root.get("id")));
+          }
           return cb.and(predicates.toArray(Predicate[]::new));
         };
-    return alerts.findAll(spec, pageable).map(alert -> AlertResponse.from(alert, assignees(alert)));
+    Page<Alert> page = alerts.findAll(spec, pageable);
+    Map<UUID, Instant> lastOpenings = new HashMap<>();
+    if (page.hasContent()) {
+      for (Object[] row :
+          events.findLastOpenings(page.getContent().stream().map(Alert::getId).toList())) {
+        lastOpenings.put((UUID) row[0], (Instant) row[1]);
+      }
+    }
+    return page.map(
+        alert ->
+            AlertResponse.from(
+                alert,
+                assignees(alert),
+                lastOpenings.getOrDefault(alert.getId(), alert.getTriggeredAt())));
   }
 
   @Transactional(readOnly = true)
   public AlertDetailResponse get(UUID id) {
     Alert alert = find(id);
     return new AlertDetailResponse(
-        AlertResponse.from(alert, assignees(alert)),
+        response(alert),
         events.findByAlertIdOrderByOccurredAtAsc(id).stream()
             .map(AlertEventResponse::from)
             .toList());
@@ -131,7 +162,7 @@ public class AlertWorkflowService {
     startAssignment(alert, user);
     transition(alert, AlertState.IN_PROGRESS, AlertEventType.TAKEN, user, comment);
     audit.record("ALERT_TAKEN", "ALERT", id, "par=" + username);
-    return AlertResponse.from(alert, assignees(alert));
+    return response(alert);
   }
 
   /** Un administrateur assigne (ou réassigne) l'alerte à un opérateur. */
@@ -166,7 +197,7 @@ public class AlertWorkflowService {
     publisher.publishEvent(new AlertActivityEvent(alert.getId(), AlertEventType.ASSIGNED));
     audit.record(
         "ALERT_ASSIGNED", "ALERT", id, "a=" + assignee.getUsername() + " par=" + byUsername);
-    return AlertResponse.from(alert, assignees(alert));
+    return response(alert);
   }
 
   /**
@@ -182,7 +213,7 @@ public class AlertWorkflowService {
         assignments.findAllByAlertIdAndEndedAtIsNullOrderByAssignedAtAsc(id).stream()
             .anyMatch(a -> a.getUser().getId().equals(assignee.getId()));
     if (already) {
-      return AlertResponse.from(alert, assignees(alert));
+      return response(alert);
     }
     AppUser by = user(byUsername);
     var now = clock.instant();
@@ -203,7 +234,7 @@ public class AlertWorkflowService {
     publisher.publishEvent(new AlertActivityEvent(alert.getId(), AlertEventType.ASSIGNED));
     audit.record(
         "ALERT_ASSIGNEE_ADDED", "ALERT", id, "a=" + assignee.getUsername() + " par=" + byUsername);
-    return AlertResponse.from(alert, assignees(alert));
+    return response(alert);
   }
 
   /** Retire un opérateur du suivi ; l'alerte reste prise en charge par les autres. */
@@ -232,7 +263,7 @@ public class AlertWorkflowService {
         "ALERT",
         id,
         "a=" + current.getUser().getUsername() + " par=" + byUsername);
-    return AlertResponse.from(alert, assignees(alert));
+    return response(alert);
   }
 
   /** Résolution manuelle, par un opérateur ou un administrateur. */
@@ -337,6 +368,16 @@ public class AlertWorkflowService {
         .findByUsername(username)
         .orElseThrow(
             () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur inconnu"));
+  }
+
+  /** Une alerte avec ses assignés et sa dernière ouverture, comme dans la liste. */
+  private AlertResponse response(Alert alert) {
+    Instant lastOpening =
+        events
+            .findFirstByAlertIdAndTypeOrderByOccurredAtDesc(alert.getId(), AlertEventType.OPENED)
+            .map(AlertEvent::getOccurredAt)
+            .orElse(alert.getTriggeredAt());
+    return AlertResponse.from(alert, assignees(alert), lastOpening);
   }
 
   private java.util.List<String> assignees(Alert alert) {

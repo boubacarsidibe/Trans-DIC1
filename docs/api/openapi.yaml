@@ -7482,9 +7482,9 @@ paths:
       tags:
       - Alertes
       summary: Lister les alertes
-      description: "Liste paginée (20 par page, plus récentes d'abord), filtrable\
-        \ par état, équipement, sévérité ou alertes actives. Les alertes supprimé\
-        es sont masquées."
+      description: "Liste paginée (20 par page, dernière ouverture d'abord : une alerte\
+        \ rouverte remonte en tête), filtrable par état, équipement, sévérité ou alertes\
+        \ actives. Les alertes supprimées sont masquées."
       operationId: list_18
       parameters:
       - name: state
@@ -10614,6 +10614,12 @@ components:
           type: integer
           format: int32
           description: "Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun."
+        lastOpenedAt:
+          type: string
+          format: date-time
+          description: "Dernière ouverture : égale à triggeredAt, ou plus tardive\
+            \ si l'alerte a été rouverte avant archivage (nouvelle panne). La liste\
+            \ est triée dessus."
     EscalationRequest:
       type: object
       properties:

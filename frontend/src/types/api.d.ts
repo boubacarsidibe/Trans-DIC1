@@ -3204,7 +3204,7 @@ export interface paths {
         };
         /**
          * Lister les alertes
-         * @description Liste paginée (20 par page, plus récentes d'abord), filtrable par état, équipement, sévérité ou alertes actives. Les alertes supprimées sont masquées.
+         * @description Liste paginée (20 par page, dernière ouverture d'abord : une alerte rouverte remonte en tête), filtrable par état, équipement, sévérité ou alertes actives. Les alertes supprimées sont masquées.
          */
         get: operations["list_18"];
         put?: never;
@@ -4623,6 +4623,11 @@ export interface components {
              * @description Niveau de support courant (1 à 3, ADR 0060) ; nul si aucun.
              */
             currentLevel?: number;
+            /**
+             * Format: date-time
+             * @description Dernière ouverture : égale à triggeredAt, ou plus tardive si l'alerte a été rouverte avant archivage (nouvelle panne). La liste est triée dessus.
+             */
+            lastOpenedAt?: string;
         };
         EscalationRequest: {
             checks?: string[];

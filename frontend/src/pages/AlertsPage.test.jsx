@@ -311,3 +311,26 @@ describe("alertes regroupées", () => {
     expect(await screen.findByText(/Regroupée, sans notification : Amont injoignable : Routeur cœur/)).toBeInTheDocument();
   });
 });
+
+describe("alertes rouvertes", () => {
+  it("indique quand une alerte a été rouverte par une nouvelle panne", async () => {
+    saveSession({ accessToken: "jeton", role: "VIEWER", expiresIn: 3600 });
+    apiClient.get.mockResolvedValue({
+      data: {
+        content: [
+          { id: "r1", severity: "CRITICAL", state: "OPEN", equipmentName: "SW-A", message: "Équipement injoignable", triggeredAt: "2026-11-29T15:09:00Z", lastOpenedAt: "2026-11-29T23:12:00Z" },
+          { id: "r2", severity: "WARNING", state: "OPEN", equipmentName: "SW-B", message: "Disque plein", triggeredAt: "2026-11-29T22:30:00Z", lastOpenedAt: "2026-11-29T22:30:00Z" },
+        ],
+        page: { totalPages: 1 },
+      },
+    });
+    render(
+      <MemoryRouter initialEntries={["/alertes"]}>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findAllByText(/^Rouverte le /)).toHaveLength(1);
+  });
+});
