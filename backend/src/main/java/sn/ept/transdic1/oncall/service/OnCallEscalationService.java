@@ -15,6 +15,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import sn.ept.transdic1.alerting.domain.Alert;
 import sn.ept.transdic1.alerting.domain.AlertActivityEvent;
 import sn.ept.transdic1.alerting.domain.AlertChangedEvent;
@@ -69,6 +70,7 @@ public class OnCallEscalationService {
   private final ApplicationEventPublisher publisher;
   private final AuditService audit;
   private final JobGuard guard;
+  private final TransactionTemplate transaction;
   private final Clock clock;
   private final Severity minimumSeverity;
   private final Duration secondaryAfter;
@@ -85,6 +87,7 @@ public class OnCallEscalationService {
       ApplicationEventPublisher publisher,
       AuditService audit,
       JobGuard guard,
+      TransactionTemplate transaction,
       Clock clock,
       @Value("${oncall.notify-min-severity:WARNING}") Severity minimumSeverity,
       @Value("${oncall.secondary-after-minutes:10}") long secondaryAfterMinutes,
@@ -99,6 +102,7 @@ public class OnCallEscalationService {
     this.publisher = publisher;
     this.audit = audit;
     this.guard = guard;
+    this.transaction = transaction;
     this.clock = clock;
     this.minimumSeverity = minimumSeverity;
     this.secondaryAfter = Duration.ofMinutes(Math.max(1, secondaryAfterMinutes));
@@ -199,9 +203,17 @@ public class OnCallEscalationService {
     return reached.isPresent();
   }
 
+  /**
+   * Passage planifié. L'appel interne à escalateSecondary ne passe pas par le proxy Spring : sans
+   * transaction explicite, l'équipement de l'alerte (chargé à la demande) est lu hors session et le
+   * passage échoue à chaque minute dès qu'une alerte attend le niveau secondaire.
+   */
   @Scheduled(cron = "${oncall.escalation.cron:20 * * * * *}", zone = "UTC")
   public void scheduledCheck() {
-    guard.run("oncall.escalation", Duration.ofMinutes(5), () -> escalateSecondary(clock.instant()));
+    guard.run(
+        "oncall.escalation",
+        Duration.ofMinutes(5),
+        () -> transaction.execute(s -> escalateSecondary(clock.instant())));
   }
 
   /** Second niveau pour les alertes dues ; retourne le nombre d'alertes traitées. */
