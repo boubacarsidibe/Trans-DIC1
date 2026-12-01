@@ -43,6 +43,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.monitoring.domain.MeasurementQuality;
 import sn.ept.transdic1.monitoring.domain.Metric;
 import sn.ept.transdic1.monitoring.repository.MetricRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Agent complet : clés à instance, règles génériques, alertes par disque, instantané. */
 @SpringBootTest
@@ -52,6 +53,7 @@ import sn.ept.transdic1.monitoring.repository.MetricRepository;
 class AgentCompletTests {
   private static final Instant NOW = Instant.now().minusSeconds(5);
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private SiteRepository sites;
   @Autowired private EquipmentRepository equipments;
@@ -80,6 +82,7 @@ class AgentCompletTests {
                 site));
     // Les règles livrées visent tous les équipements : on les neutralise pour isoler chaque test.
     jdbc.update("UPDATE alert_rule SET active = FALSE");
+    SiteGrants.everySite(grantsEm, "user");
   }
 
   private AlertRule rule(String metricType, String threshold) {

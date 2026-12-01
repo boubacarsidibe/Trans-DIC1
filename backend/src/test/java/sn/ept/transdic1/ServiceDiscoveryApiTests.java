@@ -38,6 +38,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Services découverts par l'agent et suivis en un clic (ADR 0056), de l'instantané de l'agent à la
@@ -50,6 +51,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class ServiceDiscoveryApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -104,6 +106,7 @@ class ServiceDiscoveryApiTests {
             .getResponse()
             .getContentAsString();
     agentToken = JsonPath.read(body, "$.token");
+    SiteGrants.everySite(grantsEm);
   }
 
   private String login(String username) throws Exception {

@@ -104,6 +104,14 @@ describe("tableau de bord", () => {
     expect(link).toHaveTextContent("88 %");
   });
 
+  it("propose Personnaliser au lieu d'une entrée Mes vues dans le menu", async () => {
+    renderDashboard();
+    const customize = await screen.findByRole("link", { name: /Personnaliser/ });
+    expect(customize).toHaveAttribute("href", "/vues");
+    const menu = screen.getByRole("navigation", { name: "Navigation principale" });
+    expect(within(menu).queryByRole("link", { name: "Mes vues" })).not.toBeInTheDocument();
+  });
+
   it("repère les équipements muets", async () => {
     renderDashboard();
     expect(await screen.findByText(/silence depuis/)).toBeInTheDocument();

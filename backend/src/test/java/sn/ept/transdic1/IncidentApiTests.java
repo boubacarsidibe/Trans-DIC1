@@ -38,6 +38,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * API des incidents (M10, ADR 0039) : lecture seule, ouverte à tous les rôles, limitée au périmètre
@@ -50,6 +51,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class IncidentApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private IncidentGroupingService grouping;
   @Autowired private AlertRepository alerts;
@@ -81,6 +83,7 @@ class IncidentApiTests {
     incidentA = grouping.attach(first.getId(), Instant.now(), true).orElseThrow().incidentId();
     grouping.attach(second.getId(), Instant.now(), true);
     em.flush();
+    SiteGrants.everySite(grantsEm, "user");
   }
 
   private Equipment equipment(String name, Site where, int suffixe) {

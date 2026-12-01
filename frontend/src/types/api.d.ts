@@ -144,7 +144,7 @@ export interface paths {
         get?: never;
         /**
          * Définir les sites d'un compte
-         * @description Remplace la liste ; une liste vide rend l'accès à tout le parc. Effet immédiat, tracé dans le journal d'audit.
+         * @description Remplace la liste ; avec une liste vide, le compte ne voit plus rien. Effet immédiat, tracé dans le journal d'audit.
          */
         put: operations["replace"];
         post?: never;
@@ -1326,6 +1326,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deploiement/agent/vagues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lancer une vague de déploiement
+         * @description Déclenche le workflow : simulation, groupe de test (CANARI) ou production. La production attend la validation d'un relecteur dans GitHub. Tracé dans le journal d'audit.
+         */
+        post: operations["launch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dependances": {
         parameters: {
             query?: never;
@@ -1789,7 +1809,7 @@ export interface paths {
          * Lancer une action corrective
          * @description L'agent la prendra à son prochain passage (au plus un intervalle de collecte). Opérateurs NOC et administrateurs.
          */
-        post: operations["launch"];
+        post: operations["launch_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2756,6 +2776,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deploiement/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * État du lien avec GitHub et dernières exécutions
+         * @description Dépôt et workflow visés, et les dix dernières exécutions lancées à la main. Si GitHub ne répond pas, la liste est vide et le champ error le dit.
+         */
+        get: operations["status_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dependances/services": {
         parameters: {
             query?: never;
@@ -2892,7 +2932,7 @@ export interface paths {
             cookie?: never;
         };
         /** État de la double authentification du compte connecté */
-        get: operations["status_1"];
+        get: operations["status_2"];
         put?: never;
         post?: never;
         /**
@@ -4214,6 +4254,11 @@ export interface components {
             identifier?: string;
             token?: string;
         };
+        WaveRequest: {
+            /** @enum {string} */
+            wave: "SIMULATION" | "CANARI" | "PRODUCTION";
+            version?: string;
+        };
         DependencyRequest: {
             /** Format: uuid */
             serviceId: string;
@@ -5526,6 +5571,23 @@ export interface components {
             receivedAt?: string;
             snapshot?: components["schemas"]["AgentSnapshotDto"];
         };
+        RunResponse: {
+            /** Format: int64 */
+            id?: number;
+            title?: string;
+            status?: string;
+            conclusion?: string;
+            url?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        Status: {
+            configured?: boolean;
+            repository?: string;
+            workflow?: string;
+            runs?: components["schemas"]["RunResponse"][];
+            error?: string;
+        };
         DiscoverySettingsResponse: {
             allowedRanges?: string[];
             /** Format: int32 */
@@ -5608,10 +5670,6 @@ export interface components {
         Me: {
             username?: string;
             role?: string;
-        };
-        Status: {
-            enabled?: boolean;
-            prepared?: boolean;
         };
         Configuration: {
             localLogin?: boolean;
@@ -10744,6 +10802,67 @@ export interface operations {
             };
         };
     };
+    launch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Workflow lancé */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Vague ou version invalide */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Lien avec GitHub non configuré */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description GitHub a refusé ou n'a pas répondu */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_11: {
         parameters: {
             query?: never;
@@ -11989,7 +12108,7 @@ export interface operations {
             };
         };
     };
-    launch: {
+    launch_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -14074,6 +14193,44 @@ export interface operations {
             };
         };
     };
+    status_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Status"];
+                };
+            };
+            /** @description Authentification requise ou jeton expiré */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Rôle insuffisant pour cette action */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     services: {
         parameters: {
             query?: never;
@@ -14342,7 +14499,7 @@ export interface operations {
             };
         };
     };
-    status_1: {
+    status_2: {
         parameters: {
             query?: never;
             header?: never;

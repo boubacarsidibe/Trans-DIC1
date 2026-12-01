@@ -58,6 +58,7 @@ import sn.ept.transdic1.reporting.service.NotificationDispatchService;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Notifications par e-mail : préférences, destinataires choisis, message réellement reçu par un
@@ -99,6 +100,7 @@ class NotificationTests {
 
   /** Données communes : un équipement, des utilisateurs aux préférences variées. */
   abstract static class Base {
+    @Autowired private jakarta.persistence.EntityManager grantsEm;
     @Autowired MockMvc mockMvc;
     @Autowired UserRepository users;
     @Autowired PasswordEncoder encoder;
@@ -139,12 +141,15 @@ class NotificationTests {
     }
 
     AppUser user(String prefix, Role role) {
-      return users.saveAndFlush(
-          new AppUser(
-              prefix + "-" + suffix,
-              prefix + "-" + suffix + "@example.test",
-              encoder.encode(PASSWORD),
-              role));
+      var created =
+          users.saveAndFlush(
+              new AppUser(
+                  prefix + "-" + suffix,
+                  prefix + "-" + suffix + "@example.test",
+                  encoder.encode(PASSWORD),
+                  role));
+      SiteGrants.everySite(grantsEm);
+      return created;
     }
 
     void prefer(AppUser user, Severity minimum, boolean active) {

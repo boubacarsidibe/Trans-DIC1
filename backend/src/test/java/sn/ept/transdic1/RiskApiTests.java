@@ -31,6 +31,7 @@ import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.risk.dto.RiskDtos.EquipmentRisk;
 import sn.ept.transdic1.risk.service.RiskService;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Risque de panne (ADR 0052) : un serveur dont le disque est plein tous les jours et qui tombe
@@ -43,6 +44,7 @@ import sn.ept.transdic1.risk.service.RiskService;
 class RiskApiTests {
   private static final ZoneId DAKAR = ZoneId.of("Africa/Dakar");
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private RiskService risk;
   @Autowired private SiteRepository sites;
@@ -74,6 +76,7 @@ class RiskApiTests {
     Instant recent = Instant.now().minus(Duration.ofHours(3));
     hourly(fragile, "disk.usage[/]", recent, 98);
     hourly(calm, "disk.usage[/]", recent, 31);
+    SiteGrants.everySite(grantsEm, "lecteur");
   }
 
   private Equipment equipment(String name, int n, Site site) {

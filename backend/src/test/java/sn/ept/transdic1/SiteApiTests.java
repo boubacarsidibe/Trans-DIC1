@@ -32,6 +32,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Gestion des sites : droits, code immuable, refus de supprimer un site occupé, audit. */
 @SpringBootTest
@@ -42,6 +43,7 @@ class SiteApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
   private static final String BASE = "/api/v1/sites";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -119,17 +121,21 @@ class SiteApiTests {
 
   private String createSite(String code) throws Exception {
     var body =
-        call("POST", noc, BASE, site(code, "Bâtiment " + code))
+        call("POST", admin, BASE, site(code, "Bâtiment " + code))
             .andExpect(status().isCreated())
             .andReturn()
             .getResponse()
             .getContentAsString();
-    return JsonPath.read(body, "$.id");
+    String id = JsonPath.read(body, "$.id");
+    SiteGrants.addedSite(grantsEm, sites.findById(UUID.fromString(id)).orElseThrow());
+    return id;
   }
 
   @Test
   void everyRoleReadsButOnlyOperatorsAndAdministratorsWrite() throws Exception {
     String id = createSite("A" + suffix);
+    SiteGrants.everySite(grantsEm);
+    call("POST", noc, BASE, site("N" + suffix, "Interdit")).andExpect(status().isForbidden());
 
     for (String jwt : new String[] {admin, noc, viewer}) {
       call("GET", jwt, BASE + "/" + id, null).andExpect(status().isOk());
@@ -164,15 +170,16 @@ class SiteApiTests {
   void invalidAndDuplicateSitesAreRejected() throws Exception {
     createSite("D" + suffix);
 
-    call("POST", noc, BASE, site("D" + suffix, "Doublon")).andExpect(status().isConflict());
-    call("POST", noc, BASE, "{\"name\":\"Sans code\"}").andExpect(status().isBadRequest());
-    call("POST", noc, BASE, site("code invalide", "X")).andExpect(status().isBadRequest());
-    call("POST", noc, BASE, site("E" + suffix, "")).andExpect(status().isBadRequest());
+    call("POST", admin, BASE, site("D" + suffix, "Doublon")).andExpect(status().isConflict());
+    call("POST", admin, BASE, "{\"name\":\"Sans code\"}").andExpect(status().isBadRequest());
+    call("POST", admin, BASE, site("code invalide", "X")).andExpect(status().isBadRequest());
+    call("POST", admin, BASE, site("E" + suffix, "")).andExpect(status().isBadRequest());
   }
 
   @Test
   void updatingChangesTheFieldsButNeverTheCode() throws Exception {
     String id = createSite("F" + suffix);
+    SiteGrants.everySite(grantsEm);
 
     call(
             "PUT",
@@ -185,7 +192,7 @@ class SiteApiTests {
         .andExpect(jsonPath("$.code").value("F" + suffix));
     call("PUT", noc, BASE + "/" + id, site("G" + suffix, "Autre code"))
         .andExpect(status().isBadRequest());
-    call("PUT", noc, BASE + "/" + UUID.randomUUID(), "{\"name\":\"X\"}")
+    call("PUT", admin, BASE + "/" + UUID.randomUUID(), "{\"name\":\"X\"}")
         .andExpect(status().isNotFound());
   }
 

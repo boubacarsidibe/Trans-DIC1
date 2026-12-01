@@ -31,6 +31,7 @@ import sn.ept.transdic1.reporting.repository.NotificationPreferenceRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Regroupement : topologie, site et fenêtre de temps, explication, désactivation, bruit réduit. */
 @SpringBootTest
@@ -39,6 +40,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class AlertCorrelationTests {
   private static final Instant T0 = Instant.parse("2026-10-31T08:00:00Z");
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private CollectionAlertService collection;
   @Autowired private AlertCorrelationService correlation;
   @Autowired private AlertRepository alerts;
@@ -61,6 +63,7 @@ class AlertCorrelationTests {
             new AppUser(
                 "cor-" + suffix, "cor-" + suffix + "@example.test", "x", Role.NOC_OPERATOR));
     preferences.save(new NotificationPreference(user, NotificationChannel.EMAIL, Severity.INFO));
+    SiteGrants.everySite(grantsEm);
   }
 
   @AfterEach

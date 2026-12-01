@@ -53,6 +53,7 @@ import sn.ept.transdic1.reporting.service.NotificationQueueService;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Canaux webhook, Teams et Slack contre un faux serveur, idempotence, pannes et administration. */
 @SpringBootTest
@@ -138,6 +139,7 @@ class NotificationChannelTests {
     registry.add("notification.syslog.hostname", () -> "supervision.ept.sn");
   }
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -202,6 +204,7 @@ class NotificationChannelTests {
             Role.NOC_OPERATOR));
     adminJwt = login("adm-" + suffix);
     nocJwt = login("noc-" + suffix);
+    SiteGrants.everySite(grantsEm);
   }
 
   private String login(String username) throws Exception {

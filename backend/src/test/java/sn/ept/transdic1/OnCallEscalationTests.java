@@ -48,6 +48,7 @@ import sn.ept.transdic1.reporting.repository.NotificationPreferenceRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Chaîne d'escalade d'astreinte : principal tout de suite, secondaire après le délai, prise en
@@ -57,6 +58,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 @ActiveProfiles("test")
 @Transactional
 class OnCallEscalationTests {
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private OnCallEscalationService chain;
   @Autowired private AlertEscalationService adminEscalation;
   @Autowired private ApplicationEventPublisher publisher;
@@ -91,6 +93,7 @@ class OnCallEscalationTests {
     schedule = schedules.save(schedule);
     shift(primary, OnCallLevel.PRIMARY);
     shift(secondary, OnCallLevel.SECONDARY);
+    SiteGrants.everySite(grantsEm);
   }
 
   @Test

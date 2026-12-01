@@ -41,6 +41,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** API des événements réseau et des règles d'événements : périmètre, rôles, validation, audit. */
 @SpringBootTest
@@ -51,6 +52,7 @@ class EventApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
   private static final String RULES = "/api/v1/regles-evenements";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -115,6 +117,7 @@ class EventApiTests {
     admin = login("ev-adm-" + suffix);
     noc = login("ev-noc-" + suffix);
     viewer = login("ev-vwr-" + suffix);
+    SiteGrants.everySite(grantsEm);
   }
 
   private Equipment equipment(String tag, Site site) {

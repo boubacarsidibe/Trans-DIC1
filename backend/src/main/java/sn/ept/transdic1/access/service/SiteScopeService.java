@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,13 @@ public class SiteScopeService implements SiteScope {
   private static final String CACHE = SiteScopeService.class.getName() + ".restriction";
   private static final String ADMIN = "ROLE_" + Role.ADMIN.name();
 
+  /**
+   * Jetons techniques (agents, proxys, enrôlement, métriques) : ce ne sont pas des comptes, ils
+   * n'ont jamais de site attribué et leurs propres contrôles bornent ce qu'ils atteignent.
+   */
+  private static final Set<String> MACHINES =
+      Set.of("ROLE_AGENT", "ROLE_PROXY", "ROLE_ENROLL", "ROLE_METRICS");
+
   private final SiteAccessRepository access;
   private final UserRepository users;
 
@@ -40,7 +48,9 @@ public class SiteScopeService implements SiteScope {
     if (auth == null
         || !auth.isAuthenticated()
         || "anonymousUser".equals(auth.getName())
-        || auth.getAuthorities().stream().anyMatch(a -> ADMIN.equals(a.getAuthority()))) {
+        || auth.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .anyMatch(a -> ADMIN.equals(a) || MACHINES.contains(a))) {
       return Optional.empty();
     }
     RequestAttributes request = RequestContextHolder.getRequestAttributes();
@@ -61,8 +71,8 @@ public class SiteScopeService implements SiteScope {
     return admin ? Optional.empty() : asRestriction(access.findSiteIdsByUserId(userId));
   }
 
-  /** Aucun site attribué : pas de restriction (comptes existants inchangés). */
+  /** Hors administrateur, on ne voit que les sites attribués : sans site, rien. */
   private static Optional<Set<UUID>> asRestriction(Set<UUID> sites) {
-    return sites.isEmpty() ? Optional.empty() : Optional.of(Set.copyOf(sites));
+    return Optional.of(Set.copyOf(sites));
   }
 }

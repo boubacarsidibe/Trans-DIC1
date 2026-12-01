@@ -36,6 +36,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * API des corrélations apprises (M9, ADR 0042) : lecture pour tous, décision aux administrateurs,
@@ -48,6 +49,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class LearnedCorrelationApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private LearnedCorrelationRepository correlations;
   @Autowired private SiteRepository sites;
@@ -86,6 +88,7 @@ class LearnedCorrelationApiTests {
     correlations.saveAndFlush(correlation);
     proposalId = correlation.getId();
     em.flush();
+    SiteGrants.everySite(grantsEm, "user");
   }
 
   private Equipment equipment(String name, Site where, int host) {

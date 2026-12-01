@@ -39,6 +39,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Bibliothèque de modèles (ADR 0022) : catalogue en lecture pour tous, aperçu et application
@@ -54,6 +55,7 @@ class TemplateApiTests {
   private static final String SNMP_OPTIONS =
       "\"options\":{\"snmpVersion\":\"V2C\",\"communityReference\":\"env:SNMP_CAMPUS\"}";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -85,6 +87,7 @@ class TemplateApiTests {
     admin = login("md-adm-" + suffix);
     noc = login("md-noc-" + suffix);
     reader = login("md-lec-" + suffix);
+    SiteGrants.everySite(grantsEm);
   }
 
   private Equipment equipment(String tag, Site site) {

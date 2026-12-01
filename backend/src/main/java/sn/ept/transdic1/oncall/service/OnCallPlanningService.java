@@ -400,14 +400,18 @@ public class OnCallPlanningService {
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, NOT_FOUND));
   }
 
-  /** Un compte limité voit les plannings tous sites et ceux qui couvrent un de ses sites. */
+  /**
+   * Un compte limité voit les plannings tous sites et ceux qui couvrent un de ses sites ; sans
+   * aucun site, il n'en voit pas.
+   */
   boolean visible(OnCallSchedule schedule) {
     return scope
         .restriction()
         .map(
             ids ->
-                schedule.isAllSites()
-                    || schedule.getSites().stream().anyMatch(s -> ids.contains(s.getId())))
+                !ids.isEmpty()
+                    && (schedule.isAllSites()
+                        || schedule.getSites().stream().anyMatch(s -> ids.contains(s.getId()))))
         .orElse(true);
   }
 

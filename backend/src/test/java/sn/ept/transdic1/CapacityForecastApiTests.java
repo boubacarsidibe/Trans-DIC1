@@ -34,6 +34,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * API de prévision de saturation : lecture seule, ouverte à tous les rôles, limitée au périmètre de
@@ -46,6 +47,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class CapacityForecastApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private SiteRepository sites;
   @Autowired private EquipmentRepository equipments;
@@ -79,6 +81,7 @@ class CapacityForecastApiTests {
       }
       insert(equipmentA, "cpu.usage", at, 30 + days);
     }
+    SiteGrants.everySite(grantsEm, "user");
   }
 
   private void insert(Equipment equipment, String key, Instant at, double value) {

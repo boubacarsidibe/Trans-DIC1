@@ -12,7 +12,6 @@ import {
   HardDrive,
   Funnel,
   LayoutDashboard,
-  LayoutTemplate,
   Layers,
   LibraryBig,
   Network,
@@ -51,7 +50,6 @@ const SECTIONS = [
     title: "Supervision",
     links: [
       { to: "/tableau-de-bord", label: "Tableau de bord", icon: LayoutDashboard },
-      { to: "/vues", label: "Mes vues", icon: LayoutTemplate },
       { to: "/alertes", label: "Alertes", icon: BellRing },
       { to: "/incidents", label: "Incidents", icon: Layers },
       { to: "/indicateurs", label: "Indicateurs", icon: Timer },

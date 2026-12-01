@@ -4,8 +4,14 @@ Toutes les modifications notables de ce projet seront documentées ici. Le proje
 
 ## Unreleased
 
+### Security
+
+- **Rupture** — sans site attribué, un compte opérateur ou lecteur ne voit plus rien et n'est plus notifié (ADR 0059) ; seul l'administrateur voit tout. À la mise à jour, attribuer leurs sites aux comptes existants (page Utilisateurs, bouton **Sites**).
+
 ### Added
 
+- Déploiement de l'agent depuis la plateforme (ADR 0060) : boutons « Lancer la simulation », « Lancer le groupe de test » et « Lancer la production » qui déclenchent le workflow GitHub `deployer-agent.yml`, avec la liste des dernières exécutions. API `GET /api/v1/deploiement/agent` et `POST /api/v1/deploiement/agent/vagues` (administrateurs). La plateforme ne garde qu'un jeton GitHub limité au lancement de ce workflow ; les accès aux serveurs restent dans les secrets de GitHub et la production garde son relecteur.
+- Inscription des agents : bloc « Déployer avec Ansible » (commandes de simulation, de groupe de test et de production, inventaire modèle à télécharger). Rien de secret n'y figure et la plateforme ne lance pas Ansible (ADR 0050).
 - EDR léger (ADR 0058) : l'agent 2.3 envoie toutes les 5 minutes la télémétrie de sécurité de son poste — chemins des programmes (jamais leurs arguments), démarrages automatiques (cron, systemd, clés Run, dossiers de démarrage, services installés), comptes privilégiés, empreinte des fichiers sensibles, connexions sortantes. Le serveur fixe une ligne de base au premier rapport, puis signale changements et indicateurs (mineur de cryptomonnaie, outil de vol d'identifiants, programme lancé depuis un dossier temporaire, `/etc/ld.so.preload`, second compte d'UID 0, port de porte dérobée), chacun rattaché à une technique MITRE ATT&CK et ouvrant une alerte de sécurité. Écran « Sécurité des postes » : postes surveillés, constats, jugement légitime ou malveillant audité. Migration V65. Essayé sur un poste Windows 11 réel ; partie Linux éprouvée sur des arborescences construites.
 - Formulaires dans une fenêtre : ajouter ou modifier un compte, un équipement, un site, une règle d'alerte ou d'événement, une maintenance, un planning d'astreinte ou une page de statut, régler une action corrective ou un proxy de site, appliquer un modèle, voir les ressources d'un hyperviseur et confirmer une suppression s'ouvrent désormais dans une fenêtre par-dessus la page (`ui/Modal.jsx` : focus sur le premier champ et gardé dans la fenêtre, Échap ferme, retour au bouton d'origine, erreur du serveur affichée dans la fenêtre), au lieu de s'insérer en haut de la liste ou de s'afficher tout en bas. Les listes « Type » et « Statut » du formulaire d'équipement sont en français.
 - Démonstration locale : `scripts/demo-agent-local.ps1` installe l'agent sur le poste par inscription automatique contre la plateforme locale (sans droits administrateur, une mesure toutes les 15 s) et le lance.

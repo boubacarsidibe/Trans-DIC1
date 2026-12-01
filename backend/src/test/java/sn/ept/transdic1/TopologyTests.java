@@ -28,6 +28,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Topologie : liens, refus des boucles, impact d'une panne en aval, droits. */
 @SpringBootTest
@@ -37,6 +38,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class TopologyTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -73,6 +75,7 @@ class TopologyTests {
     sw = equipment("Commutateur", EquipmentType.SWITCH);
     server = equipment("Serveur", EquipmentType.SERVER);
     vm = equipment("Machine virtuelle", EquipmentType.VIRTUAL_MACHINE);
+    SiteGrants.everySite(grantsEm);
   }
 
   private String login(String username) throws Exception {

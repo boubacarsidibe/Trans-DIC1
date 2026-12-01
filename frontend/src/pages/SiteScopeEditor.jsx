@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 /**
- * Choix des sites visibles par un opérateur ou un lecteur. Aucune case cochée : tout le parc.
+ * Choix des sites visibles par un opérateur ou un lecteur. Aucune case cochée : le compte ne voit rien.
  * Le serveur applique le périmètre partout (équipements, alertes, rapports, notifications).
  */
 function SiteScopeEditor({ user, sites, selected, saving, error, onSave, onCancel }) {
@@ -28,7 +28,7 @@ function SiteScopeEditor({ user, sites, selected, saving, error, onSave, onCance
       </h2>
       <p className="mt-1 text-sm text-slate-400">
         {chosen.size === 0
-          ? "Aucun site coché : ce compte voit tout le parc."
+          ? "Aucun site coché : ce compte ne voit rien."
           : `${chosen.size} site(s) : ce compte ne voit que leurs équipements, alertes et rapports.`}
       </p>
       {sites.length === 0 ? (
@@ -58,7 +58,7 @@ function SiteScopeEditor({ user, sites, selected, saving, error, onSave, onCance
         </button>
         {chosen.size > 0 && (
           <button type="button" className="btn btn-secondary" onClick={() => setChosen(new Set())}>
-            Tout le parc
+            Tout décocher
           </button>
         )}
         <button type="button" className="btn btn-secondary" onClick={onCancel}>

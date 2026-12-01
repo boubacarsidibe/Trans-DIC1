@@ -1,6 +1,6 @@
 # ADR 0018 : périmètre d'accès par site
 
-- Statut : accepté
+- Statut : accepté ; la règle du compte sans site est remplacée par l'[ADR 0059](0059-sans-site-aucun-acces.md)
 - Date : 2026-11-01
 - Tâche : FEAT-01 (#56), dette D12
 

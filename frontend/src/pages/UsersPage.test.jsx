@@ -176,14 +176,14 @@ describe("page des utilisateurs", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Impossible de charger les comptes.");
   });
 
-  it("limite un compte à certains sites puis lui rend tout le parc", async () => {
+  it("attribue des sites à un compte puis les lui retire", async () => {
     apiClient.put.mockResolvedValueOnce({ data: { userId: "u1", siteIds: ["s2"] } });
     renderPage();
 
     const row = (await screen.findByText("khadija")).closest("tr");
-    expect(row).toHaveTextContent("Tout le parc");
+    expect(row).toHaveTextContent("Aucun site");
     await userEvent.click(screen.getByRole("button", { name: "Sites visibles par khadija" }));
-    expect(screen.getByText(/Aucun site coché : ce compte voit tout le parc/)).toBeInTheDocument();
+    expect(screen.getByText(/Aucun site coché : ce compte ne voit rien/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("checkbox", { name: /Laboratoire réseau/ }));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
 
@@ -193,10 +193,11 @@ describe("page des utilisateurs", () => {
 
     apiClient.put.mockResolvedValueOnce({ data: { userId: "u1", siteIds: [] } });
     await userEvent.click(screen.getByRole("button", { name: "Sites visibles par khadija" }));
-    await userEvent.click(screen.getByRole("button", { name: "Tout le parc" }));
+    await userEvent.click(screen.getByRole("button", { name: "Tout décocher" }));
     await userEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
     expect(apiClient.put).toHaveBeenLastCalledWith("/perimetres/u1", { siteIds: [] });
-    await waitFor(() => expect(row).toHaveTextContent("Tout le parc"));
+    await waitFor(() => expect(row).toHaveTextContent("Aucun site"));
+    expect(screen.getByRole("status")).toHaveTextContent("ne voit plus rien");
   });
 
   it("ne propose pas de périmètre pour un administrateur", async () => {

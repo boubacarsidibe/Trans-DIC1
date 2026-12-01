@@ -54,9 +54,8 @@ déconnexion, configuration), `/auth/mot-de-passe`, `/auth/double-authentificati
 **Contenu.** `SiteScopeService` implémente le port `SiteScope` de `common` ; `SiteAccessAdminService`
 permet à l'administrateur d'affecter des sites (et des équipements isolés) à un compte. **Tables** :
 `site_access`, `equipment_access`. **API** : `/api/v1/perimetres`. **Mécanisme** : un administrateur
-voit tout ; un compte sans aucun site affecté voit tout aussi (choix assumé pour ne pas changer les
-comptes existants au moment où la fonction est arrivée) ; un compte affecté ne voit que ses
-sites. Le périmètre est **relu à chaque
+voit tout ; un autre compte ne voit que les sites qui lui sont affectés, et rien s'il n'en a aucun
+(ADR 0059). Le périmètre est **relu à chaque
 requête** (un retrait de droit s'applique immédiatement) et gardé le temps de la requête. Tous les
 services de lecture appellent le port avant de répondre : alertes, équipements, mesures, rapports,
 flux, événements, sécurité (ADR 0018).

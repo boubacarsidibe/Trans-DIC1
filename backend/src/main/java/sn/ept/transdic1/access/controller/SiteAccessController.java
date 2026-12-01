@@ -20,8 +20,7 @@ import sn.ept.transdic1.access.service.SiteAccessAdminService;
 
 @Tag(
     name = "Périmètres d'accès",
-    description =
-        "Sites visibles par un opérateur ou un lecteur ; sans site attribué, tout le parc.")
+    description = "Sites visibles par un opérateur ou un lecteur ; sans site attribué, rien.")
 @RestController
 @RequestMapping("/api/v1/perimetres")
 @PreAuthorize("hasRole('ADMIN')")
@@ -41,8 +40,8 @@ public class SiteAccessController {
   @Operation(
       summary = "Définir les sites d'un compte",
       description =
-          "Remplace la liste ; une liste vide rend l'accès à tout le parc. Effet immédiat, tracé"
-              + " dans le journal d'audit.")
+          "Remplace la liste ; avec une liste vide, le compte ne voit plus rien. Effet immédiat,"
+              + " tracé dans le journal d'audit.")
   @ApiResponse(
       responseCode = "400",
       description = "Site inconnu ou compte administrateur",

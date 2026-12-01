@@ -19,6 +19,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import sn.ept.transdic1.access.domain.SiteAccess;
+import sn.ept.transdic1.access.repository.SiteAccessRepository;
 import sn.ept.transdic1.inventory.domain.Equipment;
 import sn.ept.transdic1.inventory.domain.EquipmentStatus;
 import sn.ept.transdic1.inventory.domain.EquipmentType;
@@ -39,6 +41,7 @@ class EquipmentImportApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
   private static final MediaType CSV = MediaType.parseMediaType("text/csv");
 
+  @Autowired private SiteAccessRepository grantsAccess;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -54,14 +57,19 @@ class EquipmentImportApiTests {
   @BeforeEach
   void data() throws Exception {
     p = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
-    users.save(
-        new AppUser(
-            "imp-noc-" + p, p + "n@example.test", encoder.encode(PASSWORD), Role.NOC_OPERATOR));
-    users.save(
-        new AppUser("imp-view-" + p, p + "v@example.test", encoder.encode(PASSWORD), Role.VIEWER));
+    var nocAccount =
+        users.save(
+            new AppUser(
+                "imp-noc-" + p, p + "n@example.test", encoder.encode(PASSWORD), Role.NOC_OPERATOR));
+    var viewerAccount =
+        users.save(
+            new AppUser(
+                "imp-view-" + p, p + "v@example.test", encoder.encode(PASSWORD), Role.VIEWER));
     noc = login("imp-noc-" + p);
     viewer = login("imp-view-" + p);
     site = sites.save(new Site("IMP-" + p, "Site d'import"));
+    grantsAccess.save(new SiteAccess(nocAccount, site, java.time.Instant.now()));
+    grantsAccess.save(new SiteAccess(viewerAccount, site, java.time.Instant.now()));
     equipments.save(
         new Equipment(
             "IMP-" + p + "-EXIST",

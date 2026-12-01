@@ -47,6 +47,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Planification des maintenances : droits, validation, états calculés, effet sur les alertes. */
 @SpringBootTest
@@ -57,6 +58,7 @@ class MaintenanceApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
   private static final String BASE = "/api/v1/maintenances";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -116,6 +118,7 @@ class MaintenanceApiTests {
                 EquipmentStatus.UP,
                 site));
     equipments.flush();
+    SiteGrants.everySite(grantsEm);
   }
 
   private String login(String username) throws Exception {

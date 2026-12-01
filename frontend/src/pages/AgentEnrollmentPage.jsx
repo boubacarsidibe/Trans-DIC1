@@ -8,6 +8,8 @@ import {
   MAX_DAYS,
   REQUEST_STATES,
   TOKEN_STATES,
+  ansibleCommands,
+  ansibleInventory,
   approveRequests,
   createEnrollmentToken,
   installCommands,
@@ -18,6 +20,7 @@ import {
   toEnrollmentPayload,
   validateEnrollmentToken,
 } from "../api/enrollment.js";
+import { WAVES, getDeploymentStatus, launchWave, runFailed, runState } from "../api/deployment.js";
 import { listSites } from "../api/equipment.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
@@ -43,6 +46,19 @@ function CopyButton({ text, label }) {
   );
 }
 
+function downloadInventory() {
+  try {
+    const url = URL.createObjectURL(new Blob([ansibleInventory()], { type: "text/yaml" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "inventaire.yml";
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    // Sans téléchargement possible, le modèle reste lisible dans le dépôt (deploy/ansible).
+  }
+}
+
 /**
  * Inscription automatique des agents (ADR 0054) : un jeton partagé par une vague de déploiement,
  * et la file des machines qui attendent une approbation. Ce menu n'est qu'un confort : chaque appel
@@ -60,6 +76,11 @@ function AgentEnrollmentPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
+  const [deployment, setDeployment] = useState(null);
+  const [launching, setLaunching] = useState("");
+  const [confirmProduction, setConfirmProduction] = useState(false);
+  const [deployNotice, setDeployNotice] = useState("");
+  const [deployError, setDeployError] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -81,6 +102,34 @@ function AgentEnrollmentPage() {
       .then(setSites)
       .catch(() => setSites([]));
   }, [load]);
+
+  const loadDeployment = useCallback(async () => {
+    try {
+      setDeployment(await getDeploymentStatus());
+    } catch {
+      setDeployment({ configured: false, runs: [] });
+    }
+  }, []);
+
+  useEffect(() => {
+    loadDeployment();
+  }, [loadDeployment]);
+
+  async function launch(wave) {
+    setLaunching(wave);
+    setDeployNotice("");
+    setDeployError("");
+    setConfirmProduction(false);
+    try {
+      await launchWave(wave);
+      setDeployNotice(WAVES[wave].done);
+      await loadDeployment();
+    } catch (failure) {
+      setDeployError(failure?.response?.data?.error ?? "Le lancement du déploiement a échoué.");
+    } finally {
+      setLaunching("");
+    }
+  }
 
   function change(field) {
     return (event) => setValues({ ...values, [field]: event.target.value });
@@ -153,6 +202,14 @@ function AgentEnrollmentPage() {
   }
 
   const commands = installCommands(serverUrl());
+  const ansible = ansibleCommands(serverUrl());
+  const ansibleScript = [
+    "cd deploy/ansible",
+    ansible.token,
+    ansible.simulation,
+    ansible.canari,
+    ansible.production,
+  ].join("\n");
 
   return (
     <main className="app-shell page">
@@ -392,6 +449,107 @@ function AgentEnrollmentPage() {
                 })}
               </tbody>
             </table>
+          )}
+        </section>
+
+        <section aria-labelledby="deployer-ansible" className="panel mt-5">
+          <div className="panel-head">
+            <h2 id="deployer-ansible">Déployer avec Ansible</h2>
+          </div>
+          <p className="text-sm">
+            Pour installer l'agent sur beaucoup de machines, l'équipe de déploiement lance le playbook
+            du dépôt (<code>deploy/ansible</code>) depuis une machine Linux de contrôle : la plateforme
+            ne détient aucun accès aux serveurs. Elle fournit ici le jeton, les commandes et
+            l'inventaire modèle ; les machines apparaissent ensuite dans le site du jeton.
+          </p>
+          <ol className="mt-3 grid gap-1 text-sm">
+            <li>1. Créez le jeton ci-dessus et mettez-le dans la variable masquée du pipeline.</li>
+            <li>2. Téléchargez l'inventaire modèle, puis remplacez ses adresses par celles de vos machines.</li>
+            <li>3. Lancez la simulation, le groupe de test, puis la production.</li>
+          </ol>
+          <pre className="mt-3 overflow-x-auto text-xs">
+            <code>{ansibleScript}</code>
+          </pre>
+          <p className="mt-2 text-sm">
+            Avec un jeton en mode « sur approbation », ajoutez <code>{ansible.approval}</code> aux
+            commandes, puis approuvez les machines dans « Demandes en attente » ci-dessous.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <CopyButton text={ansibleScript} label="Copier les commandes Ansible" />
+            <button type="button" className="btn btn-secondary btn-sm" onClick={downloadInventory}>
+              Télécharger l'inventaire modèle
+            </button>
+          </div>
+
+          <h3 className="mt-5 text-base font-semibold">Lancer depuis la plateforme (GitHub Actions)</h3>
+          {deployment && !deployment.configured && (
+            <p className="mt-2 text-sm">
+              Le lien avec GitHub n'est pas configuré : renseignez le dépôt et le jeton du serveur
+              (variables <code>DEPLOYMENT_GITHUB_REPOSITORY</code> et{" "}
+              <code>DEPLOYMENT_GITHUB_TOKEN</code>, voir l'ADR 0060). En attendant, lancez les
+              commandes ci-dessus.
+            </p>
+          )}
+          {deployment?.configured && (
+            <>
+              <p className="mt-2 text-sm">
+                Le workflow <code>{deployment.workflow}</code> du dépôt <code>{deployment.repository}</code>{" "}
+                exécute Ansible avec les secrets de GitHub : la plateforme ne fait que le lancer. La
+                production attend la validation d'un relecteur dans GitHub.
+              </p>
+              {deployNotice && (
+                <p role="status" className="notice notice-ok mt-3">
+                  {deployNotice}
+                </p>
+              )}
+              {deployError && (
+                <p role="alert" className="notice notice-bad mt-3">
+                  {deployError}
+                </p>
+              )}
+              <div className="mt-3 flex flex-wrap gap-3">
+                <button type="button" className="btn btn-secondary btn-sm" disabled={Boolean(launching)} onClick={() => launch("SIMULATION")}>
+                  {WAVES.SIMULATION.label}
+                </button>
+                <button type="button" className="btn btn-secondary btn-sm" disabled={Boolean(launching)} onClick={() => launch("CANARI")}>
+                  {WAVES.CANARI.label}
+                </button>
+                <button type="button" className="btn btn-primary btn-sm" disabled={Boolean(launching)} onClick={() => setConfirmProduction(true)}>
+                  {WAVES.PRODUCTION.label}
+                </button>
+              </div>
+              {confirmProduction && (
+                <div role="alertdialog" aria-label="Confirmer le lancement en production" className="notice notice-bad mt-3">
+                  <p>
+                    La production déploie l'agent sur tout le parc, par vagues. Lancez d'abord le groupe de
+                    test et vérifiez qu'il a réussi.
+                  </p>
+                  <div className="mt-2 flex gap-3">
+                    <button type="button" className="btn btn-primary btn-sm" onClick={() => launch("PRODUCTION")}>
+                      Confirmer le lancement en production
+                    </button>
+                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => setConfirmProduction(false)}>
+                      Annuler
+                    </button>
+                  </div>
+                </div>
+              )}
+              {deployment.error && <p className="mt-3 text-sm">{deployment.error}</p>}
+              {deployment.runs.length > 0 && (
+                <ul className="mt-3 grid gap-2 text-sm" aria-label="Dernières exécutions">
+                  {deployment.runs.map((run) => (
+                    <li key={run.id} className="flex flex-wrap items-center gap-3">
+                      <span>{run.title}</span>
+                      <span className={runFailed(run) ? "badge badge-bad" : "badge badge-muted"}>{runState(run)}</span>
+                      <span>{formatDate(run.createdAt)}</span>
+                      <a href={run.url} target="_blank" rel="noreferrer noopener">
+                        Voir sur GitHub
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </section>
 

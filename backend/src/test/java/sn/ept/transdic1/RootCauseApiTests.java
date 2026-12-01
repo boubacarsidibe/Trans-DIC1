@@ -56,6 +56,7 @@ import sn.ept.transdic1.monitoring.repository.MetricRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Cause racine (ADR 0056) sur des pannes construites en base, et saisie des dépendances entre
@@ -71,6 +72,7 @@ class RootCauseApiTests {
   private static final Instant T0 =
       Instant.now().truncatedTo(ChronoUnit.SECONDS).minus(Duration.ofMinutes(30));
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -111,6 +113,7 @@ class RootCauseApiTests {
     adminJwt = login("rc-admin");
     viewerJwt = login("rc-viewer");
     limitedJwt = login("rc-noc");
+    SiteGrants.everySite(grantsEm);
   }
 
   // --- Outils

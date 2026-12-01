@@ -16,6 +16,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import sn.ept.transdic1.support.SiteGrants;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 class EquipmentApiTests {
   private static final String SITE_ID = "10000000-0000-0000-0000-000000000001";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
 
   private static String body(String code, String name, String address) {
@@ -109,6 +111,7 @@ class EquipmentApiTests {
   @Test
   @WithMockUser(roles = "VIEWER")
   void listePagineeEtFiltrableParType() throws Exception {
+    SiteGrants.everySite(grantsEm, "user");
     mockMvc
         .perform(get("/api/v1/equipements?type=ROUTER"))
         .andExpect(status().isOk())
@@ -120,6 +123,7 @@ class EquipmentApiTests {
   @Test
   @WithMockUser(roles = "NOC_OPERATOR")
   void unOperateurNocPeutCreerUnEquipement() throws Exception {
+    SiteGrants.everySite(grantsEm, "user");
     mockMvc
         .perform(
             post("/api/v1/equipements")

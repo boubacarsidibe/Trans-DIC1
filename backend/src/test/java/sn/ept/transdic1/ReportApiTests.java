@@ -42,6 +42,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Rapports de disponibilité et d'incidents : calcul des coupures, filtres, CSV, droits. */
 @SpringBootTest
@@ -54,6 +55,7 @@ class ReportApiTests {
   private static final Instant FROM = Instant.parse("2026-01-01T00:00:00Z");
   private static final Instant TO = Instant.parse("2026-01-11T00:00:00Z");
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -88,6 +90,7 @@ class ReportApiTests {
             .getContentAsString();
     viewer = JsonPath.read(body, "$.accessToken");
     site = sites.save(new Site("RPT-" + suffix, "Site des rapports"));
+    SiteGrants.everySite(grantsEm);
   }
 
   private Equipment equipment(String name) {

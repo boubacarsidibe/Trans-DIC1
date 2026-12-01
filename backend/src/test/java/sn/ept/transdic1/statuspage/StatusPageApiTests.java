@@ -40,6 +40,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * API d'administration et de lecture interne des pages de statut (ADR 0026) : écriture ADMIN
@@ -50,6 +51,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 @ActiveProfiles("test")
 @Transactional
 class StatusPageApiTests {
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -80,6 +82,7 @@ class StatusPageApiTests {
     viewer = StatusPageTestSupport.user(users, encoder, "sp-view-" + suffix, Role.VIEWER);
     limited = StatusPageTestSupport.user(users, encoder, "sp-lim-" + suffix, Role.VIEWER);
     access.saveAndFlush(new SiteAccess(limited, siteA, Instant.now()));
+    SiteGrants.everySite(grantsEm);
   }
 
   private String slug() {

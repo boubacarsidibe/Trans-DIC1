@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { PASSWORD } from "./api.js";
+import { grantAllSites, PASSWORD } from "./api.js";
 
 // Connexion par l'écran de connexion, comme un utilisateur.
 export async function login(page, username, password = PASSWORD) {
@@ -10,6 +10,7 @@ export async function login(page, username, password = PASSWORD) {
 }
 
 export async function loginAs(page, username) {
+  await grantAllSites(username);
   await login(page, username);
   // Connexion plus lente quand plusieurs tests tournent en parallèle sur un poste chargé.
   await expect(page).toHaveURL(/\/tableau-de-bord$/, { timeout: 30_000 });

@@ -1,0 +1,112 @@
+---
+# Déploiement de l'agent Trans-DIC1 lancé depuis la plateforme (Parc > Inscription des agents) ou à la
+# main (Actions > Déployer l'agent > Run workflow). ADR 0060.
+#
+# La plateforme ne fait que déclencher ce workflow : les accès aux serveurs vivent dans les secrets du
+# dépôt, jamais dans la plateforme. Trois vagues, au choix :
+#   simulation : ansible-playbook --check sur le groupe de test, rien n'est modifié ;
+#   canari     : le groupe de test, sans intervention ;
+#   production : le reste du parc, après la validation d'un relecteur (environnement « production »).
+#
+# À préparer une fois dans GitHub (Settings) :
+#   Secrets du dépôt  TRANS_DIC1_ENROLL_TOKEN   jeton d'inscription (Parc > Inscription des agents)
+#                     SSH_PRIVATE_KEY           clé du compte de déploiement Linux
+#                     ANSIBLE_INVENTORY         inventaire réel (contenu YAML)
+#                     TRANS_DIC1_WINRM_USER, TRANS_DIC1_WINRM_PASSWORD   compte Windows (si besoin)
+#   Environnements    canari (sans relecteur) et production (Required reviewers)
+name: Déployer l'agent
+
+run-name: Vague ${{ inputs.wave }}
+
+"on":
+  workflow_dispatch:
+    inputs:
+      wave:
+        description: "Vague : simulation, canari ou production"
+        required: true
+        type: choice
+        options: [simulation, canari, production]
+      version:
+        description: "Version de l'agent (par exemple 2.3.0) ; vide : celle du rôle Ansible"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deployer-agent
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh agent/packaging/build-package.sh
+      - run: pwsh -NoProfile -File agent/packaging/windows/build-package.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paquets
+          path: agent/dist/
+
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: cd agent && python -m unittest discover -s tests -t .
+
+  deploy:
+    needs: [build, test]
+    runs-on: ubuntu-24.04
+    # Le relecteur de « production » doit valider avant que ce job démarre ; la simulation et le
+    # groupe de test passent par « canari », sans relecteur.
+    environment: ${{ inputs.wave == 'production' && 'production' || 'canari' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: paquets
+          path: agent/dist/
+      - run: |
+          pip install "ansible-core==2.18.*" "pywinrm[kerberos]"
+          ansible-galaxy collection install -r deploy/ansible/requirements.yml -p deploy/ansible/collections
+      - name: Lancer la vague
+        env:
+          WAVE: ${{ inputs.wave }}
+          VERSION: ${{ inputs.version }}
+          TRANS_DIC1_ENROLL_TOKEN: ${{ secrets.TRANS_DIC1_ENROLL_TOKEN }}
+          TRANS_DIC1_WINRM_USER: ${{ secrets.TRANS_DIC1_WINRM_USER }}
+          TRANS_DIC1_WINRM_PASSWORD: ${{ secrets.TRANS_DIC1_WINRM_PASSWORD }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          ANSIBLE_INVENTORY: ${{ secrets.ANSIBLE_INVENTORY }}
+        run: |
+          set -eu
+          test -n "$TRANS_DIC1_ENROLL_TOKEN" || { echo "Secret TRANS_DIC1_ENROLL_TOKEN absent"; exit 1; }
+          case "$WAVE" in
+            simulation) limit=canari; mode="--check" ;;
+            canari) limit=canari; mode="" ;;
+            production) limit=production; mode="" ;;
+            *) echo "Vague inconnue"; exit 1 ;;
+          esac
+          extra=""
+          if [ -n "$VERSION" ]; then
+            printf '%s' "$VERSION" | grep -Eq '^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$' || { echo "Version invalide"; exit 1; }
+            extra="-e trans_dic1_agent_version=$VERSION"
+          fi
+          umask 077
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$RUNNER_TEMP/cle"
+          printf '%s\n' "$ANSIBLE_INVENTORY" > "$RUNNER_TEMP/inventaire.yml"
+          cd deploy/ansible
+          # shellcheck disable=SC2086
+          ansible-playbook -i "$RUNNER_TEMP/inventaire.yml" playbooks/deploy-agent.yml \
+            --limit "$limit" $mode --private-key "$RUNNER_TEMP/cle" $extra
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cle" "$RUNNER_TEMP/inventaire.yml"

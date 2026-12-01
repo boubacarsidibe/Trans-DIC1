@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, Monitor } from "lucide-react";
+import { AlertTriangle, CheckCircle2, LayoutTemplate, Monitor } from "lucide-react";
 import apiClient from "../api/client.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { LiveIndicator } from "../ui/Badges.jsx";
@@ -193,6 +193,9 @@ function DashboardPage() {
                   </select>
                 </label>
               )}
+              <Link to="/vues" className="btn btn-secondary">
+                <LayoutTemplate size={16} aria-hidden="true" /> Personnaliser
+              </Link>
               <Link to="/mur" className="btn btn-secondary">
                 <Monitor size={16} aria-hidden="true" /> Mur NOC
               </Link>

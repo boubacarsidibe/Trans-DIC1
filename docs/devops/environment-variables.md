@@ -127,6 +127,11 @@ Les variables non retenues par la stack devront être supprimées du contrat plu
 | `CHATOPS_TELEGRAM_ENABLED` | false | Boutons « Je prends » / « Résolu » sur Telegram et écoute du bot |
 | `CHATOPS_TELEGRAM_BOT_TOKEN` | — | Référence de secret du jeton du bot (`env:NOM`), jamais la valeur |
 | `CHATOPS_TELEGRAM_BOT_USERNAME` | — | Nom du bot affiché dans les instructions de liaison |
+| `DEPLOYMENT_GITHUB_REPOSITORY` | — | Dépôt GitHub du projet (`propriétaire/nom`) dont la plateforme lance le workflow de déploiement de l'agent (ADR 0060) ; vide : fonction désactivée |
+| `DEPLOYMENT_GITHUB_TOKEN` | — | Référence de secret du jeton GitHub (`env:NOM`, par exemple `env:GITHUB_DEPLOY_TOKEN`), jamais la valeur. Jeton à granularité fine : ce seul dépôt, droit « Actions : lecture et écriture » |
+| `DEPLOYMENT_GITHUB_WORKFLOW` | `deployer-agent.yml` | Fichier du workflow |
+| `DEPLOYMENT_GITHUB_REF` | `main` | Branche sur laquelle le workflow est lancé |
+| `DEPLOYMENT_GITHUB_API_URL` | `https://api.github.com` | Adresse de l'API (GitHub Enterprise) |
 | `RISK_HISTORY_DAYS` | 60 | Historique d'apprentissage du risque de panne |
 | `RISK_EVALUATION_DAYS` | 7 | Derniers jours gardés pour l'évaluation du modèle |
 | `RISK_SHRINKAGE` | 20 | Rappel vers les poids initiaux tant que les pannes sont rares |

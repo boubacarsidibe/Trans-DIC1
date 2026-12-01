@@ -16,6 +16,7 @@ import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -26,6 +27,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import sn.ept.transdic1.access.domain.SiteAccess;
 import sn.ept.transdic1.access.repository.SiteAccessRepository;
 import sn.ept.transdic1.alerting.domain.Alert;
@@ -53,8 +56,8 @@ import sn.ept.transdic1.security.repository.UserRepository;
 
 /**
  * Périmètre d'accès par site (FEAT-01, ADR 0018) : un opérateur limité au site A ne voit, ne
- * modifie et n'est prévenu de rien sur le site B ; un administrateur et un compte sans site voient
- * tout.
+ * modifie et n'est prévenu de rien sur le site B ; un compte sans site ne voit rien ; seul un
+ * administrateur voit tout.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -75,6 +78,10 @@ class SiteScopeTests {
   @Autowired private NotificationQueueService queue;
   @Autowired private JdbcTemplate jdbc;
   @Autowired private jakarta.persistence.EntityManager em;
+
+  @Autowired
+  @Qualifier("requestMappingHandlerMapping")
+  private RequestMappingHandlerMapping mappings;
 
   private final String suffix = UUID.randomUUID().toString().substring(0, 8);
   private Site siteA;
@@ -218,15 +225,76 @@ class SiteScopeTests {
   }
 
   @Test
-  void administrateurEtCompteSansSiteVoientTout() throws Exception {
-    for (String token : List.of(admin, free)) {
-      call(get("/api/v1/equipements?size=500"), token)
-          .andExpect(
-              jsonPath(
-                  "$.content[*].id",
-                  Matchers.hasItems(equipmentA.getId().toString(), equipmentB.getId().toString())));
-      call(get("/api/v1/alertes/" + alertB.getId()), token).andExpect(status().isOk());
+  void seulLAdministrateurVoitTout() throws Exception {
+    call(get("/api/v1/equipements?size=500"), admin)
+        .andExpect(
+            jsonPath(
+                "$.content[*].id",
+                Matchers.hasItems(equipmentA.getId().toString(), equipmentB.getId().toString())));
+    call(get("/api/v1/alertes/" + alertB.getId()), admin).andExpect(status().isOk());
+  }
+
+  @Test
+  void unCompteSansSiteNeVoitRien() throws Exception {
+    for (String list : List.of("equipements", "sites", "alertes", "maintenances", "incidents")) {
+      call(get("/api/v1/" + list + "?size=500"), free)
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.content.length()").value(0));
     }
+    call(get("/api/v1/equipements/" + equipmentA.getId()), free).andExpect(status().isNotFound());
+    call(get("/api/v1/sites/" + siteA.getId()), free).andExpect(status().isNotFound());
+    call(get("/api/v1/alertes/" + alertA.getId()), free).andExpect(status().isNotFound());
+    call(get("/api/v1/vue-ensemble"), free)
+        .andExpect(jsonPath("$.equipments.total").value(0))
+        .andExpect(jsonPath("$.alerts.active").value(0));
+    call(get("/api/v1/topologie"), free).andExpect(jsonPath("$.nodes.length()").value(0));
+  }
+
+  /** Toutes les lectures sans paramètre de chemin : ni erreur serveur, ni donnée d'un site. */
+  @Test
+  void aucuneLectureNeLaisseRienPasserAUnCompteSansSite() throws Exception {
+    var secrets =
+        List.of(
+            siteA.getId().toString(),
+            siteB.getId().toString(),
+            siteA.getName(),
+            siteB.getName(),
+            equipmentA.getId().toString(),
+            equipmentB.getId().toString(),
+            equipmentA.getName(),
+            equipmentB.getName(),
+            alertA.getId().toString(),
+            alertB.getId().toString());
+    var paths =
+        mappings.getHandlerMethods().keySet().stream()
+            .filter(i -> i.getMethodsCondition().getMethods().contains(RequestMethod.GET))
+            .flatMap(i -> i.getPatternValues().stream())
+            .filter(p -> p.startsWith("/api/v1/") && !p.contains("{"))
+            // Flux temps réel : la réponse reste ouverte et ne porte aucune donnée.
+            .filter(p -> !p.equals("/api/v1/flux"))
+            .sorted()
+            .toList();
+    assertThat(paths).hasSizeGreaterThan(20);
+    String period = "?from=" + inHours(-24) + "&to=" + inHours(0);
+    var problems = new java.util.ArrayList<String>();
+    for (String path : paths) {
+      for (String query : List.of("", period)) {
+        try {
+          var response = call(get(path + query), free).andReturn().getResponse();
+          if (response.getStatus() >= 500) {
+            problems.add(path + query + " -> " + response.getStatus());
+          }
+          String body = response.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+          secrets.stream()
+              .filter(body::contains)
+              .findFirst()
+              .ifPresent(secret -> problems.add(path + query + " montre " + secret));
+        } catch (Exception e) {
+          problems.add(path + query + " -> " + e.getMessage());
+        }
+      }
+    }
+    assertThat(problems).isEmpty();
   }
 
   @Test
@@ -251,9 +319,10 @@ class SiteScopeTests {
                 limited.getId()))
         .contains(siteA.getCode(), siteB.getCode());
 
-    // Liste vide : retour à tout le parc. Un administrateur ne se limite pas.
+    // Liste vide : le compte ne voit plus rien. Un administrateur ne se limite pas.
     call(put("/api/v1/perimetres/" + limited.getId()).content("{\"siteIds\":[]}"), admin)
         .andExpect(jsonPath("$.siteIds.length()").value(0));
+    call(get("/api/v1/alertes/" + alertA.getId()), noc).andExpect(status().isNotFound());
     call(
             put("/api/v1/perimetres/" + adminUser.getId())
                 .content("{\"siteIds\":[\"" + siteA.getId() + "\"]}"),
@@ -265,6 +334,9 @@ class SiteScopeTests {
   void personneNEstPrevenuDUneAlerteQuIlNePeutPasVoir() {
     preferences.saveAndFlush(
         new NotificationPreference(limited, NotificationChannel.EMAIL, Severity.INFO));
+    var withoutSite = users.findByUsername("sc-free-" + suffix).orElseThrow();
+    preferences.saveAndFlush(
+        new NotificationPreference(withoutSite, NotificationChannel.EMAIL, Severity.INFO));
     queue.queueFor(UUID.randomUUID(), alertB.getId(), AlertEventType.OPENED);
     queue.queueFor(UUID.randomUUID(), alertA.getId(), AlertEventType.OPENED);
     em.flush();
@@ -273,6 +345,12 @@ class SiteScopeTests {
         jdbc.queryForList(
             "SELECT alert_id FROM notification WHERE user_id = ?", UUID.class, limited.getId());
     assertThat(notified).containsExactly(alertA.getId());
+    assertThat(
+            jdbc.queryForList(
+                "SELECT alert_id FROM notification WHERE user_id = ?",
+                UUID.class,
+                withoutSite.getId()))
+        .isEmpty();
   }
 
   // ------------------------------------------------------------------ outils

@@ -30,6 +30,7 @@ import sn.ept.transdic1.inventory.domain.EquipmentType;
 import sn.ept.transdic1.inventory.domain.Site;
 import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 import sn.ept.transdic1.inventory.repository.SiteRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * EDR léger (ADR 0058) de bout en bout : l'agent envoie la télémétrie de son poste avec son jeton,
@@ -44,6 +45,7 @@ class EndpointSecurityApiTests {
   private static final String HASH_A = "a".repeat(64);
   private static final String HASH_B = "b".repeat(64);
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private SiteRepository sites;
   @Autowired private EquipmentRepository equipments;
@@ -69,6 +71,7 @@ class EndpointSecurityApiTests {
                 site));
     agentToken = registration.register(server.getId()).token();
     em.flush();
+    SiteGrants.everySite(grantsEm, "lecteur", "noc");
   }
 
   private static String cleanReport() {

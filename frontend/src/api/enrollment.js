@@ -114,6 +114,57 @@ export function toEnrollmentPayload(values, now = Date.now()) {
   };
 }
 
+/**
+ * Déploiement en masse par Ansible (deploy/ansible) : commandes à lancer depuis la machine de
+ * contrôle. Le jeton n'y figure jamais : il vit dans la variable masquée du pipeline.
+ */
+export function ansibleCommands(serverUrl) {
+  const playbook = `ansible-playbook -i inventaire.yml playbooks/deploy-agent.yml -e trans_dic1_agent_server_url=${serverUrl}`;
+  return {
+    token: "export TRANS_DIC1_ENROLL_TOKEN=<jeton d'inscription>",
+    simulation: `${playbook} --limit canari --check`,
+    canari: `${playbook} --limit canari`,
+    production: `${playbook} --limit production`,
+    approval: "-e trans_dic1_agent_wait_enrollment=false",
+  };
+}
+
+/** Inventaire modèle : adresses de documentation (RFC 5737), à remplacer par celles du parc. */
+export function ansibleInventory() {
+  return `# Inventaire Ansible modèle : remplacez les adresses de documentation (RFC 5737) par celles du parc.
+#   canari     : quelques machines de test, déployées d'abord ;
+#   production : le reste du parc, déployé par vagues après approbation ;
+#   linux / windows : mode de connexion (SSH ou WinRM).
+all:
+  children:
+    trans_dic1:
+      children:
+        canari:
+          hosts:
+            srv-test-lin-01:
+              ansible_host: 192.0.2.10
+            srv-test-win-01:
+              ansible_host: 192.0.2.20
+        production:
+          hosts:
+            srv-web-01:
+              ansible_host: 198.51.100.11
+            srv-db-01:
+              ansible_host: 198.51.100.21
+            srv-ad-01:
+              ansible_host: 198.51.100.31
+    linux:
+      hosts:
+        srv-test-lin-01:
+        srv-web-01:
+        srv-db-01:
+    windows:
+      hosts:
+        srv-test-win-01:
+        srv-ad-01:
+`;
+}
+
 /** Commandes d'installation prêtes à copier, sans jamais y recopier le jeton lui-même. */
 export function installCommands(serverUrl) {
   return {

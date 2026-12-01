@@ -91,7 +91,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void returnsRawPointsOnAShortPeriod() throws Exception {
     mockMvc
         .perform(
@@ -108,7 +108,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void groupsByHourWithAverageMinimumAndMaximum() throws Exception {
     mockMvc
         .perform(
@@ -126,7 +126,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void choosesTheStepFromThePeriod() throws Exception {
     mockMvc
         .perform(
@@ -152,7 +152,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void returnsAnEmptySeriesWhenNothingWasMeasured() throws Exception {
     mockMvc
         .perform(get(url()).param("key", "disk.usage"))
@@ -162,7 +162,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void rejectsInvalidPeriods() throws Exception {
     mockMvc
         .perform(
@@ -203,7 +203,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void requiresAKeyAndAKnownEquipment() throws Exception {
     mockMvc.perform(get(url())).andExpect(status().isBadRequest());
     mockMvc
@@ -212,7 +212,7 @@ class MetricHistoryTests {
   }
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void listsTheMeasuredIndicatorsWithTheirLastValue() throws Exception {
     mockMvc
         .perform(get(url() + "/indicateurs"))

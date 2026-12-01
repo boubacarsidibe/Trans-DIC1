@@ -49,6 +49,7 @@ import sn.ept.transdic1.remediation.domain.RemediationState;
 import sn.ept.transdic1.remediation.domain.RemediationVerification;
 import sn.ept.transdic1.remediation.repository.RemediationJobRepository;
 import sn.ept.transdic1.remediation.service.RemediationService;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Correction à distance enrichie (ADR 0057) : vérification après l'action, limite de fréquence qui
@@ -62,6 +63,7 @@ import sn.ept.transdic1.remediation.service.RemediationService;
 class RemediationVerificationTests {
   private static final String ACTION = "redemarrer-nginx";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private SiteRepository sites;
   @Autowired private EquipmentRepository equipments;
@@ -96,6 +98,7 @@ class RemediationVerificationTests {
     agentToken = registration.register(server.getId()).token();
     em.flush();
     poll();
+    SiteGrants.everySite(grantsEm, "noc");
   }
 
   private Equipment equipment(EquipmentType type) {

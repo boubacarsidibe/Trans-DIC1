@@ -32,6 +32,7 @@ import sn.ept.transdic1.reporting.repository.NotificationPreferenceRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Un fait, une notification (M10, ADR 0039), éprouvé de bout en bout : l'événement d'ouverture est
@@ -45,6 +46,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 @ActiveProfiles("test")
 @Transactional
 class IncidentNotificationTests {
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private ApplicationEventPublisher publisher;
   @Autowired private AlertRepository alerts;
   @Autowired private SiteRepository sites;
@@ -77,6 +79,7 @@ class IncidentNotificationTests {
     var preference = new NotificationPreference(operator, NotificationChannel.EMAIL, Severity.INFO);
     preferences.saveAndFlush(preference);
     em.flush();
+    SiteGrants.everySite(grantsEm);
   }
 
   /** Ouvre une alerte et publie son événement, comme un détecteur. */

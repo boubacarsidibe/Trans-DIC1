@@ -19,7 +19,7 @@ class MetricEndpointTests {
   @Autowired private MockMvc mockMvc;
 
   @Test
-  @WithMockUser(roles = "VIEWER")
+  @WithMockUser(roles = "ADMIN")
   void returnsLatestMetricWithCorrelationId() throws Exception {
     mockMvc
         .perform(get("/api/v1/metrics/latest").header(CorrelationIdFilter.HEADER_NAME, "test-mvp"))

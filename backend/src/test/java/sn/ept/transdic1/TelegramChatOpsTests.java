@@ -48,6 +48,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Prise en charge depuis Telegram (ADR 0051) : liaison par code à usage unique, puis clic sur « Je
@@ -60,6 +61,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 @Transactional
 @TestPropertySource(properties = "chatops.telegram.enabled=true")
 class TelegramChatOpsTests {
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private ChatOpsService chatOps;
   @Autowired private UserRepository users;
@@ -104,6 +106,7 @@ class TelegramChatOpsTests {
                 "Processeur saturé",
                 Instant.now()));
     em.flush();
+    SiteGrants.everySite(grantsEm);
   }
 
   private AppUser account(String name, Role role) {

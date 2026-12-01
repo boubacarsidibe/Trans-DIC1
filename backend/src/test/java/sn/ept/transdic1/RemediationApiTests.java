@@ -43,6 +43,7 @@ import sn.ept.transdic1.inventory.domain.Site;
 import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.remediation.service.RemediationService;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Actions correctives (ADR 0050), de bout en bout : l'agent annonce ce qu'il sait faire, la règle
@@ -56,6 +57,7 @@ import sn.ept.transdic1.remediation.service.RemediationService;
 class RemediationApiTests {
   private static final String ACTION = "redemarrer-nginx";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private SiteRepository sites;
   @Autowired private EquipmentRepository equipments;
@@ -107,6 +109,7 @@ class RemediationApiTests {
                         + "\",\"description\":\"Redémarre nginx\"}]}"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.jobs.length()").value(0));
+    SiteGrants.everySite(grantsEm, "viewer", "noc");
   }
 
   private Alert openAlert() {

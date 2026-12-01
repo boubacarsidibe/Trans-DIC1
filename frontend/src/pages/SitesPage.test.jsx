@@ -89,9 +89,16 @@ describe("page des sites", () => {
     expect(screen.queryByRole("button", { name: /Supprimer/ })).not.toBeInTheDocument();
   });
 
+  it("réserve l'ajout d'un site à l'administrateur", async () => {
+    renderPage("NOC_OPERATOR");
+
+    expect(await screen.findByRole("button", { name: "Modifier Campus principal" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ajouter un site" })).not.toBeInTheDocument();
+  });
+
   it("crée un site", async () => {
     apiClient.post.mockResolvedValue({ data: site() });
-    renderPage();
+    renderPage("ADMIN");
 
     await userEvent.click(await screen.findByRole("button", { name: "Ajouter un site" }));
     await userEvent.type(await screen.findByLabelText("Code"), "ANNEXE");
@@ -109,7 +116,7 @@ describe("page des sites", () => {
 
   it("signale un code déjà utilisé", async () => {
     apiClient.post.mockRejectedValue({ response: { status: 409 } });
-    renderPage();
+    renderPage("ADMIN");
 
     await userEvent.click(await screen.findByRole("button", { name: "Ajouter un site" }));
     await userEvent.type(await screen.findByLabelText("Code"), "CAMPUS");
@@ -139,7 +146,7 @@ describe("page des sites", () => {
   });
 
   it("bloque un formulaire invalide", async () => {
-    renderPage();
+    renderPage("ADMIN");
     await userEvent.click(await screen.findByRole("button", { name: "Ajouter un site" }));
     await userEvent.click(await screen.findByRole("button", { name: "Enregistrer" }));
 

@@ -33,6 +33,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** Chiffres clés du tableau de bord, comparés à un état de départ (la base est partagée). */
 @SpringBootTest
@@ -42,6 +43,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class OverviewApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -60,6 +62,7 @@ class OverviewApiTests {
             "vwr-" + suffix + "@example.test",
             encoder.encode(PASSWORD),
             Role.VIEWER));
+    SiteGrants.everySite(grantsEm);
     var body =
         mockMvc
             .perform(
@@ -125,6 +128,7 @@ class OverviewApiTests {
                 EquipmentStatus.DOWN,
                 site));
     equipments.flush();
+    SiteGrants.addedSite(grantsEm, site);
     alerts.save(alert(down, AlertState.OPEN, Severity.CRITICAL));
     alerts.flush();
 

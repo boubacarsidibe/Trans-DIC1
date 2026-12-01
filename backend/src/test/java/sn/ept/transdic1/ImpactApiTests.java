@@ -27,6 +27,7 @@ import sn.ept.transdic1.inventory.domain.EquipmentType;
 import sn.ept.transdic1.inventory.domain.Site;
 import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 import sn.ept.transdic1.inventory.repository.SiteRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Analyse d'impact : l'arrêt du routeur de cœur fait tomber l'aval, sauf ce qui a un second chemin
@@ -37,6 +38,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 @ActiveProfiles("test")
 @Transactional
 class ImpactApiTests {
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private SiteRepository sites;
   @Autowired private EquipmentRepository equipments;
@@ -85,6 +87,7 @@ class ImpactApiTests {
         page,
         service,
         now);
+    SiteGrants.everySite(grantsEm, "lecteur");
   }
 
   private Equipment equipment(String name, EquipmentType type, int n) {

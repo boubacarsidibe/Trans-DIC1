@@ -33,6 +33,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** GET /api/v1/alertes/{id}/diagnostic : tous les rôles, périmètre par site, 404 et 401. */
 @SpringBootTest
@@ -42,6 +43,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class DiagnosticApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -63,6 +65,7 @@ class DiagnosticApiTests {
     user("dp-view-", Role.VIEWER);
     var limited = user("dp-noc-", Role.NOC_OPERATOR);
     access.saveAndFlush(new SiteAccess(limited, siteA, Instant.now()));
+    SiteGrants.everySite(grantsEm);
   }
 
   @Test

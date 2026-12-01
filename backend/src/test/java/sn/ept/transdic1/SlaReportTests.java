@@ -44,6 +44,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** SLA par site : maintenances exclues, comparaison de périodes, cible configurable, PDF. */
 @SpringBootTest
@@ -56,6 +57,7 @@ class SlaReportTests {
   private static final Instant FROM = Instant.parse("2026-03-11T00:00:00Z");
   private static final Instant TO = Instant.parse("2026-03-21T00:00:00Z");
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -95,6 +97,7 @@ class SlaReportTests {
     site = new Site("SLA-" + suffix, "Site SLA");
     site.setSlaTarget(new BigDecimal("99.900"));
     site = sites.save(site);
+    SiteGrants.everySite(grantsEm);
   }
 
   private String login(String username) throws Exception {

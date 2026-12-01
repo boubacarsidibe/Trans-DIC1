@@ -34,6 +34,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * API d'astreinte : lecture pour tous les rôles dans le périmètre, écriture ADMIN validée et
@@ -47,6 +48,7 @@ class OnCallApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
   private static final String BASE = "/api/v1/astreinte";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -74,6 +76,7 @@ class OnCallApiTests {
     viewer = user("oc-view-", Role.VIEWER);
     limited = user("oc-lim-", Role.NOC_OPERATOR);
     access.saveAndFlush(new SiteAccess(limited, siteA, Instant.now()));
+    SiteGrants.everySite(grantsEm);
   }
 
   @Test

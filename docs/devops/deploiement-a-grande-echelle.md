@@ -119,6 +119,20 @@ Variables utiles (voir `roles/trans_dic1_agent/defaults/main.yml`) :
 
 Après la vague, dans la plateforme : les équipements apparaissent dans le site du jeton et passent « en service » à leur première mesure ; la page Inscription des agents montre le compteur du jeton.
 
+### Lancer les vagues depuis la plateforme (GitHub Actions)
+
+Le workflow `.github/workflows/deployer-agent.yml` exécute les mêmes commandes dans GitHub, avec les secrets du dépôt. La page **Parc > Inscription des agents** (bloc « Déployer avec Ansible ») le déclenche par trois boutons (simulation, groupe de test, production) et liste les dernières exécutions. La plateforme ne détient que le jeton qui permet de le lancer : jamais les accès aux serveurs. La production attend la validation d'un relecteur dans GitHub. Décision : [ADR 0060](../adr/0060-deploiement-par-github-actions.md).
+
+À préparer une fois, dans GitHub (Settings du dépôt) :
+
+1. **Secrets du dépôt** : `TRANS_DIC1_ENROLL_TOKEN` (jeton créé dans la plateforme), `SSH_PRIVATE_KEY`, `ANSIBLE_INVENTORY` (contenu YAML de l'inventaire réel) et, pour Windows, `TRANS_DIC1_WINRM_USER` et `TRANS_DIC1_WINRM_PASSWORD`.
+2. **Environnements** : `canari` (sans relecteur) et `production` avec **Required reviewers**.
+3. **Jeton pour la plateforme** : *Settings > Developer settings > Fine-grained personal access tokens*, limité à ce dépôt, droit **Actions : Read and write** et rien d'autre, avec une expiration. Le mettre dans l'environnement du serveur (`GITHUB_DEPLOY_TOKEN`), puis renseigner `DEPLOYMENT_GITHUB_REPOSITORY=propriétaire/nom` et `DEPLOYMENT_GITHUB_TOKEN=env:GITHUB_DEPLOY_TOKEN` (voir [environment-variables.md](environment-variables.md)).
+
+Un jeton d'inscription en mode « sur approbation » demande d'ajouter `trans_dic1_agent_wait_enrollment=false` dans le workflow (variable du rôle), puis d'approuver les machines dans la plateforme.
+
+**Pas vérifié** : le workflow n'a pas tourné dans GitHub (il est relu et son YAML est lu, c'est tout), et le client de l'API n'a été essayé que contre un faux GitHub local.
+
 ## 5. Nouvelles VM : naître supervisée
 
 `deploy/cloud-init/trans-dic1-agent.yml` est un modèle de données utilisateur cloud-init (Linux). Au premier démarrage, la VM télécharge le paquet depuis le dépôt d'artefacts, vérifie son empreinte (écrite dans le modèle, pas lue sur le serveur du paquet), installe l'agent avec le jeton d'inscription, puis l'efface ainsi que la copie des données utilisateur gardée par cloud-init.

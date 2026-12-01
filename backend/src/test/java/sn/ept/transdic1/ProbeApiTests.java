@@ -58,6 +58,7 @@ import sn.ept.transdic1.monitoring.repository.MetricRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * API des sondes sans agent : écriture réservée aux administrateurs, lecture selon le périmètre par
@@ -71,6 +72,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class ProbeApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -109,6 +111,7 @@ class ProbeApiTests {
     noc = login("pr-noc-" + suffix);
     reader = login("pr-lec-" + suffix);
     url = "/api/v1/equipements/" + equipmentA.getId() + "/sondes";
+    SiteGrants.everySite(grantsEm);
   }
 
   @Test

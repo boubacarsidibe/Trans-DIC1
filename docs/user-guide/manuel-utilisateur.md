@@ -35,7 +35,7 @@ Les chiffres clés en haut : équipements, alertes actives, alertes critiques. E
 
 ### Mes vues et écran mural
 
-**Supervision > Mes vues** : composer son propre tableau de bord avec les blocs utiles (résumé, équipements par statut, alertes par sévérité, alertes ouvertes, équipements en panne, dernière mesure). Une vue peut être partagée avec les autres utilisateurs.
+**Supervision > Tableau de bord > Personnaliser** : composer son propre tableau de bord avec les blocs utiles (résumé, équipements par statut, alertes par sévérité, alertes ouvertes, équipements en panne, dernière mesure). Une vue peut être partagée avec les autres utilisateurs.
 
 **Afficher en mur** ouvre la vue en plein écran, sans menu, pour l'écran de la salle NOC. Avec plusieurs vues, le mur passe de l'une à l'autre à intervalle régulier ; il se met à jour en direct.
 
@@ -421,7 +421,7 @@ Quand une alerte (avertissement ou critique) s'ouvre sur un site couvert, hors m
 
 Changer le rôle, désactiver un compte ou réinitialiser son mot de passe ferme ses sessions ouvertes, immédiatement : la personne est renvoyée à l'écran de connexion dès sa requête suivante. Le mot de passe saisi à la création ou à la réinitialisation est **temporaire** : la personne doit le changer à sa première connexion. Le transmettre par un canal sûr.
 
-**Limiter un compte à certains sites** : bouton **Sites** sur la ligne d'un opérateur ou d'un lecteur, cocher les sites dont il a la charge, **Enregistrer**. Il ne voit alors que les équipements, alertes, maintenances, mesures et rapports de ces sites, et ne reçoit de notification que pour eux. Aucun site coché (ou **Tout le parc**) : il voit tout. Un administrateur voit toujours tout. Le changement s'applique tout de suite et figure dans le journal d'audit ; la colonne **Sites** du tableau le résume.
+**Limiter un compte à certains sites** : bouton **Sites** sur la ligne d'un opérateur ou d'un lecteur, cocher les sites dont il a la charge, **Enregistrer**. Il ne voit alors que les équipements, alertes, maintenances, mesures et rapports de ces sites, et ne reçoit de notification que pour eux. **Sans site coché (bouton Tout décocher), le compte ne voit rien** et ne reçoit aucune notification, même d'astreinte. Seul un administrateur voit tout. Pensez à attribuer ses sites à tout nouveau compte. Le changement s'applique tout de suite et figure dans le journal d'audit ; la colonne **Sites** du tableau le résume.
 
 ### Règles d'alerte
 
@@ -506,6 +506,10 @@ Deux modes :
 - **Sur approbation** : la machine apparaît dans **Demandes en attente**, avec son nom, ses adresses et l'adresse d'où elle s'est présentée. Cochez une ou plusieurs lignes (ou la case d'en-tête pour tout sélectionner), puis **Approuver la sélection** ou **Refuser la sélection**. Le bilan dit combien de demandes ont été traitées et pourquoi les autres ne l'ont pas été.
 
 Le tableau des jetons montre, pour chacun, le nombre de machines déjà inscrites sur le maximum et son état (actif, expiré, épuisé, révoqué — écrit en toutes lettres). **Révoquer** demande une confirmation : plus aucune machine ne peut alors s'inscrire avec ce jeton, mais les agents déjà inscrits continuent normalement. Chaque création, inscription, refus et décision est dans le journal d'audit.
+
+Le bloc **Déployer avec Ansible** de la même page donne l'enchaînement et les commandes à lancer (simulation, groupe de test, production) et un **inventaire modèle** à télécharger. La plateforme ne lance pas Ansible et ne détient aucun accès aux serveurs : l'équipe de déploiement exécute le playbook du dépôt (`deploy/ansible`) depuis une machine Linux de contrôle, avec le jeton dans une variable masquée. Avec un jeton « sur approbation », ajouter `-e trans_dic1_agent_wait_enrollment=false` aux commandes.
+
+Si le lien avec GitHub est configuré (voir [le guide de déploiement](../devops/deploiement-a-grande-echelle.md)), la même page propose trois boutons : **Lancer la simulation** (rien n'est modifié), **Lancer le groupe de test** et **Lancer la production** (avec confirmation ; un relecteur doit encore la valider dans GitHub). Les dernières exécutions s'affichent avec leur état et un lien vers GitHub ; chaque lancement figure dans le journal d'audit.
 
 Cette page est réservée aux administrateurs.
 

@@ -1,6 +1,6 @@
 import apiClient from "./client.js";
 
-/** Périmètres d'accès par site (ADR 0018) : un compte absent de la liste voit tout le parc. */
+/** Périmètres d'accès par site (ADR 0059) : un compte non administrateur absent de la liste ne voit rien. */
 export async function listScopes() {
   const { data } = await apiClient.get("/perimetres");
   return data;
@@ -20,7 +20,7 @@ export async function listAllSites() {
 /** Texte court de la colonne « Sites ». */
 export function scopeSummary(user, siteIds, sitesById) {
   if (user.role === "ADMIN") return "Tout le parc";
-  if (!siteIds?.length) return "Tout le parc";
+  if (!siteIds?.length) return "Aucun site";
   const names = siteIds.map((id) => sitesById.get(id)?.name ?? "site supprimé");
   return names.length <= 2 ? names.join(", ") : `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
 }

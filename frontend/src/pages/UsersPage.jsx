@@ -151,7 +151,7 @@ function UsersPage() {
       setNotice(
         saved.siteIds.length
           ? `${user.username} ne voit plus que ${saved.siteIds.length} site(s).`
-          : `${user.username} voit tout le parc.`,
+          : `${user.username} ne voit plus rien.`,
       );
     } catch (e) {
       setScoping({

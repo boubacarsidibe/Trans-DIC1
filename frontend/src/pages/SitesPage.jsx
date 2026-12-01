@@ -96,6 +96,8 @@ function SiteForm({ initial, creating, submitting, onSubmit, onCancel }) {
 function SitesPage() {
   const { role } = useAuth();
   const canManage = canManageEquipment(role);
+  // Un compte non administrateur ne verrait pas le site qu'il crée (ADR 0059).
+  const canCreate = role === "ADMIN";
   const [proxySite, setProxySite] = useState(null);
   const [page, setPage] = useState(0);
   const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
@@ -169,7 +171,7 @@ function SitesPage() {
         <PageHeader
           title="Sites"
           description="Emplacements qui regroupent les équipements."
-          actions={canManage && !editing && (
+          actions={canCreate && !editing && (
           <button
             type="button"
             onClick={() => {

@@ -36,6 +36,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /** API du cycle de vie des alertes : droits par rôle, transitions autorisées, historique, audit. */
 @SpringBootTest
@@ -45,6 +46,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class AlertApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private UserRepository users;
   @Autowired private PasswordEncoder encoder;
@@ -106,6 +108,7 @@ class AlertApiTests {
                 EquipmentStatus.UP,
                 site));
     alert = newAlert(AlertState.OPEN);
+    SiteGrants.everySite(grantsEm);
   }
 
   private Alert newAlert(AlertState state) {

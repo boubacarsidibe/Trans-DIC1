@@ -6,6 +6,8 @@ import App from "../App.jsx";
 import apiClient from "../api/client.js";
 import {
   EMPTY_TOKEN,
+  ansibleCommands,
+  ansibleInventory,
   installCommands,
   listEnrollmentRequests,
   splitRanges,
@@ -64,9 +66,36 @@ const REQUESTS = [
   },
 ];
 
-function mockApi({ tokens = [TOKEN], requests = REQUESTS } = {}) {
+const NOT_CONFIGURED = { configured: false, repository: "", workflow: "deployer-agent.yml", runs: [], error: null };
+const CONFIGURED = {
+  configured: true,
+  repository: "ept/trans-dic1",
+  workflow: "deployer-agent.yml",
+  runs: [
+    {
+      id: 42,
+      title: "Vague canari",
+      status: "completed",
+      conclusion: "success",
+      url: "https://github.com/ept/trans-dic1/actions/runs/42",
+      createdAt: "2026-12-01T18:00:00Z",
+    },
+    {
+      id: 43,
+      title: "Vague production",
+      status: "waiting",
+      conclusion: null,
+      url: "https://github.com/ept/trans-dic1/actions/runs/43",
+      createdAt: "2026-12-01T19:00:00Z",
+    },
+  ],
+  error: null,
+};
+
+function mockApi({ tokens = [TOKEN], requests = REQUESTS, deployment = NOT_CONFIGURED } = {}) {
   apiClient.get.mockImplementation(async (url) => {
     if (url === "/inscriptions/jetons") return { data: tokens };
+    if (url === "/deploiement/agent") return { data: deployment };
     if (url.startsWith("/inscriptions/demandes")) return { data: requests };
     if (url === "/sites") return { data: { content: [{ id: "s1", name: "Campus" }] } };
     return { data: [] };
@@ -75,6 +104,7 @@ function mockApi({ tokens = [TOKEN], requests = REQUESTS } = {}) {
     if (url === "/inscriptions/jetons") {
       return { data: { id: "t2", nom: "Vague 3", jeton: "tdic1e_secret-0123456789", expireLe: "2026-12-03T10:00:00Z" } };
     }
+    if (url === "/deploiement/agent/vagues") return { data: "" };
     if (url === "/inscriptions/demandes/approbation") return { data: { traitees: 2, ignorees: [] } };
     if (url === "/inscriptions/demandes/refus") return { data: { traitees: 1, ignorees: ["srv-b : déjà refusée"] } };
     return { data: {} };
@@ -246,6 +276,108 @@ describe("règles du formulaire d'inscription", () => {
     expect(commands.linux).toContain("--enroll-token-file /chemin/jeton-inscription");
     expect(commands.windows).toContain("-EnrollTokenFile");
     expect(commands.linux).not.toContain("tdic1e_");
+  });
+
+  it("prépare les commandes Ansible sans jamais y mettre le jeton", () => {
+    const commands = ansibleCommands("https://supervision.example");
+    expect(commands.simulation).toContain("--limit canari --check");
+    expect(commands.canari).toContain("--limit canari");
+    expect(commands.canari).not.toContain("--check");
+    expect(commands.production).toContain("--limit production");
+    for (const line of [commands.simulation, commands.canari, commands.production]) {
+      expect(line).toContain("playbooks/deploy-agent.yml");
+      expect(line).toContain("trans_dic1_agent_server_url=https://supervision.example");
+      expect(line).not.toContain("tdic1e_");
+    }
+    expect(commands.token).toBe("export TRANS_DIC1_ENROLL_TOKEN=<jeton d'inscription>");
+    expect(commands.approval).toContain("trans_dic1_agent_wait_enrollment=false");
+  });
+
+  it("fournit un inventaire modèle avec les quatre groupes attendus", () => {
+    const inventory = ansibleInventory();
+    for (const group of ["canari:", "production:", "linux:", "windows:"]) {
+      expect(inventory).toContain(group);
+    }
+    expect(inventory).toContain("ansible_host: 192.0.2.10");
+    expect(inventory).not.toContain("tdic1e_");
+  });
+
+  it("explique comment déployer avec Ansible depuis la page", async () => {
+    mockApi({ tokens: [], requests: [] });
+    renderPage();
+
+    const panel = (await screen.findByRole("heading", { name: "Déployer avec Ansible" })).closest("section");
+    expect(within(panel).getByText(/--limit canari --check/)).toBeInTheDocument();
+    expect(within(panel).getByText(/--limit production/)).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Télécharger l'inventaire modèle" })).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Copier les commandes Ansible" })).toBeInTheDocument();
+    expect(panel).not.toHaveTextContent("tdic1e_");
+  });
+
+  it("dit que le lien avec GitHub n'est pas configuré et ne propose aucun lancement", async () => {
+    mockApi({ tokens: [], requests: [] });
+    renderPage();
+
+    const panel = (await screen.findByRole("heading", { name: "Déployer avec Ansible" })).closest("section");
+    expect(await within(panel).findByText(/lien avec GitHub n'est pas configuré/)).toBeInTheDocument();
+    expect(within(panel).queryByRole("button", { name: /Lancer/ })).not.toBeInTheDocument();
+  });
+
+  it("liste les dernières exécutions GitHub avec leur état et leur lien", async () => {
+    mockApi({ tokens: [], requests: [], deployment: CONFIGURED });
+    renderPage();
+
+    const panel = (await screen.findByRole("heading", { name: "Déployer avec Ansible" })).closest("section");
+    const done = (await within(panel).findByText("Vague canari")).closest("li");
+    expect(done).toHaveTextContent("Réussie");
+    expect(within(done).getByRole("link", { name: /Voir sur GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/ept/trans-dic1/actions/runs/42",
+    );
+    expect(within(panel).getByText("Vague production").closest("li")).toHaveTextContent("En attente de validation");
+  });
+
+  it("lance la simulation et le groupe de test d'un clic", async () => {
+    mockApi({ tokens: [], requests: [], deployment: CONFIGURED });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Lancer la simulation" }));
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/deploiement/agent/vagues", { wave: "SIMULATION" }),
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent("Simulation lancée");
+
+    await user.click(screen.getByRole("button", { name: "Lancer le groupe de test" }));
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/deploiement/agent/vagues", { wave: "CANARI" }),
+    );
+  });
+
+  it("demande une confirmation avant la production", async () => {
+    mockApi({ tokens: [], requests: [], deployment: CONFIGURED });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Lancer la production" }));
+    expect(apiClient.post).not.toHaveBeenCalledWith("/deploiement/agent/vagues", expect.anything());
+
+    await user.click(screen.getByRole("button", { name: "Confirmer le lancement en production" }));
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/deploiement/agent/vagues", { wave: "PRODUCTION" }),
+    );
+  });
+
+  it("annonce le refus de GitHub sans rien inventer", async () => {
+    mockApi({ tokens: [], requests: [], deployment: CONFIGURED });
+    apiClient.post.mockRejectedValueOnce({
+      response: { data: { error: "GitHub a refusé ou n'a pas répondu : le déploiement n'a pas été lancé." } },
+    });
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Lancer le groupe de test" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("le déploiement n'a pas été lancé");
   });
 
   it("demande les statuts voulus au serveur", async () => {

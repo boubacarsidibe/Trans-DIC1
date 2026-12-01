@@ -45,6 +45,7 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.security.domain.AppUser;
 import sn.ept.transdic1.security.domain.Role;
 import sn.ept.transdic1.security.repository.UserRepository;
+import sn.ept.transdic1.support.SiteGrants;
 
 /**
  * Post-mortem d'incident et indicateurs de service (ADR 0053) : reconstitués à partir de la base,
@@ -57,6 +58,7 @@ import sn.ept.transdic1.security.repository.UserRepository;
 class PostMortemApiTests {
   private static final String PASSWORD = "Mot-de-passe-test-123";
 
+  @Autowired private jakarta.persistence.EntityManager grantsEm;
   @Autowired private MockMvc mockMvc;
   @Autowired private IncidentGroupingService grouping;
   @Autowired private AlertRepository alerts;
@@ -129,6 +131,7 @@ class PostMortemApiTests {
         first.getId(),
         Timestamp.from(opened.plus(Duration.ofMinutes(42))),
         operator.getUsername());
+    SiteGrants.everySite(grantsEm, "lecteur");
   }
 
   private Equipment equipment(String name, int n) {
@@ -278,6 +281,8 @@ class PostMortemApiTests {
   @Test
   @DisplayName("Un opérateur limité à un autre site ne voit pas le post-mortem")
   void scope() throws Exception {
+    access.deleteAll(access.findByUserId(operator.getId()));
+    access.flush();
     access.saveAndFlush(new SiteAccess(operator, siteB, Instant.now()));
     em.flush();
     String token = login(operator.getUsername());

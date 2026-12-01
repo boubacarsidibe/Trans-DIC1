@@ -10,9 +10,9 @@ import org.springframework.web.server.ResponseStatusException;
  * Périmètre d'accès par site (FEAT-01, ADR 0018) : port lu par les modules métier, implémenté par
  * le module {@code access}. Les modules de base ne dépendent ainsi jamais de {@code access}.
  *
- * <p>Règles : un administrateur, un compte sans site attribué et les tâches internes (sans
- * utilisateur connecté) voient tout. Un opérateur ou un lecteur avec des sites attribués ne voit
- * que ces sites ; un équipement sans site lui est caché.
+ * <p>Règles (ADR 0059) : seuls un administrateur, les tâches internes (sans utilisateur connecté)
+ * et les jetons techniques voient tout. Un opérateur ou un lecteur ne voit que les sites qui lui
+ * sont attribués, donc rien sans site ; un équipement sans site lui est caché.
  */
 public interface SiteScope {
 
@@ -50,7 +50,7 @@ public interface SiteScope {
     }
   }
 
-  /** Vrai pour un compte limité à certains sites. */
+  /** Vrai pour tout compte non administrateur : limité à ses sites, éventuellement aucun. */
   default boolean restricted() {
     return restriction().isPresent();
   }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ACCOUNTS, apiAs, createSite, unique } from "./support/api.js";
+import { ACCOUNTS, apiAs, createSite, grantAllSites, unique } from "./support/api.js";
 import { login, loginAs, openMenu } from "./support/ui.js";
 
 // Astreinte (F2.2, ADR 0025) : un administrateur crée un planning limité à un site neuf et une
@@ -11,6 +11,7 @@ test.describe("astreinte", () => {
   test("un administrateur crée un planning et une garde, la page montre la personne d'astreinte", async ({ page }) => {
     const admin = await apiAs(ACCOUNTS.admin);
     const site = await createSite(admin, unique("Site astreinte E2E"));
+    await grantAllSites(ACCOUNTS.noc);
     await admin.dispose();
     const planning = unique("Astreinte E2E");
 

@@ -31,6 +31,21 @@ export async function apiAs(username) {
   });
 }
 
+// Sans site attribué, un opérateur ou un lecteur ne voit rien (ADR 0059) : les comptes de test
+// reçoivent les sites existants au moment de s'en servir.
+export async function grantAllSites(username) {
+  if (username === ACCOUNTS.admin) return;
+  const admin = await apiAs(ACCOUNTS.admin);
+  const accounts = await created(await admin.get("utilisateurs?size=500"), "liste des comptes");
+  const user = accounts.content.find((account) => account.username === username);
+  const sites = await created(await admin.get("sites?size=500"), "liste des sites");
+  await created(
+    await admin.put(`perimetres/${user.id}`, { data: { siteIds: sites.content.map((site) => site.id) } }),
+    `périmètre de ${username}`,
+  );
+  await admin.dispose();
+}
+
 async function created(response, what) {
   expect(response.status(), `${what} : ${await response.text()}`).toBeLessThan(300);
   return response.json();
