@@ -23,3 +23,11 @@ export async function getWifiReport(siteId) {
   });
   return data;
 }
+
+/** Bilans de reprise du Wi-Fi après les retours de courant. */
+export async function listWifiReviews(siteId) {
+  const { data } = await apiClient.get("/wifi/bilans", {
+    params: siteId ? { siteId } : {},
+  });
+  return data;
+}

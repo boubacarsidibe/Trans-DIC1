@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { listSites } from "../api/equipment.js";
-import { getWifiReport, listAccessPoints, listWifiZones } from "../api/wifi.js";
+import { getWifiReport, listAccessPoints, listWifiReviews, listWifiZones } from "../api/wifi.js";
 import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
@@ -14,12 +14,9 @@ const ZONE_STATES = {
 };
 
 const NO_LIST = [];
-const formatDate = (value) =>
-  value ? new Date(value).toLocaleString("fr-FR") : "aucun relevé récent";
+const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "aucun relevé récent");
 const unit = (value, suffix, digits = 0) =>
-  value === null || value === undefined
-    ? "—"
-    : `${Number(value).toFixed(digits)} ${suffix}`;
+  value === null || value === undefined ? "—" : `${Number(value).toFixed(digits)} ${suffix}`;
 
 function SensorLinks({ sensors }) {
   if (!sensors?.length) return <span className="cell-sub">aucun capteur</span>;
@@ -37,10 +34,7 @@ function SensorLinks({ sensors }) {
 }
 
 function ZonesTab({ siteId, reloadKey }) {
-  const { data: zones, error } = useApi(
-    () => listWifiZones(siteId),
-    [siteId, reloadKey],
-  );
+  const { data: zones, error } = useApi(() => listWifiZones(siteId), [siteId, reloadKey]);
   return (
     <>
       {error && (
@@ -51,8 +45,8 @@ function ZonesTab({ siteId, reloadKey }) {
 
       {zones && zones.length === 0 && (
         <p className="notice mt-4">
-          Aucun capteur Wi-Fi. Déclarez un équipement de type « Capteur Wi-Fi »
-          avec sa zone, puis activez la section [wifi] de son agent.
+          Aucun capteur Wi-Fi. Déclarez un équipement de type « Capteur Wi-Fi » avec sa zone, puis activez la
+          section [wifi] de son agent.
         </p>
       )}
 
@@ -111,10 +105,7 @@ function formatUptime(seconds) {
 }
 
 function AccessPointsTab({ siteId, reloadKey }) {
-  const { data: aps, error } = useApi(
-    () => listAccessPoints(siteId),
-    [siteId, reloadKey],
-  );
+  const { data: aps, error } = useApi(() => listAccessPoints(siteId), [siteId, reloadKey]);
   if (error) {
     return (
       <p role="alert" className="notice notice-bad mt-4">
@@ -126,9 +117,8 @@ function AccessPointsTab({ siteId, reloadKey }) {
   if (aps.length === 0) {
     return (
       <p className="notice mt-4">
-        Aucune borne Wi-Fi inventoriée. Déclarez les bornes (type « Point d'accès
-        Wi-Fi ») et un contrôleur Wi-Fi : leur état et leurs clients s'afficheront
-        ici.
+        Aucune borne Wi-Fi inventoriée. Déclarez les bornes (type « Point d'accès Wi-Fi ») et un contrôleur
+        Wi-Fi : leur état et leurs clients s'afficheront ici.
       </p>
     );
   }
@@ -149,23 +139,13 @@ function AccessPointsTab({ siteId, reloadKey }) {
         {aps.map((a) => (
           <tr key={a.equipmentId}>
             <td>
-              <Link to={`/equipements/${a.equipmentId}/historique`}>
-                {a.name}
-              </Link>
-              <div className="cell-sub">
-                {[a.siteName, a.zone].filter(Boolean).join(" · ")}
-              </div>
+              <Link to={`/equipements/${a.equipmentId}/historique`}>{a.name}</Link>
+              <div className="cell-sub">{[a.siteName, a.zone].filter(Boolean).join(" · ")}</div>
             </td>
             <td>
-              {a.connected === true && (
-                <span className="badge badge-ok">Connectée</span>
-              )}
-              {a.connected === false && (
-                <span className="badge badge-bad">Déconnectée</span>
-              )}
-              {a.connected === null && (
-                <span className="badge badge-muted">Inconnu</span>
-              )}
+              {a.connected === true && <span className="badge badge-ok">Connectée</span>}
+              {a.connected === false && <span className="badge badge-bad">Déconnectée</span>}
+              {a.connected === null && <span className="badge badge-muted">Inconnu</span>}
             </td>
             <td>{a.clients ?? "—"}</td>
             <td>{unit(a.channelUtil2g, "%")}</td>
@@ -202,12 +182,7 @@ function SaturationGrid({ cells }) {
             {WEEKDAYS.map((d, i) => {
               const c = byKey.get(`${i + 1}-${h}`);
               return (
-                <td
-                  key={d}
-                  title={
-                    c ? `${c.channelUtilAvg ?? "—"} % du canal` : undefined
-                  }
-                >
+                <td key={d} title={c ? `${c.channelUtilAvg ?? "—"} % du canal` : undefined}>
                   {c?.clientsAvg ?? "—"}
                 </td>
               );
@@ -220,10 +195,7 @@ function SaturationGrid({ cells }) {
 }
 
 function ReportTab({ siteId, reloadKey }) {
-  const { data: report, error } = useApi(
-    () => getWifiReport(siteId),
-    [siteId, reloadKey],
-  );
+  const { data: report, error } = useApi(() => getWifiReport(siteId), [siteId, reloadKey]);
   if (error) {
     return (
       <p role="alert" className="notice notice-bad mt-4">
@@ -239,9 +211,7 @@ function ReportTab({ siteId, reloadKey }) {
         {new Date(report.to).toLocaleDateString("fr-FR")}
       </p>
       {report.zones.length === 0 ? (
-        <p className="notice mt-2">
-          Aucun capteur Wi-Fi : le rapport par zone est vide.
-        </p>
+        <p className="notice mt-2">Aucun capteur Wi-Fi : le rapport par zone est vide.</p>
       ) : (
         <table className="data-table mt-2">
           <thead>
@@ -267,21 +237,88 @@ function ReportTab({ siteId, reloadKey }) {
           </tbody>
         </table>
       )}
-      <h2 className="mt-4 text-lg">
-        Clients moyens par borne, heure par heure
-      </h2>
+      <h2 className="mt-4 text-lg">Clients moyens par borne, heure par heure</h2>
       <SaturationGrid cells={report.saturation} />
       <h2 className="mt-4 text-lg">Après les coupures de courant</h2>
       <p>
         {report.powerReturns === 0
           ? "Aucun retour de courant détecté sur la période."
           : `${report.powerReturns} retour(s) de courant ; Wi-Fi revenu en ${
-              report.meanRecoveryMinutes === null
-                ? "—"
-                : `${report.meanRecoveryMinutes} min`
+              report.meanRecoveryMinutes === null ? "—" : `${report.meanRecoveryMinutes} min`
             } en moyenne ; ${report.notRecovered} fois non revenu à la revue.`}
       </p>
     </section>
+  );
+}
+
+const VERDICTS = {
+  ALL_BACK: { text: "Tout est revenu", badge: "badge-ok" },
+  SOME_SILENT: { text: "Bornes muettes", badge: "badge-bad" },
+  UNKNOWN: { text: "Inconnu", badge: "badge-muted" },
+};
+const AP_STATES = { BACK: "revenue", SILENT: "muette", UNKNOWN: "inconnue" };
+const TRIGGERS = {
+  REBOOT_BURST: "redémarrages en série",
+  UPS: "onduleur revenu sur secteur",
+};
+
+function ReviewsTab({ siteId, reloadKey }) {
+  const { data: reviews, error } = useApi(() => listWifiReviews(siteId), [siteId, reloadKey]);
+  if (error) {
+    return (
+      <p role="alert" className="notice notice-bad mt-4">
+        Les bilans de reprise n'ont pas pu être chargés.
+      </p>
+    );
+  }
+  if (!reviews) return null;
+  if (reviews.length === 0) {
+    return (
+      <p className="notice mt-4">
+        Aucun retour de courant détecté. Après une coupure, un bilan dit ici quelles bornes sont revenues et
+        lesquelles sont restées muettes.
+      </p>
+    );
+  }
+  return (
+    <table className="data-table mt-4">
+      <thead>
+        <tr>
+          <th>Retour du courant</th>
+          <th>Bilan</th>
+          <th>Reprise</th>
+          <th>Bornes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {reviews.map((r) => {
+          const verdict = VERDICTS[r.verdict] ?? VERDICTS.UNKNOWN;
+          return (
+            <tr key={r.id}>
+              <td>
+                {formatDate(r.detectedAt)}
+                <div className="cell-sub">
+                  {r.siteName} · {TRIGGERS[r.trigger] ?? r.trigger}
+                </div>
+              </td>
+              <td>
+                <span className={`badge ${verdict.badge}`}>{verdict.text}</span>
+              </td>
+              <td>{unit(r.recoveryMinutes, "min", 1)}</td>
+              <td>
+                <ul className="cell-sub">
+                  {r.accessPoints.map((a) => (
+                    <li key={a.equipmentId}>
+                      {a.name} · {AP_STATES[a.state] ?? a.state}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -289,6 +326,7 @@ const TABS = [
   ["zones", "Zones"],
   ["bornes", "Bornes"],
   ["rapport", "Rapport"],
+  ["bilans", "Après coupure"],
 ];
 
 /**
@@ -325,11 +363,7 @@ function WifiPage() {
               ))}
             </select>
           </label>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setReloadKey((k) => k + 1)}
-          >
+          <button type="button" className="btn btn-secondary" onClick={() => setReloadKey((k) => k + 1)}>
             Actualiser
           </button>
         </div>
@@ -350,12 +384,9 @@ function WifiPage() {
         </div>
 
         {tab === "zones" && <ZonesTab siteId={siteId} reloadKey={reloadKey} />}
-        {tab === "bornes" && (
-          <AccessPointsTab siteId={siteId} reloadKey={reloadKey} />
-        )}
-        {tab === "rapport" && (
-          <ReportTab siteId={siteId} reloadKey={reloadKey} />
-        )}
+        {tab === "bornes" && <AccessPointsTab siteId={siteId} reloadKey={reloadKey} />}
+        {tab === "rapport" && <ReportTab siteId={siteId} reloadKey={reloadKey} />}
+        {tab === "bilans" && <ReviewsTab siteId={siteId} reloadKey={reloadKey} />}
       </div>
     </main>
   );

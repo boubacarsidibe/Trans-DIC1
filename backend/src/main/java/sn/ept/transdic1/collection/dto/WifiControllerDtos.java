@@ -59,4 +59,23 @@ public final class WifiControllerDtos {
 
   /** Borne vue par le contrôleur, absente de l'inventaire : à déclarer par un opérateur. */
   public record ProposalResponse(String mac, String ip, String name, Instant seenAt) {}
+
+  /**
+   * Bilan de reprise après un retour de courant : verdict {@code ALL_BACK}, {@code SOME_SILENT} ou
+   * {@code UNKNOWN}, durée de reprise en minutes, alerte ouverte s'il y en a une.
+   */
+  public record ReviewResponse(
+      UUID id,
+      UUID siteId,
+      String siteName,
+      Instant detectedAt,
+      String trigger,
+      Instant reviewedAt,
+      String verdict,
+      Double recoveryMinutes,
+      UUID alertId,
+      java.util.List<ReviewAccessPoint> accessPoints) {}
+
+  /** Une borne du bilan : {@code BACK}, {@code SILENT} ou {@code UNKNOWN}. */
+  public record ReviewAccessPoint(UUID equipmentId, String name, String state) {}
 }

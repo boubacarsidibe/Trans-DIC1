@@ -142,7 +142,9 @@ public class WifiReportService {
             .addValue("from", Timestamp.from(start))
             .addValue("to", Timestamp.from(end))
             .addValue("tz", ZONE);
-    return new Report(start, end, zones(params), grid(params), 0, null, 0);
+    Object[] power = powerReturns(params);
+    return new Report(
+        start, end, zones(params), grid(params), (int) power[0], (Double) power[1], (int) power[2]);
   }
 
   private List<ZoneReport> zones(MapSqlParameterSource params) {
@@ -202,6 +204,25 @@ public class WifiReportService {
           double channel = rs.getDouble("channel");
           Double u = rs.wasNull() ? null : round(channel);
           return new GridCell(rs.getInt("weekday"), rs.getInt("hour"), c, u);
+        });
+  }
+
+  /** Retours de courant de la période, durée moyenne de reprise et bilans « non revenu ». */
+  private Object[] powerReturns(MapSqlParameterSource params) {
+    return jdbc.queryForObject(
+        "SELECT count(*) AS returns,"
+            + " avg(extract(epoch FROM r.recovered_at - p.detected_at) / 60.0)"
+            + "  FILTER (WHERE r.verdict = 'ALL_BACK') AS recovery,"
+            + " count(*) FILTER (WHERE r.verdict = 'SOME_SILENT') AS silent"
+            + " FROM power_return_event p LEFT JOIN wifi_recovery_review r ON r.event_id = p.id"
+            + " WHERE p.detected_at >= :from AND p.detected_at < :to AND"
+            + siteFilter("p"),
+        params,
+        (rs, n) -> {
+          double recovery = rs.getDouble("recovery");
+          return new Object[] {
+            rs.getInt("returns"), rs.wasNull() ? null : round(recovery), rs.getInt("silent")
+          };
         });
   }
 

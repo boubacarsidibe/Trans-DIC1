@@ -89,13 +89,29 @@ function mockApi(zones = ZONES) {
               signalMedian: -63.5,
             },
           ],
-          saturation: [
-            { weekday: 1, hour: 10, clientsAvg: 40, channelUtilAvg: 70 },
-          ],
+          saturation: [{ weekday: 1, hour: 10, clientsAvg: 40, channelUtilAvg: 70 }],
           powerReturns: 0,
           meanRecoveryMinutes: null,
           notRecovered: 0,
         },
+      };
+    }
+    if (url === "/wifi/bilans") {
+      return {
+        data: [
+          {
+            id: "r1",
+            siteName: "Campus",
+            detectedAt: "2026-11-20T08:04:00Z",
+            trigger: "REBOOT_BURST",
+            verdict: "SOME_SILENT",
+            recoveryMinutes: null,
+            accessPoints: [
+              { equipmentId: "b1", name: "Borne amphi 2", state: "SILENT" },
+              { equipmentId: "b2", name: "Borne hall", state: "BACK" },
+            ],
+          },
+        ],
       };
     }
     if (url === "/sites") {
@@ -184,10 +200,7 @@ describe("Wi-Fi", () => {
       siteId: "s1",
     };
     expect(validateEquipment({ ...base, zone: "" }).zone).toMatch(/zone/);
-    expect(
-      validateEquipment({ ...base, zone: "Amphi", macAddress: "zz" })
-        .macAddress,
-    ).toMatch(/MAC/);
+    expect(validateEquipment({ ...base, zone: "Amphi", macAddress: "zz" }).macAddress).toMatch(/MAC/);
     expect(
       validateEquipment({
         ...base,
@@ -204,9 +217,7 @@ describe("Wi-Fi", () => {
 
     await userEvent.click(screen.getByRole("tab", { name: "Bornes" }));
 
-    const row = (
-      await screen.findByRole("link", { name: "Borne amphi 2" })
-    ).closest("tr");
+    const row = (await screen.findByRole("link", { name: "Borne amphi 2" })).closest("tr");
     expect(within(row).getByText("Déconnectée")).toBeInTheDocument();
     expect(within(row).getByText("2")).toBeInTheDocument();
   });
@@ -224,5 +235,17 @@ describe("Wi-Fi", () => {
     });
     expect(within(grid).getByText("40")).toBeInTheDocument();
     expect(screen.getByText(/Aucun retour de courant/)).toBeInTheDocument();
+  });
+
+  it("l'onglet Après coupure liste les bornes restées muettes", async () => {
+    mockApi();
+    renderPage();
+    await screen.findByText("Amphi 2");
+
+    await userEvent.click(screen.getByRole("tab", { name: "Après coupure" }));
+
+    expect(await screen.findByText("Bornes muettes")).toBeInTheDocument();
+    expect(screen.getByText("Borne amphi 2 · muette")).toBeInTheDocument();
+    expect(screen.getByText("Borne hall · revenue")).toBeInTheDocument();
   });
 });
