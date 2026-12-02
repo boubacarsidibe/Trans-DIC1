@@ -151,6 +151,8 @@ Migration **V67** (prochain numéro libre au moment du développement ; d'autres
   `EndpointFindingState`), first_seen_at, last_seen_at, decided_by, decided_at, last_alert_id
   (Wazuh), sample_log (tronqué à 500 caractères).
 - `wazuh_agent_link` : wazuh_agent_id (clé), equipment_id, linked_by, linked_at.
+- `wazuh_finding` porte aussi `aggregated` (sujet « attaque distribuée ») et `source_count`.
+- Index sur `wazuh_finding(last_seen_at)` pour l'écran et la purge.
 - Purge : même durée de conservation que les événements de sécurité (`threat.retention-days`, 30 jours par défaut) pour les constats non jugés ; un constat jugé malveillant est gardé pour l'enquête.
 
 La même migration supprime les tables de l'EDR léger (`endpoint_profile`, `endpoint_baseline`,
@@ -184,6 +186,40 @@ heures sans alerte de niveau 7.
   `WAZUH_INTEGRATION_KEY`, essai avec une alerte de test (`wazuh-logtest` ou un échec SSH volontaire),
   inventaire des machines, lecture de l'écran.
 
+## Tenue en charge
+
+### Volume attendu
+
+Seules les alertes de niveau 7 et plus partent de Wazuh, une par une. Pour un parc d'école :
+quelques dizaines à quelques milliers par jour, des pointes de quelques-unes par seconde pendant
+une attaque. Wazuh corrèle déjà les répétitions (la règle 5712 ne part qu'après une série d'échecs
+d'une même adresse). Chaque alerte coûte une requête HTTP et trois ou quatre requêtes en base.
+
+### Correction : la recherche de l'alerte ouverte
+
+`AlertRepository.findFirstByOccurrenceKeyStartingWithAndStateIn` (utilisée par `SecurityAlerts` et
+neuf services de détection) fait un `LIKE 'préfixe%'`. L'index unique sur `occurrence_key` est un
+B-tree ordinaire : avec une collation autre que `C`, PostgreSQL ne s'en sert pas pour un `LIKE`, et
+lit toute la table `alert`, qui grossit avec l'historique. La migration ajoute :
+
+```sql
+CREATE INDEX ix_alert_active_occurrence_prefix
+  ON alert (occurrence_key text_pattern_ops)
+  WHERE state IN ('OPEN', 'IN_PROGRESS');
+```
+
+Index partiel : il ne contient que les alertes actives, donc reste petit. Le gain se vérifie par
+`EXPLAIN` dans un test sur PostgreSQL (le plan doit citer l'index), pas seulement à l'œil.
+
+### Test de charge
+
+Un script (`integrations/wazuh/charge.py`, bibliothèque standard) rejoue des alertes Wazuh réelles
+enregistrées contre un serveur lancé en natif : 50 alertes par seconde pendant 10 minutes, dont un
+tiers sur un même sujet (force brute), un tiers sur des sujets nouveaux, un tiers d'agents inconnus.
+Critères : p95 de la route sous 200 ms, aucune erreur 5xx, une seule alerte ouverte par sujet,
+compteurs d'occurrences exacts. Les résultats sont consignés dans `docs/devops/wazuh.md`. Ce n'est
+**pas** un test de toute la plateforme : il ne mesure que ce connecteur, sur le poste de développement.
+
 ## Retrait de l'EDR léger
 
 Ce qui part :
@@ -216,6 +252,56 @@ ils décrivent l'état au moment de leur remise.
 
 **Conséquence à dire au CRI** : une machine sans agent Wazuh n'a plus aucune surveillance de poste.
 Les collectes de journaux et de trafic (ADR 0028, 0033) continuent, elles, pour toutes.
+
+## Critiques, comparaison et réponses apportées
+
+### Wazuh face aux autres outils gratuits
+
+| Outil | Ce qu'il fait bien | Ce qui le limite ici |
+| --- | --- | --- |
+| **Wazuh** (retenu) | Agents Windows et Linux, règles et MITRE, intégrité des fichiers, vulnérabilités, réponse active, reçoit le syslog des routeurs | Plus HIDS/SIEM qu'EDR comportemental ; sous Windows, sa détection dépend beaucoup de **Sysmon** ; gestionnaire + indexeur gourmands (compter 8 Go de RAM tout-en-un) |
+| Elastic Defend (offre gratuite) | Vrai EDR comportemental, blocage des rançongiciels | Exige Elasticsearch, Kibana et Fleet : plus lourd à exploiter que Wazuh pour le CRI |
+| Velociraptor | Enquête et chasse après incident, excellent | Pas conçu pour alerter en continu |
+| CrowdSec | Bloque le bruit venu d'Internet, listes partagées | Ce n'est pas un EDR : ne voit rien après l'intrusion |
+| osquery / Fleet | Visibilité fine des postes | Rien ne détecte sans écrire ses propres requêtes |
+
+Wazuh reste le meilleur compromis couverture / effort d'exploitation pour le CRI. Ce n'est pas un
+EDR du marché : la qualité de détection dépend de sa configuration, d'où les recommandations
+ci-dessous.
+
+### Critiques de cette conception, et ce qui est fait
+
+1. **Alertes perdues si Trans-DIC1 est indisponible** (le script poste et oublie). → Le script garde
+   les alertes refusées ou non envoyées dans un fichier tampon local (`/var/ossec/logs/transdic1-tampon.jsonl`,
+   borné à 10 000 lignes, les plus anciennes jetées) et le vide à l'appel suivant. Les doublons
+   éventuels sont absorbés : `id` Wazuh déjà vu → ignoré.
+2. **Attaque distribuée** (beaucoup d'adresses, même règle, même machine) : un sujet par adresse
+   ferait autant d'alertes. → Au-delà de 20 sujets nouveaux de la même règle sur la même machine en
+   10 minutes, les suivants sont rattachés à un sujet agrégé « attaque distribuée » (une seule
+   alerte, nombre d'adresses dans le message). Seuils réglables.
+3. **Certificat HTTPS de l'école** : une autorité interne ferait échouer le script. → Option
+   `ca_file` dans le script (lue depuis un fichier de configuration à côté), jamais de désactivation
+   de la vérification.
+4. **Clé partagée en clair dans `ossec.conf`** : acceptable (fichier lisible par root et le groupe
+   wazuh seulement). → Procédure de rotation dans `wazuh.md` : deux clés acceptées pendant le
+   changement (`integration.wazuh.key` et `integration.wazuh.previous-key`).
+5. **Retrait de l'EDR léger = trou de couverture** sur les machines sans agent Wazuh. → Pas de
+   solution dans le code : c'est le déploiement. Voir la recommandation 3.
+6. **Un processus Python par alerte côté Wazuh** : limite connue d'`integratord`. → Le seuil 7 la
+   rend négligeable ; le test de charge le vérifie côté Trans-DIC1 seulement.
+
+### Recommandations au CRI (hors code)
+
+1. **Sysmon sur les postes et serveurs Windows**, avec une configuration communautaire reconnue
+   (sysmon-modular ou SwiftOnSecurity), et les règles Sysmon de Wazuh : c'est ce qui rapproche
+   Wazuh d'un vrai EDR sous Windows.
+2. **Réponse active `firewall-drop`** pour la force brute venue d'Internet, avec une liste blanche
+   des adresses d'administration, une durée de blocage limitée (ex. 1 h), et d'abord en observation.
+3. **Déployer l'agent Wazuh partout**, avec le rôle Ansible officiel de Wazuh, ajouté au playbook de
+   vagues existant (`deploy/ansible`) pour que chaque machine supervisée soit aussi protégée.
+4. **Activer la détection de vulnérabilités** de Wazuh : elle dit quelles machines sont attaquables,
+   pas seulement attaquées.
+5. Plus tard, si le bruit Internet domine : **CrowdSec** sur les machines exposées (approche C).
 
 ## Prérequis côté CRI
 
