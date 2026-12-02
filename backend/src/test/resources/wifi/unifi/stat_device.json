@@ -1,0 +1,24 @@
+{
+  "meta": { "rc": "ok" },
+  "data": [
+    {
+      "type": "uap", "mac": "AA:BB:CC:00:11:00", "ip": "10.20.0.21", "name": "Borne amphi 2",
+      "state": 1, "num_sta": 37, "uptime": 86400, "satisfaction": 92,
+      "radio_table_stats": [
+        { "radio": "ng", "cu_total": 64 },
+        { "radio": "na", "cu_total": 21 }
+      ],
+      "vap_table": [
+        { "bssid": "aa:bb:cc:00:11:01", "essid": "EPT-Etudiants", "radio": "na", "num_sta": 30 },
+        { "bssid": "aa:bb:cc:00:11:02", "essid": "EPT-Etudiants", "radio": "ng", "num_sta": 7 }
+      ],
+      "sta_table": [ { "mac": "de:ad:be:ef:00:01", "hostname": "telephone-eleve", "ip": "10.20.3.44" } ]
+    },
+    {
+      "type": "uap", "mac": "aa:bb:cc:00:22:00", "ip": "10.20.0.22", "name": "Borne biblio",
+      "state": 0, "num_sta": 0, "satisfaction": -1,
+      "radio_table_stats": [], "vap_table": []
+    },
+    { "type": "usw", "mac": "aa:bb:cc:00:99:00", "ip": "10.20.0.2", "name": "Commutateur coeur", "state": 1 }
+  ]
+}

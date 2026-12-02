@@ -6,7 +6,7 @@ import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 /** État d'une zone, en clair (ADR 0062). */
-export const ZONE_STATES = {
+const ZONE_STATES = {
   OK: { text: "Bon", badge: "badge-ok" },
   DEGRADED: { text: "Perturbé", badge: "badge-warn" },
   DOWN: { text: "En panne", badge: "badge-bad" },
