@@ -1,0 +1,322 @@
+[
+ {
+  "id": "130-01",
+  "title": "Cas d'utilisation de Trans-DIC1 (jeu canonique)",
+  "size": [
+   1627,
+   2712
+  ]
+ },
+ {
+  "id": "130-02",
+  "title": "Vue globale validée",
+  "size": [
+   1157,
+   918
+  ]
+ },
+ {
+  "id": "130-03",
+  "title": "Cas d'utilisation de la supervision",
+  "size": [
+   658,
+   1767
+  ]
+ },
+ {
+  "id": "130-04",
+  "title": "Cas d'utilisation de l'administration",
+  "size": [
+   531,
+   1107
+  ]
+ },
+ {
+  "id": "130-05",
+  "title": "Modèle conceptuel du domaine",
+  "size": [
+   1934,
+   1653
+  ]
+ },
+ {
+  "id": "130-06",
+  "title": "Modèle de conception : boundary, contrôle, entité, ports",
+  "size": [
+   1813,
+   1582
+  ]
+ },
+ {
+  "id": "130-07",
+  "title": "Collecte puis évaluation des alertes",
+  "size": [
+   2585,
+   2022
+  ]
+ },
+ {
+  "id": "130-08",
+  "title": "Prise en charge, assignation et résolution",
+  "size": [
+   2038,
+   1999
+  ]
+ },
+ {
+  "id": "130-09",
+  "title": "Connexion et renouvellement du jeton (ADR 0005)",
+  "size": [
+   1397,
+   1034
+  ]
+ },
+ {
+  "id": "130-10",
+  "title": "Mesure, métrique, alerte notifiée (première version)",
+  "size": [
+   2067,
+   946
+  ]
+ },
+ {
+  "id": "130-11",
+  "title": "Acquitter puis résoudre (première version)",
+  "size": [
+   1818,
+   1339
+  ]
+ },
+ {
+  "id": "130-12",
+  "title": "Activité : un cycle de collecte",
+  "size": [
+   1718,
+   3568
+  ]
+ },
+ {
+  "id": "130-13",
+  "title": "Activité : de la collecte à la clôture",
+  "size": [
+   1289,
+   3193
+  ]
+ },
+ {
+  "id": "130-14",
+  "title": "États d'une alerte (jeu canonique)",
+  "size": [
+   1800,
+   1119
+  ]
+ },
+ {
+  "id": "130-15",
+  "title": "États d'une alerte (première version)",
+  "size": [
+   772,
+   800
+  ]
+ },
+ {
+  "id": "130-16",
+  "title": "Composants cibles",
+  "size": [
+   1851,
+   1244
+  ]
+ },
+ {
+  "id": "130-17",
+  "title": "Composants (première version)",
+  "size": [
+   2169,
+   975
+  ]
+ },
+ {
+  "id": "130-18",
+  "title": "Déploiement cible",
+  "size": [
+   1087,
+   837
+  ]
+ },
+ {
+  "id": "130-19",
+  "title": "Paquets et dépendances",
+  "size": [
+   1858,
+   597
+  ]
+ },
+ {
+  "id": "130-20",
+  "title": "Modèle entité-association cible",
+  "size": [
+   2126,
+   1737
+  ]
+ },
+ {
+  "id": "130-21",
+  "title": "C4, niveau 1 : le contexte",
+  "size": [
+   2304,
+   680
+  ]
+ },
+ {
+  "id": "130-22",
+  "title": "C4, niveau 2 : les conteneurs",
+  "size": [
+   2082,
+   1076
+  ]
+ },
+ {
+  "id": "130-23",
+  "title": "C4, niveau 3 : les composants du serveur",
+  "size": [
+   2383,
+   1439
+  ]
+ },
+ {
+  "id": "140-01",
+  "title": "Diagramme de classes : inventaire et collecte",
+  "size": [
+   2300,
+   1808
+  ]
+ },
+ {
+  "id": "140-02",
+  "title": "Diagramme de classes : alertes et réaction",
+  "size": [
+   1898,
+   1601
+  ]
+ },
+ {
+  "id": "140-03",
+  "title": "Diagramme de classes : comptes, accès, astreinte, communication",
+  "size": [
+   1194,
+   2107
+  ]
+ },
+ {
+  "id": "140-04",
+  "title": "Machine à états : une exécution d'action corrective",
+  "size": [
+   1601,
+   454
+  ]
+ },
+ {
+  "id": "140-05",
+  "title": "Machine à états : une demande d'inscription d'agent",
+  "size": [
+   1218,
+   193
+  ]
+ },
+ {
+  "id": "270-01",
+  "title": "Diagramme de séquence : ajouter un équipement et choisir sa collecte",
+  "size": [
+   2087,
+   1345
+  ]
+ },
+ {
+  "id": "270-02",
+  "title": "L'inscription automatique des agents",
+  "size": [
+   1922,
+   1198
+  ]
+ },
+ {
+  "id": "280-01",
+  "title": "Découverte d'une plage d'adresses",
+  "size": [
+   2642,
+   1462
+  ]
+ },
+ {
+  "id": "290-01",
+  "title": "Diagramme de séquence : un cycle de l'agent",
+  "size": [
+   2534,
+   1274
+  ]
+ },
+ {
+  "id": "290-02",
+  "title": "La collecte SNMP",
+  "size": [
+   3052,
+   1016
+  ]
+ },
+ {
+  "id": "290-03",
+  "title": "Les événements : syslog et traps SNMP",
+  "size": [
+   3399,
+   1122
+  ]
+ },
+ {
+  "id": "290-04",
+  "title": "Les flux : NetFlow",
+  "size": [
+   3106,
+   909
+  ]
+ },
+ {
+  "id": "295-01",
+  "title": "La vie d'une alerte",
+  "size": [
+   1620,
+   313
+  ]
+ },
+ {
+  "id": "295-02",
+  "title": "Diagramme de séquence : de la mesure à la personne d'astreinte",
+  "size": [
+   3501,
+   1383
+  ]
+ },
+ {
+  "id": "295-03",
+  "title": "Corriger : les actions correctives",
+  "size": [
+   1807,
+   1240
+  ]
+ },
+ {
+  "id": "310-01",
+  "title": "Les trois briques et leurs liens",
+  "size": [
+   1755,
+   903
+  ]
+ },
+ {
+  "id": "310-02",
+  "title": "Comment les modules se parlent sans se connaître",
+  "size": [
+   1340,
+   457
+  ]
+ }
+]

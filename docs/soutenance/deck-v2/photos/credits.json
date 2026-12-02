@@ -1,0 +1,100 @@
+{
+ "ept": {
+  "title": "Panorama de céremonie de remise des diplomes à l'EP de Thies.jpg",
+  "author": "Mboot2gnékh",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Panorama_de_c%C3%A9remonie_de_remise_des_diplomes_%C3%A0_l%27EP_de_Thies.jpg"
+ },
+ "ept2": {
+  "title": "Thieserytu.jpg",
+  "author": "Mboot2gnékh",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Thieserytu.jpg"
+ },
+ "racks1": {
+  "title": "NOIRLab HQ Server Racks (6V6A0395-CC).jpg",
+  "author": "NOIRLab/NSF/AURA/T. Slovinský",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0395-CC).jpg"
+ },
+ "racks2": {
+  "title": "NOIRLab HQ Server Racks (6V6A0402-CC).jpg",
+  "author": "NOIRLab/NSF/AURA/T. Slovinský",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0402-CC).jpg"
+ },
+ "racks3": {
+  "title": "NOIRLab HQ Server Racks (6V6A0404-CC).jpg",
+  "author": "NOIRLab/NSF/AURA/T. Slovinský",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0404-CC).jpg"
+ },
+ "switch1": {
+  "title": "Raspberry Pi 4 on a network switch.jpg",
+  "author": "RAIL P (RAIL.PHOTOGRAPHY)",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_4_on_a_network_switch.jpg"
+ },
+ "switch2": {
+  "title": "EthernetSwitch.jpg",
+  "author": "Raysonho @ Open Grid Scheduler / Grid Engine",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:EthernetSwitch.jpg"
+ },
+ "noc1": {
+  "title": "Multi-monitor workstations in the Wendelstein 7-X control room.jpg",
+  "author": "Siarhei Besarab",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Multi-monitor_workstations_in_the_Wendelstein_7-X_control_room.jpg"
+ },
+ "noc2": {
+  "title": "CERN control room computer monitors.jpg",
+  "author": "Robert Scoble from Half Moon Bay, USA",
+  "license": "CC BY 2.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:CERN_control_room_computer_monitors.jpg"
+ },
+ "fibre": {
+  "title": "Fiber optic illuminated.jpg",
+  "author": "Hustvedt",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fiber_optic_illuminated.jpg"
+ },
+ "install": {
+  "title": "Installation of the first summit network equipment May 2018 (rubin-2018-05-02-192510).jpg",
+  "author": "LSST Project/NSF/AURA",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Installation_of_the_first_summit_network_equipment_May_2018_(rubin-2018-05-02-192510).jpg"
+ },
+ "pcb": {
+  "title": "Leiterbahnen IMGP2839 smial wp.jpg",
+  "author": "Smial (talk)",
+  "license": "FAL",
+  "licenseUrl": "http://artlibre.org/licence/lal/en",
+  "page": "https://commons.wikimedia.org/wiki/File:Leiterbahnen_IMGP2839_smial_wp.jpg"
+ },
+ "thies": {
+  "title": "Senegal - Thiès - Une Rue.jpg",
+  "author": "François-Edmond Fortier",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Senegal_-_Thi%C3%A8s_-_Une_Rue.jpg"
+ },
+ "closet": {
+  "title": "Cable closet bh.jpg",
+  "author": "",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Cable_closet_bh.jpg"
+ }
+}
