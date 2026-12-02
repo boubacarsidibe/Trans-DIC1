@@ -190,16 +190,14 @@ public class LldpCollectionService {
     known.forEach(neighbour -> byKey.put(key(neighbour), neighbour));
     var directory = directory();
     for (LldpTable.Neighbour found : seen) {
-      String key = found.localPortIndex() + "|" + found.chassisId() + "|" + found.portId();
+      // Un port distant absent est enregistré vide : la clé doit le lire de la même façon, sans
+      // quoi le voisin n'est jamais retrouvé et sa ligne est recréée en double à chaque passage.
+      String portId = found.portId() == null ? "" : found.portId();
+      String key = found.localPortIndex() + "|" + found.chassisId() + "|" + portId;
       LldpNeighbour neighbour = byKey.remove(key);
       if (neighbour == null) {
         neighbour =
-            new LldpNeighbour(
-                equipment,
-                found.localPortIndex(),
-                found.chassisId(),
-                found.portId() == null ? "" : found.portId(),
-                now);
+            new LldpNeighbour(equipment, found.localPortIndex(), found.chassisId(), portId, now);
       }
       neighbour.setLocalPort(found.localPort());
       neighbour.setRemotePortDescription(found.portDescription());

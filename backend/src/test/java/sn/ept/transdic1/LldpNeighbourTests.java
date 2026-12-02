@@ -165,6 +165,24 @@ class LldpNeighbourTests {
   }
 
   @Test
+  @DisplayName("Un voisin annoncé sans identifiant de port est retrouvé au passage suivant")
+  void aneighbourWithoutPortIdIsFoundAgainOnTheNextPass() {
+    var first = List.of(seen(1, "00:1a:2b:3c:4d:5e", null, "sw-coeur", "10.94.1.1"));
+    collection.update(access, first, List.of(), NOW);
+    em.flush();
+    var known = repository.findByEquipmentId(access.getId());
+
+    collection.update(access, first, known, NOW.plusSeconds(3600));
+    em.flush();
+
+    var stored = repository.findByEquipmentId(access.getId());
+    assertThat(stored).hasSize(1);
+    // La même ligne, pas une ligne recréée : un voisin écarté doit le rester.
+    assertThat(stored.get(0).getId()).isEqualTo(known.get(0).getId());
+    assertThat(stored.get(0).getLastSeenAt()).isEqualTo(NOW.plusSeconds(3600));
+  }
+
+  @Test
   @DisplayName("L'écran propose le routeur comme amont, et dit comment le voisin a été reconnu")
   void thescreenSuggestsTheRouterAsUpstream() {
     collection.update(
