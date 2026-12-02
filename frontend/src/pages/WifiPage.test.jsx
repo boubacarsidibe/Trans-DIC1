@@ -56,6 +56,48 @@ function mockApi(zones = ZONES) {
       const siteId = config?.params?.siteId;
       return { data: siteId === "s2" ? [] : zones };
     }
+    if (url === "/wifi/bornes") {
+      return {
+        data: [
+          {
+            equipmentId: "b1",
+            name: "Borne amphi 2",
+            siteName: "Campus",
+            zone: "Amphi 2",
+            connected: false,
+            clients: null,
+            channelUtil2g: null,
+            channelUtil5g: null,
+            uptimeSeconds: null,
+            sensorsAssociated: 2,
+          },
+        ],
+      };
+    }
+    if (url === "/wifi/rapport") {
+      return {
+        data: {
+          from: "2026-11-02T00:00:00Z",
+          to: "2026-12-02T00:00:00Z",
+          zones: [
+            {
+              siteName: "Campus",
+              zone: "Amphi 2",
+              sensors: 2,
+              samples: 8,
+              downtimeShare: 12.5,
+              signalMedian: -63.5,
+            },
+          ],
+          saturation: [
+            { weekday: 1, hour: 10, clientsAvg: 40, channelUtilAvg: 70 },
+          ],
+          powerReturns: 0,
+          meanRecoveryMinutes: null,
+          notRecovered: 0,
+        },
+      };
+    }
     if (url === "/sites") {
       return {
         data: {
@@ -106,7 +148,9 @@ describe("Wi-Fi", () => {
     mockApi();
     renderPage();
 
-    const link = await screen.findByRole("link", { name: "Capteur amphi 2 fond" });
+    const link = await screen.findByRole("link", {
+      name: "Capteur amphi 2 fond",
+    });
     expect(link).toHaveAttribute("href", "/equipements/c2/historique");
   });
 
@@ -118,7 +162,9 @@ describe("Wi-Fi", () => {
     await userEvent.selectOptions(screen.getByLabelText("Site"), "s2");
 
     expect(await screen.findByText(/Aucun capteur Wi-Fi/)).toBeInTheDocument();
-    expect(apiClient.get).toHaveBeenCalledWith("/wifi/zones", { params: { siteId: "s2" } });
+    expect(apiClient.get).toHaveBeenCalledWith("/wifi/zones", {
+      params: { siteId: "s2" },
+    });
   });
 
   it("dit quoi faire quand aucun capteur n'est déclaré", async () => {
@@ -138,7 +184,45 @@ describe("Wi-Fi", () => {
       siteId: "s1",
     };
     expect(validateEquipment({ ...base, zone: "" }).zone).toMatch(/zone/);
-    expect(validateEquipment({ ...base, zone: "Amphi", macAddress: "zz" }).macAddress).toMatch(/MAC/);
-    expect(validateEquipment({ ...base, zone: "Amphi", macAddress: "AA-BB-CC-DD-EE-FF" })).toEqual({});
+    expect(
+      validateEquipment({ ...base, zone: "Amphi", macAddress: "zz" })
+        .macAddress,
+    ).toMatch(/MAC/);
+    expect(
+      validateEquipment({
+        ...base,
+        zone: "Amphi",
+        macAddress: "AA-BB-CC-DD-EE-FF",
+      }),
+    ).toEqual({});
+  });
+
+  it("l'onglet Bornes montre une borne déconnectée et ses capteurs", async () => {
+    mockApi();
+    renderPage();
+    await screen.findByText("Amphi 2");
+
+    await userEvent.click(screen.getByRole("tab", { name: "Bornes" }));
+
+    const row = (
+      await screen.findByRole("link", { name: "Borne amphi 2" })
+    ).closest("tr");
+    expect(within(row).getByText("Déconnectée")).toBeInTheDocument();
+    expect(within(row).getByText("2")).toBeInTheDocument();
+  });
+
+  it("l'onglet Rapport montre le temps sans Wi-Fi et la grille de saturation", async () => {
+    mockApi();
+    renderPage();
+    await screen.findByText("Amphi 2");
+
+    await userEvent.click(screen.getByRole("tab", { name: "Rapport" }));
+
+    expect(await screen.findByText("12.5 %")).toBeInTheDocument();
+    const grid = screen.getByRole("table", {
+      name: "Saturation par heure et jour",
+    });
+    expect(within(grid).getByText("40")).toBeInTheDocument();
+    expect(screen.getByText(/Aucun retour de courant/)).toBeInTheDocument();
   });
 });
