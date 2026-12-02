@@ -39,6 +39,10 @@ public interface EquipmentRepository
   /** Code d'inventaire déjà pris (code généré par l'inscription automatique, ADR 0054). */
   boolean existsByInventoryCode(String code);
 
+  boolean existsByMacAddress(String macAddress);
+
+  boolean existsByMacAddressAndIdNot(String macAddress, UUID id);
+
   /** Équipement déjà inventorié à cette adresse (découverte, import). */
   java.util.Optional<Equipment> findFirstByManagementAddress(String address);
 

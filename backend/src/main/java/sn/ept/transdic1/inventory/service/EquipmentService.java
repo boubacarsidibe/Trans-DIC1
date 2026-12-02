@@ -81,15 +81,20 @@ public class EquipmentService {
     if (equipment.existsByInventoryCodeOrManagementAddress(
         r.inventoryCode(), r.managementAddress()))
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Code ou adresse déjà utilisé");
-    var created =
-        equipment.save(
-            new Equipment(
-                r.inventoryCode(),
-                r.name(),
-                r.managementAddress(),
-                r.type(),
-                r.status(),
-                site(r.siteId())));
+    String mac = mac(r.macAddress());
+    if (mac != null && equipment.existsByMacAddress(mac))
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Adresse MAC déjà utilisée");
+    var fresh =
+        new Equipment(
+            r.inventoryCode(),
+            r.name(),
+            r.managementAddress(),
+            r.type(),
+            r.status(),
+            site(r.siteId()));
+    fresh.setZone(r.zone());
+    fresh.setMacAddress(mac);
+    var created = equipment.save(fresh);
     audit.record(
         "EQUIPMENT_CREATED",
         AUDIT_TARGET,
@@ -103,7 +108,12 @@ public class EquipmentService {
     scope.requireAssignable(r.siteId());
     if (equipment.existsByManagementAddressAndIdNot(r.managementAddress(), id))
       throw new ResponseStatusException(HttpStatus.CONFLICT, "Adresse déjà utilisée");
+    String mac = mac(r.macAddress());
+    if (mac != null && equipment.existsByMacAddressAndIdNot(mac, id))
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Adresse MAC déjà utilisée");
     e.update(r.name(), r.managementAddress(), r.type(), r.status(), site(r.siteId()));
+    e.setZone(r.zone());
+    e.setMacAddress(mac);
     audit.record(
         "EQUIPMENT_UPDATED",
         AUDIT_TARGET,
@@ -127,6 +137,14 @@ public class EquipmentService {
     scope.requireVisible(
         found.getSite() == null ? null : found.getSite().getId(), "Équipement introuvable");
     return found;
+  }
+
+  private static String mac(String raw) {
+    try {
+      return MacAddresses.normalise(raw);
+    } catch (IllegalArgumentException invalid) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, invalid.getMessage());
+    }
   }
 
   private Site site(UUID id) {

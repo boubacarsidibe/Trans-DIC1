@@ -11,7 +11,9 @@ public record EquipmentResponse(
     EquipmentType type,
     EquipmentStatus status,
     UUID siteId,
-    String site) {
+    String site,
+    String zone,
+    String macAddress) {
   public static EquipmentResponse from(Equipment e) {
     return new EquipmentResponse(
         e.getId(),
@@ -21,6 +23,8 @@ public record EquipmentResponse(
         e.getType(),
         e.getStatus(),
         e.getSite().getId(),
-        e.getSite().getName());
+        e.getSite().getName(),
+        e.getZone(),
+        e.getMacAddress());
   }
 }

@@ -339,7 +339,8 @@ class PersistenceModelTests {
         .containsExactly("OPEN", "IN_PROGRESS", "RESOLVED", "ARCHIVED", "DELETED");
     assertThat(EquipmentType.values())
         .extracting(Enum::name)
-        .containsExactly("SERVER", "ROUTER", "SWITCH", "VIRTUAL_MACHINE", "WIFI_ACCESS_POINT");
+        .containsExactly(
+            "SERVER", "ROUTER", "SWITCH", "VIRTUAL_MACHINE", "WIFI_ACCESS_POINT", "WIFI_SENSOR");
   }
 
   // ------------------------------------------------------------------ contraintes

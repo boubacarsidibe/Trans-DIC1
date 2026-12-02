@@ -47,6 +47,14 @@ public class Equipment {
   @Column(name = "operating_system", length = 120)
   private String operatingSystem;
 
+  /** Zone dans le site (« Bâtiment A, amphi 2 ») : regroupe les capteurs Wi-Fi (ADR 0062). */
+  @Column(length = 120)
+  private String zone;
+
+  /** Adresse MAC de l'équipement (aa:bb:cc:dd:ee:ff), unique ; sert à reconnaître une borne. */
+  @Column(name = "mac_address", length = 17, unique = true)
+  private String macAddress;
+
   @Column(name = "monitoring_enabled", nullable = false)
   private boolean monitoringEnabled = true;
 
@@ -164,6 +172,23 @@ public class Equipment {
 
   public void setOperatingSystem(String operatingSystem) {
     this.operatingSystem = operatingSystem;
+  }
+
+  public String getZone() {
+    return zone;
+  }
+
+  public void setZone(String zone) {
+    this.zone = zone == null || zone.isBlank() ? null : zone.trim();
+  }
+
+  public String getMacAddress() {
+    return macAddress;
+  }
+
+  /** Adresse déjà normalisée par {@link MacAddresses#normalise(String)}. */
+  public void setMacAddress(String macAddress) {
+    this.macAddress = macAddress;
   }
 
   public boolean isMonitoringEnabled() {

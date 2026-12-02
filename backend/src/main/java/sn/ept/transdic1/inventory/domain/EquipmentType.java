@@ -5,5 +5,7 @@ public enum EquipmentType {
   ROUTER,
   SWITCH,
   VIRTUAL_MACHINE,
-  WIFI_ACCESS_POINT
+  WIFI_ACCESS_POINT,
+  /** Capteur de qualité Wi-Fi (ADR 0062) : boîtier qui mesure le Wi-Fi depuis une salle. */
+  WIFI_SENSOR
 }
