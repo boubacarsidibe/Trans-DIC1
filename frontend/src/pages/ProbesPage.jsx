@@ -263,7 +263,7 @@ function ProbesView({ id }) {
         <PageHeader
           back={{ to: "/equipements", label: "Équipements" }}
           title={`Sondes${equipment ? ` : ${equipment.name}` : ""}`}
-          description="Le serveur vérifie lui-même ces services (port, page web, ping, certificat), sans agent."
+          description="Services vérifiés par le serveur lui-même, sans agent."
           actions={
             <>
               <button type="button" onClick={refresh} className="btn btn-secondary">

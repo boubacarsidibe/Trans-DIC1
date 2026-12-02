@@ -106,7 +106,7 @@ function DiscoveryPage() {
       <div className="page-inner">
         <PageHeader
           title="Découverte"
-          description="Recherche SNMP sur une plage autorisée. Les équipements trouvés sont proposés : rien n'est ajouté sans votre validation."
+          description="Recherche SNMP sur une plage autorisée ; vous validez chaque ajout."
           back={{ to: "/equipements", label: "Équipements" }}
         />
 

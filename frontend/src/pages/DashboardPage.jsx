@@ -80,7 +80,15 @@ function Forecasts({ forecasts }) {
   );
 }
 
+/** Barres par sévérité ; sans alerte active, une ligne calme plutôt que trois barres vides. */
 function SeverityBars({ problems }) {
+  if (problems.length === 0) {
+    return (
+      <p className="dash-calm">
+        <CheckCircle2 size={22} aria-hidden="true" /> Aucune alerte active.
+      </p>
+    );
+  }
   const counts = SEVERITIES.map((s) => ({
     ...s,
     count: problems.filter((p) => p.severity === s.id).length,
@@ -235,9 +243,10 @@ function DashboardPage() {
               </div>
               <div className="tiles">
                 <Tile {...tile} id="" label="Équipements" value={onSite.length} tone="plain" />
-                <Tile {...tile} id="ok" label="Normaux" value={count("ok")} tone="ok" />
-                <Tile {...tile} id="warning" label="Avertissements" value={count("warning")} tone="warn" />
-                <Tile {...tile} id="critical" label="Critiques" value={count("critical")} tone="bad" />
+                {/* Un zéro ne se colore jamais : la couleur d'état est réservée à ce qui existe. */}
+                <Tile {...tile} id="ok" label="Normaux" value={count("ok")} tone={count("ok") ? "ok" : "plain"} />
+                <Tile {...tile} id="warning" label="Avertissements" value={count("warning")} tone={count("warning") ? "warn" : "plain"} />
+                <Tile {...tile} id="critical" label="Critiques" value={count("critical")} tone={count("critical") ? "bad" : "plain"} />
                 <Tile {...tile} id="down" label="Hors service" value={down} tone={down ? "bad" : "plain"} />
                 <Tile {...tile} id="silent" label="Sans données" value={count("silent")} tone={count("silent") ? "silent" : "plain"} />
               </div>

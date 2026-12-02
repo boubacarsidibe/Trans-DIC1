@@ -18,6 +18,13 @@ import { Badge } from "../ui/Badges.jsx";
 
 const EMPTY = { username: "", email: "", password: "", role: "VIEWER" };
 
+// Ce que le nouveau rôle donne, dit dans la fenêtre de confirmation.
+const ROLE_EFFECT = {
+  ADMIN: "Accès complet, comptes et réglages compris.",
+  NOC_OPERATOR: "Prend en charge les alertes et gère le parc de ses sites.",
+  VIEWER: "Lecture seule, sans aucune modification.",
+};
+
 const messageFor = (e, fallback) => {
   const status = e?.response?.status;
   if (status === 409) {
@@ -126,6 +133,18 @@ function UsersPage() {
   const [scopes, setScopes] = useState(new Map()); // userId -> siteIds
   const [scoping, setScoping] = useState(null); // { user, saving, error }
   const [scopeError, setScopeError] = useState("");
+  // Un rôle change les droits d'un compte : un choix dans la liste ne suffit pas, on confirme.
+  const [roleChange, setRoleChange] = useState(null); // { user, role }
+
+  async function confirmRoleChange() {
+    const { user, role } = roleChange;
+    setRoleChange(null);
+    await act(
+      () => changeRole(user.id, role),
+      `Rôle de ${user.username} : ${roleLabel(role)}.`,
+      "Le changement de rôle a échoué.",
+    );
+  }
 
   const loadScopes = useCallback(async () => {
     try {
@@ -341,6 +360,28 @@ function UsersPage() {
           </Modal>
         )}
 
+        {roleChange && (
+          <Modal
+            title={`Changer le rôle de ${roleChange.user.username}`}
+            description={`${roleLabel(roleChange.user.role)} → ${roleLabel(roleChange.role)}. ${ROLE_EFFECT[roleChange.role] ?? ""}`}
+            onClose={() => setRoleChange(null)}
+          >
+            <div className="modal-actions">
+              <button type="button" onClick={confirmRoleChange} className="btn btn-primary">
+                Changer le rôle
+              </button>
+              <button
+                type="button"
+                data-autofocus
+                onClick={() => setRoleChange(null)}
+                className="btn btn-secondary"
+              >
+                Annuler
+              </button>
+            </div>
+          </Modal>
+        )}
+
         <div className="panel panel-flush mt-5 overflow-x-auto">
           <table className="data-table">
             <thead className="text-slate-400">
@@ -369,13 +410,7 @@ function UsersPage() {
                     <select
                       aria-label={`Rôle de ${user.username}`}
                       value={user.role}
-                      onChange={(e) =>
-                        act(
-                          () => changeRole(user.id, e.target.value),
-                          `Rôle de ${user.username} : ${roleLabel(e.target.value)}.`,
-                          "Le changement de rôle a échoué.",
-                        )
-                      }
+                      onChange={(e) => setRoleChange({ user, role: e.target.value })}
                       className="field field-inline"
                     >
                       {ROLE_CHOICES.map((r) => (

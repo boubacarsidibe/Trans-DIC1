@@ -77,7 +77,7 @@ function ImportPage() {
       <div className="page-inner">
         <PageHeader
           title="Importer des équipements"
-          description="Fichier CSV vérifié ligne par ligne : rien n'est créé avant votre validation."
+          description="CSV vérifié ligne par ligne ; rien n'est créé sans votre accord."
           back={{ to: "/equipements", label: "Équipements" }}
         />
 

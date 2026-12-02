@@ -143,6 +143,21 @@ describe("tableau de bord", () => {
     renderDashboard();
     expect(await screen.findByText("Aucune alerte critique")).toBeInTheDocument();
     expect(screen.getByText(/Aucun problème en cours/)).toBeInTheDocument();
+    const severities = screen.getByRole("heading", { name: "Problèmes par sévérité" }).closest("section");
+    expect(within(severities).getByText(/Aucune alerte active/)).toBeInTheDocument();
+    expect(within(severities).queryByText("Critique")).not.toBeInTheDocument();
+  });
+
+  it("ne colore jamais un zéro", async () => {
+    apiClient.get.mockResolvedValue({
+      data: { ...board, hosts: [host({})], problems: [] },
+    });
+    renderDashboard();
+    const critical = (await screen.findByText("Critiques")).closest("button");
+    expect(critical).toHaveTextContent("0");
+    expect(critical).toHaveClass("tile-plain");
+    expect(screen.getByText("Avertissements").closest("button")).toHaveClass("tile-plain");
+    expect(screen.getByText("Normaux").closest("button")).toHaveClass("tile-ok");
   });
 
   it("signale l'indisponibilité sans casser la page", async () => {

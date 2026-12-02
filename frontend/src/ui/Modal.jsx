@@ -8,7 +8,8 @@ const FOCUSABLE =
  * Fenêtre de saisie par-dessus la page : un formulaire s'ouvre là où l'on regarde, au lieu de
  * s'insérer en haut de la liste en la poussant vers le bas.
  *
- * Accessibilité : rôle « dialog » modal nommé par son titre, focus placé sur le premier champ et
+ * Accessibilité : rôle « dialog » modal nommé par son titre, focus placé sur le premier champ (ou
+ * sur l'élément marqué data-autofocus) et
  * gardé dans la fenêtre (Tab et Maj+Tab bouclent), Échap ferme, le focus revient au bouton qui
  * l'a ouverte. Un clic à côté ne ferme pas : une saisie ne se perd pas par mégarde.
  *
@@ -28,7 +29,10 @@ function Modal({ title, label, description, error, onClose, size = "md", childre
 
   useEffect(() => {
     const opener = document.activeElement;
-    const first = body.current?.querySelector(FOCUSABLE);
+    // Une confirmation peut désigner le bouton sûr (data-autofocus) : Entrée ne valide alors pas
+    // par mégarde.
+    const first =
+      body.current?.querySelector("[data-autofocus]") ?? body.current?.querySelector(FOCUSABLE);
     (first ?? box.current)?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";

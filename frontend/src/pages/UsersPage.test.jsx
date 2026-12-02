@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -124,6 +124,10 @@ describe("page des utilisateurs", () => {
     renderPage();
 
     await userEvent.selectOptions(await screen.findByLabelText("Rôle de khadija"), "ADMIN");
+    const dialog = screen.getByRole("dialog", { name: "Changer le rôle de khadija" });
+    expect(dialog).toHaveTextContent("Opérateur NOC → Administrateur");
+    expect(apiClient.post).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Changer le rôle" }));
     await waitFor(() =>
       expect(apiClient.post).toHaveBeenCalledWith("/utilisateurs/u1/role", { role: "ADMIN" }),
     );
@@ -131,7 +135,21 @@ describe("page des utilisateurs", () => {
 
     apiClient.post.mockRejectedValueOnce({ response: { status: 409 } });
     await userEvent.selectOptions(screen.getByLabelText("Rôle de khadija"), "VIEWER");
+    await userEvent.click(screen.getByRole("button", { name: "Changer le rôle" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("on ne modifie pas son propre compte");
+  });
+
+  it("ne change pas le rôle si l'on annule", async () => {
+    renderPage();
+
+    await userEvent.selectOptions(await screen.findByLabelText("Rôle de khadija"), "VIEWER");
+    // Le focus va sur Annuler : une touche Entrée de trop ne change rien.
+    expect(screen.getByRole("button", { name: "Annuler" })).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Annuler" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(apiClient.post).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Rôle de khadija")).toHaveValue("NOC_OPERATOR");
   });
 
   it("désactive un compte", async () => {

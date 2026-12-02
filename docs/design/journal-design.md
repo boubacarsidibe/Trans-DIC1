@@ -176,3 +176,33 @@ quel que soit le zoom.
 - `npm audit fix` : faille élevée de `follow-redirects` (via axios) corrigée. Restent 3 failles
   modérées dans `minimatch`, tiré par `openapi-typescript` (outil de développement, non livré) :
   le correctif impose une version majeure incompatible, laissé en l'état et à revoir.
+
+## 2026-12-01 — Critique de l'habillage « baie de brassage » et retouches rapides
+
+Critique faite sur 15 des 18 captures 1440×900 du rapport du 27/11, chaque point vérifié dans le code.
+L'habillage tient (menu graphite, panneaux blancs, couleur réservée aux états) ; les défauts
+viennent de ce que l'application a grandi sans être réorganisée. Retenus pour plus tard : le tableau
+Équipements, qui passe en fiches dès 1440 px (10 colonnes et 6 boutons, 4 équipements par écran),
+et le menu de 32 entrées, coupé en bas de l'écran.
+
+Retouches faites :
+
+- **Phrases d'en-tête sur une ligne** : 20 phrases ramenées à 70 caractères au plus (la largeur de
+  `.page-description`). Les explications destinées au lecteur du rapport (médiane et moyenne,
+  regroupement des incidents, calibrage du risque) sortent de l'en-tête : un opérateur les lit une
+  fois, puis elles le gênent tous les jours.
+- **Un zéro ne prend jamais une couleur d'état** : la case « Critiques » du tableau de bord était
+  rouge même à 0 (couleur fixée dans le code), ce qui faisait un faux signal d'alarme. Normaux,
+  Avertissements et Critiques ne sont colorés que s'il y a quelque chose à compter.
+- **États vides compacts** : sans alerte active, « Problèmes par sévérité » dit « Aucune alerte
+  active » au lieu de trois barres vides ; une période calme de l'écran Sécurité tient en un
+  panneau au lieu de quatre panneaux vides, et ses notes de lecture (MITRE, lignes retenues),
+  raccourcies à une phrase, n'apparaissent qu'au-dessus d'un tableau rempli ; sans garde, l'agenda
+  d'astreinte tient en une ligne au lieu de 30 lignes « Personne / Personne ».
+- **Changement de rôle confirmé** : choisir un rôle dans la liste appliquait le changement aussitôt,
+  sans confirmation, alors que la suppression d'un équipement en demande une. Une fenêtre dit
+  désormais l'ancien et le nouveau rôle et ce que ce dernier permet ; le focus va sur « Annuler »
+  (attribut `data-autofocus` de `Modal`), pour qu'une touche Entrée de trop ne change rien.
+- Vérifié sur l'instance locale (1440×900) : les en-têtes de Sécurité, Astreinte, Incidents,
+  Indicateurs, Risque de panne et Sécurité des postes tiennent sur une ligne ; la fenêtre de rôle
+  annulée laisse le rôle inchangé.

@@ -1508,6 +1508,14 @@ thead {
   margin: 0;
 }
 
+/* Une ligne à la place d'un tableau vide, dans un panneau sans marge : mêmes retraits que le
+ * contenu des autres panneaux. */
+.panel-flush > .panel-empty {
+  margin: 0;
+  padding: 1rem 1.15rem;
+  color: var(--muted);
+}
+
 .panel-head h2 {
   font-size: 1.05rem;
   font-weight: 600;
