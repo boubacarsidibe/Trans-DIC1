@@ -128,7 +128,11 @@ describe("catalogue des modèles", () => {
     expect(within(card).getByText(/2 indicateurs · 1 règle · 1 sonde/)).toBeInTheDocument();
     const other = within(catalogue).getByText("Hôte SNMP générique (MIB-II)").closest("li");
     expect(within(other).getByText("MIB standard")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Modèles" })).toBeInTheDocument();
+    // Les modèles sont rangés dans le paramétrage : l'en-tête propose d'y revenir.
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Paramétrage" })).toHaveAttribute(
+      "href",
+      "/parametrage",
+    );
   });
 
   it("filtre par catégorie", async () => {

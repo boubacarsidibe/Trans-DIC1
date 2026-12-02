@@ -41,6 +41,7 @@ import ChangePasswordPage from "./pages/ChangePasswordPage.jsx";
 import AgentEnrollmentPage from "./pages/AgentEnrollmentPage.jsx";
 import HypervisorsPage from "./pages/HypervisorsPage.jsx";
 import DependenciesPage from "./pages/DependenciesPage.jsx";
+import SettingsPage from "./pages/SettingsPage.jsx";
 
 function App() {
   return (
@@ -52,6 +53,7 @@ function App() {
         <Route path="/mur" element={<WallPage />} />
         <Route element={<AppLayout />}>
           <Route path="/tableau-de-bord" element={<DashboardPage />} />
+          <Route path="/parametrage" element={<SettingsPage />} />
           <Route path="/vues" element={<ViewsPage />} />
           <Route path="/equipements" element={<EquipmentPage />} />
           <Route path="/equipements/:id/historique" element={<MetricsPage />} />

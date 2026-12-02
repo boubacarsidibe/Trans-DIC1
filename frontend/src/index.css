@@ -4619,3 +4619,140 @@ thead {
     border-radius: 0;
   }
 }
+
+/* ==== Paramétrage : une entrée en bas du menu, puis une page de réglages rangés par thème ==== */
+.rail-bottom {
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.rail-bottom .rail-foot {
+  margin-top: 0.6rem;
+}
+
+/* Sur une page de réglage, l'entrée « Paramétrage » s'allume comme la page en cours. */
+.rail-link.rail-link-here {
+  position: relative;
+  background: rgb(255 255 255 / 11%);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rail-link.rail-link-here::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  left: -0.75rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #f2c200;
+}
+
+.rail-link.rail-link-here svg {
+  color: #f2c200;
+}
+
+.settings {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.settings-title {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.settings-card {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: flex-start;
+  gap: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0.9rem 1rem;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.settings-card:hover {
+  border-color: var(--signal);
+  background: #f7fbfb;
+}
+
+.settings-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--signal-tint);
+  color: var(--signal);
+}
+
+.settings-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.settings-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.settings-description {
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.settings-chevron {
+  flex: none;
+  align-self: center;
+  color: #8c9ca5;
+  transition:
+    color 0.15s,
+    transform 0.15s;
+}
+
+.settings-card:hover .settings-chevron {
+  color: var(--signal);
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-card,
+  .settings-chevron {
+    transition: none;
+  }
+}
+
+/* Sans carte d'astreinte, l'alerte critique occupe seule toute la largeur. */
+.dash-now > :only-child {
+  grid-column: 1 / -1;
+}

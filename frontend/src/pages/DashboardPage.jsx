@@ -1,24 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, CheckCircle2, LayoutTemplate, Monitor } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import apiClient from "../api/client.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { LiveIndicator } from "../ui/Badges.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
 import ActivityChart from "../ui/dashboard/ActivityChart.jsx";
-import HealthPanel from "../ui/dashboard/HealthPanel.jsx";
 import Honeycomb from "../ui/dashboard/Honeycomb.jsx";
 import ProblemsTable from "../ui/dashboard/ProblemsTable.jsx";
 import TopHosts from "../ui/dashboard/TopHosts.jsx";
-import { elapsed, hostState, isSilent, percent } from "../ui/dashboard/hostState.js";
-import OnCallCard from "./OnCallCard.jsx";
-import RiskCard from "./RiskCard.jsx";
-
-const SEVERITIES = [
-  { id: "CRITICAL", label: "Critique" },
-  { id: "WARNING", label: "Avertissement" },
-  { id: "INFO", label: "Information" },
-];
+import { hostState } from "../ui/dashboard/hostState.js";
 
 // Ordre de la barre d'état du parc : du pire au meilleur, comme une rangée de voyants.
 const FLEET_SEGMENTS = [
@@ -43,74 +34,6 @@ function Tile({ id, active, onToggle, label, value, tone }) {
       <span className="tile-value">{value}</span>
       <span className="tile-label">{label}</span>
     </button>
-  );
-}
-
-const days = (value) => {
-  const count = Number(value);
-  if (count < 1) return "moins d’un jour";
-  return `${Math.round(count)} jour${Math.round(count) > 1 ? "s" : ""}`;
-};
-
-/** Le disque se remplit à ce rythme : on prévient avant la panne, pas pendant. */
-function Forecasts({ forecasts }) {
-  if (forecasts.length === 0) {
-    return (
-      <p className="dash-calm">
-        <CheckCircle2 size={22} aria-hidden="true" /> Aucun disque ne menace de se remplir.
-      </p>
-    );
-  }
-  return (
-    <ul className="forecasts">
-      {forecasts.map((item) => (
-        <li key={`${item.equipmentId}-${item.disk}`}>
-          <Link to={`/equipements/${item.equipmentId}/historique`} className="forecast-row">
-            <span className="forecast-name">
-              {item.equipment} <small>{item.disk}</small>
-            </span>
-            <span className="forecast-now">{percent(item.usage)}</span>
-            <span className={`forecast-left${Number(item.daysLeft) < 7 ? " forecast-soon" : ""}`}>
-              plein dans {days(item.daysLeft)}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Barres par sévérité ; sans alerte active, une ligne calme plutôt que trois barres vides. */
-function SeverityBars({ problems }) {
-  if (problems.length === 0) {
-    return (
-      <p className="dash-calm">
-        <CheckCircle2 size={22} aria-hidden="true" /> Aucune alerte active.
-      </p>
-    );
-  }
-  const counts = SEVERITIES.map((s) => ({
-    ...s,
-    count: problems.filter((p) => p.severity === s.id).length,
-  }));
-  const max = Math.max(1, ...counts.map((c) => c.count));
-  return (
-    <ul className="sev-bars">
-      {counts.map((item) => (
-        <li key={item.id}>
-          <Link to={`/alertes?severite=${item.id}&actives=1`} className="sev-row">
-            <span className="sev-label">{item.label}</span>
-            <span className="sev-track" aria-hidden="true">
-              <span
-                className={`sev-fill sev-${item.id.toLowerCase()}`}
-                style={{ width: `${(item.count / max) * 100}%` }}
-              />
-            </span>
-            <span className="sev-count">{item.count}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -163,19 +86,8 @@ function DashboardPage() {
     [board, visible],
   );
 
-  // Santé par site, limitée aux sites visibles quand un filtre de site est posé.
-  const siteHealth = useMemo(
-    () => (board?.siteHealth ?? []).filter((s) => !site || s.siteId === site),
-    [board, site],
-  );
-  const forecasts = useMemo(
-    () => (board?.forecasts ?? []).filter((f) => visible.has(f.equipmentId)),
-    [board, visible],
-  );
-
   const count = (wanted) => onSite.filter((h) => hostState(h) === wanted).length;
   const critical = problems.filter((p) => p.severity === "CRITICAL").length;
-  const silent = hosts.filter((h) => isSilent(h));
   const down = onSite.filter((h) => h.status === "DOWN").length;
   const tile = { active: state, onToggle: setState };
 
@@ -187,8 +99,8 @@ function DashboardPage() {
           description="Tout le parc de l’École Polytechnique de Thiès, d’un coup d’œil."
           aside={live ? <LiveIndicator /> : <span className="badge badge-muted">Hors ligne</span>}
           actions={
-            <div className="dash-actions">
-              {sites.length > 1 && (
+            sites.length > 1 ? (
+              <div className="dash-actions">
                 <label className="dash-filter">
                   <span className="sr-only">Site</span>
                   <select value={site} onChange={(e) => setSite(e.target.value)} aria-label="Site">
@@ -200,14 +112,8 @@ function DashboardPage() {
                     ))}
                   </select>
                 </label>
-              )}
-              <Link to="/vues" className="btn btn-secondary">
-                <LayoutTemplate size={16} aria-hidden="true" /> Personnaliser
-              </Link>
-              <Link to="/mur" className="btn btn-secondary">
-                <Monitor size={16} aria-hidden="true" /> Mur NOC
-              </Link>
-            </div>
+              </div>
+            ) : null
           }
         />
 
@@ -228,7 +134,6 @@ function DashboardPage() {
               <span>{critical > 0 ? `${critical} alerte(s) critique(s)` : "Aucune alerte critique"}</span>
             </Link>
           )}
-          <OnCallCard />
         </div>
 
         {board && (
@@ -263,16 +168,6 @@ function DashboardPage() {
                 <Honeycomb hosts={hosts} />
               </section>
 
-              <section aria-labelledby="severites" className="panel">
-                <div className="panel-head">
-                  <h2 id="severites">Problèmes par sévérité</h2>
-                  <Link to="/alertes?actives=1" className="panel-link">
-                    Voir les alertes
-                  </Link>
-                </div>
-                <SeverityBars problems={problems} />
-              </section>
-
               <section aria-labelledby="problemes" className="panel dash-wide">
                 <div className="panel-head">
                   <h2 id="problemes">Problèmes en cours</h2>
@@ -283,11 +178,11 @@ function DashboardPage() {
                 <ProblemsTable problems={problems} />
               </section>
 
-              <section aria-labelledby="sante" className="panel dash-wide">
+              <section aria-labelledby="activite" className="panel">
                 <div className="panel-head">
-                  <h2 id="sante">Santé du parc</h2>
+                  <h2 id="activite">Activité des alertes</h2>
                 </div>
-                <HealthPanel sites={siteHealth} hosts={hosts} />
+                <ActivityChart activity={board.activity} />
               </section>
 
               <section aria-labelledby="charges" className="panel">
@@ -295,42 +190,6 @@ function DashboardPage() {
                   <h2 id="charges">Les plus chargés</h2>
                 </div>
                 <TopHosts hosts={hosts} />
-              </section>
-
-              <section aria-labelledby="activite" className="panel dash-wide">
-                <div className="panel-head">
-                  <h2 id="activite">Activité des alertes</h2>
-                </div>
-                <ActivityChart activity={board.activity} />
-              </section>
-
-              <RiskCard />
-
-              <section aria-labelledby="saturation" className="panel">
-                <div className="panel-head">
-                  <h2 id="saturation">Saturation prévue</h2>
-                </div>
-                <Forecasts forecasts={forecasts} />
-              </section>
-
-              <section aria-labelledby="muets" className="panel">
-                <div className="panel-head">
-                  <h2 id="muets">Équipements muets</h2>
-                </div>
-                {silent.length === 0 ? (
-                  <p className="dash-calm">
-                    <CheckCircle2 size={22} aria-hidden="true" /> Tous les équipements répondent.
-                  </p>
-                ) : (
-                  <ul className="silent">
-                    {silent.slice(0, 6).map((host) => (
-                      <li key={host.id}>
-                        <Link to={`/equipements/${host.id}/historique`}>{host.name}</Link>
-                        <span>silence depuis {elapsed(host.lastSeen)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
               </section>
             </div>
           </>

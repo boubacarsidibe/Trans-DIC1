@@ -112,15 +112,13 @@ describe("page des événements", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Impossible de charger les événements.");
   });
 
-  it("propose l'entrée « Événements » dans la navigation", async () => {
+  it("propose l'entrée « Événements » dans la navigation, et range ses règles dans le paramétrage", async () => {
     mockGets();
     renderPage();
     const nav = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(within(nav).getByRole("link", { name: "Événements" })).toHaveAttribute("href", "/evenements");
-    expect(within(nav).getByRole("link", { name: "Règles d'événements" })).toHaveAttribute(
-      "href",
-      "/regles-evenements",
-    );
+    expect(within(nav).queryByRole("link", { name: "Règles d'événements" })).not.toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Paramétrage" })).toHaveAttribute("href", "/parametrage");
   });
 
   it("propose dans le filtre les équipements de toutes les pages", async () => {

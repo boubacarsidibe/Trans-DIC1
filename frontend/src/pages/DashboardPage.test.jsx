@@ -97,25 +97,22 @@ describe("tableau de bord", () => {
     expect(link).toHaveAttribute("href", "/alertes?alerte=p1");
   });
 
-  it("prévient quand un disque va se remplir", async () => {
+  it("ne garde que l'essentiel : ni raccourci de réglage, ni bloc secondaire", async () => {
     renderDashboard();
-    const link = (await screen.findByText("plein dans 4 jours")).closest("a");
-    expect(link).toHaveAttribute("href", "/equipements/h3/historique");
-    expect(link).toHaveTextContent("88 %");
-  });
-
-  it("propose Personnaliser au lieu d'une entrée Mes vues dans le menu", async () => {
-    renderDashboard();
-    const customize = await screen.findByRole("link", { name: /Personnaliser/ });
-    expect(customize).toHaveAttribute("href", "/vues");
+    await screen.findByRole("heading", { name: "Carte du parc" });
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings).toEqual(["Carte du parc", "Problèmes en cours", "Activité des alertes", "Les plus chargés"]);
+    expect(screen.queryByRole("link", { name: /Personnaliser/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Mur NOC/ })).not.toBeInTheDocument();
+    // « Mes vues » est rangé dans le paramétrage, en bas du menu.
     const menu = screen.getByRole("navigation", { name: "Navigation principale" });
     expect(within(menu).queryByRole("link", { name: "Mes vues" })).not.toBeInTheDocument();
+    expect(within(menu).getByRole("link", { name: "Paramétrage" })).toHaveAttribute("href", "/parametrage");
   });
 
-  it("repère les équipements muets", async () => {
+  it("compte les équipements muets dans la case « Sans données »", async () => {
     renderDashboard();
-    expect(await screen.findByText(/silence depuis/)).toBeInTheDocument();
-    const tiles = screen.getByRole("region", { name: "Chiffres clés" });
+    const tiles = await screen.findByRole("region", { name: "Chiffres clés" });
     expect(within(tiles).getByText("Sans données").closest("button")).toHaveTextContent("1");
   });
 
@@ -143,9 +140,6 @@ describe("tableau de bord", () => {
     renderDashboard();
     expect(await screen.findByText("Aucune alerte critique")).toBeInTheDocument();
     expect(screen.getByText(/Aucun problème en cours/)).toBeInTheDocument();
-    const severities = screen.getByRole("heading", { name: "Problèmes par sévérité" }).closest("section");
-    expect(within(severities).getByText(/Aucune alerte active/)).toBeInTheDocument();
-    expect(within(severities).queryByText("Critique")).not.toBeInTheDocument();
   });
 
   it("ne colore jamais un zéro", async () => {
@@ -173,25 +167,5 @@ describe("tableau de bord", () => {
     apiClient.get.mockResolvedValue({ data: { ...board, problems: [] } });
     subscribe.mock.calls.at(-1)[0]({ name: "alerts", data: "{}" });
     await waitFor(() => expect(screen.getByText("Aucune alerte critique")).toBeInTheDocument());
-  });
-
-  it("affiche la carte « D'astreinte » avec la personne prévenue par site couvert", async () => {
-    apiClient.get.mockImplementation(async (url) => {
-      if (url === "/vue-ensemble") return { data: overview };
-      if (url === "/astreinte/maintenant")
-        return {
-          data: [
-            { siteId: "s1", siteName: "Campus", covered: true, primary: { username: "alice" }, secondary: { username: "bob" } },
-            { siteId: "s2", siteName: "Annexe", covered: false, primary: null, secondary: null },
-          ],
-        };
-      return { data: [] };
-    });
-    renderDashboard();
-
-    const list = await screen.findByRole("list", { name: "Personnes d'astreinte par site" });
-    expect(list).toHaveTextContent("Campus : alice (secondaire : bob)");
-    expect(list).not.toHaveTextContent("Annexe");
-    expect(screen.getByRole("link", { name: "Voir l'astreinte" })).toHaveAttribute("href", "/astreinte");
   });
 });

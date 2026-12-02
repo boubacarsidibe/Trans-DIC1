@@ -10,7 +10,25 @@ Ce manuel décrit les parcours de chaque rôle. Les captures ont été prises su
 | **Opérateur NOC** | équipe d'exploitation du réseau | tout ce que fait le lecteur, plus : traiter les alertes, gérer les équipements et les sites, importer un CSV, planifier des maintenances |
 | **Administrateur** | responsables de la plateforme au CRI | tout ce que fait l'opérateur, plus : comptes et rôles, règles d'alerte, canaux de notification, collecte, découverte, journal d'audit, archivage |
 
-Le menu de gauche n'affiche que ce que votre rôle permet. Le serveur vérifie de toute façon chaque action : masquer un bouton n'est pas la sécurité, le contrôle se fait côté serveur.
+Le menu de gauche ne garde que le travail de tous les jours, en trois groupes :
+
+- **Supervision** : Tableau de bord, Alertes, Incidents, Événements, Astreinte, Pages de statut ;
+- **Parc** : Équipements, Topologie, Maintenances ;
+- **Analyse** : Indicateurs, Risque de panne, Sécurité, Sécurité des postes, Trafic, Rapports.
+
+Tous les réglages sont rangés à part, sous l'entrée **Paramétrage**, en bas du menu, juste au-dessus de votre nom. Elle ouvre une page qui présente chaque réglage avec une phrase qui dit à quoi il sert, par thème :
+
+| Thème | Réglages |
+| --- | --- |
+| **Mon compte** | Mes notifications, Double authentification, Jetons d'API, Mes vues |
+| **Comptes et accès** | Utilisateurs, Journal d'audit (administrateurs) |
+| **Parc et collecte** | Sites, Modèles, Dépendances ; Import CSV (opérateurs NOC et administrateurs) ; Découverte, Inscription des agents, Hyperviseurs (administrateurs) |
+| **Alertes et notifications** | Règles d'alerte, Règles d'événements ; Canaux de notification, Plannings d'astreinte (administrateurs) |
+| **Rapports et publication** | Rapports planifiés, Gestion des pages de statut (administrateurs) |
+
+Sur une page de réglage, l'entrée **Paramétrage** reste allumée dans le menu et un lien **‹ Paramétrage** en haut de la page y ramène. Les adresses des pages n'ont pas changé : un favori ou un lien enregistré mène toujours au même endroit. La recherche (**Ctrl K**, ou **Rechercher** en haut du menu) trouve aussi les pages du paramétrage.
+
+Le menu et le paramétrage n'affichent que ce que votre rôle permet. Le serveur vérifie de toute façon chaque action : masquer un bouton n'est pas la sécurité, le contrôle se fait côté serveur.
 
 ## 1. Se connecter
 
@@ -29,13 +47,19 @@ Compte ou mot de passe oublié : contactez le CRI.
 
 ![Tableau de bord](images/02-tableau-de-bord.png)
 
-Les chiffres clés en haut : équipements, alertes actives, alertes critiques. En dessous : les équipements par statut, les alertes actives par sévérité et la dernière mesure reçue. La page se met à jour en direct, sans avoir à la recharger.
+Le tableau de bord ne montre que l'essentiel, dans cet ordre :
 
-**Santé du parc** donne une note de 0 à 100 par site, puis les équipements qui perdent le plus de points, avec la raison : alertes actives (une critique coûte 25 points, un avertissement 8, une information 2), fonctionnement dégradé, silence de plus de dix minutes, et part des indicateurs qui sortent de leur comportement habituel. Un équipement hors service est à 0 ; un équipement en maintenance n'est pas noté. La note d'un site est la moyenne de ses équipements notés. C'est un résumé pour savoir par où commencer, pas un remplacement de la liste des alertes.
+1. **Les alertes critiques** en tête (ou « Aucune alerte critique ») : un clic ouvre les alertes actives.
+2. **La barre d'état du parc** : une rangée de voyants proportionnelle, puis les cases Équipements, Normaux, Avertissements, Critiques, Hors service et Sans données. Un clic sur une case réduit tout l'écran à cet état, un second clic rétablit tout. Un zéro n'est jamais coloré.
+3. **La carte du parc** : un hexagone par équipement, le plus grave d'abord ; un clic ouvre son historique.
+4. **Problèmes en cours** : les alertes ouvertes, en clair, chacune vers son détail.
+5. **Activité des alertes** sur 24 heures et **Les plus chargés** (processeur, mémoire, disque).
+
+Avec plusieurs sites, la liste **Tous les sites** filtre tout l'écran. La page se met à jour en direct, sans avoir à la recharger. L'astreinte, le risque de panne et les prévisions de saturation des disques ont leurs propres pages (**Supervision > Astreinte**, **Analyse > Risque de panne**, historique de chaque équipement).
 
 ### Mes vues et écran mural
 
-**Supervision > Tableau de bord > Personnaliser** : composer son propre tableau de bord avec les blocs utiles (résumé, équipements par statut, alertes par sévérité, alertes ouvertes, équipements en panne, dernière mesure). Une vue peut être partagée avec les autres utilisateurs.
+**Paramétrage > Mes vues** : composer son propre tableau de bord avec les blocs utiles (résumé, équipements par statut, alertes par sévérité, alertes ouvertes, équipements en panne, dernière mesure). Une vue peut être partagée avec les autres utilisateurs.
 
 **Afficher en mur** ouvre la vue en plein écran, sans menu, pour l'écran de la salle NOC. Avec plusieurs vues, le mur passe de l'une à l'autre à intervalle régulier ; il se met à jour en direct.
 
@@ -166,7 +190,7 @@ Dessous, la chaîne parcourue, étape par étape : le service, ce dont il dépen
 
 Ce qui est hors de votre périmètre de sites n'est jamais nommé : la chaîne s'arrête sur « élément hors de votre périmètre ».
 
-La recherche suit les **dépendances entre services** déclarées dans **Parc → Dépendances** : sans elles, elle se limite à l'équipement, à ses ressources et à son amont.
+La recherche suit les **dépendances entre services** déclarées dans **Paramétrage > Dépendances** : sans elles, elle se limite à l'équipement, à ses ressources et à son amont.
 
 ### Diagnostic d'un incident
 
@@ -193,7 +217,7 @@ Un opérateur limité à certains sites ne voit que les événements de leurs é
 
 ### Sécurité
 
-**Supervision > Sécurité** montre ce que les journaux des serveurs révèlent sur la période choisie
+**Analyse > Sécurité** montre ce que les journaux des serveurs révèlent sur la période choisie
 (dernière heure, 24 heures ou 7 jours) : **attaques repérées**, **échecs d'authentification**, **requêtes en erreur**
 et nombre d'**adresses distinctes**.
 
@@ -265,7 +289,7 @@ journaux aux agents (voir [agent.md](../devops/agent.md)).
 
 ### Trafic
 
-**Supervision > Trafic** montre ce que les équipements rapportent de leur trafic sur la période
+**Analyse > Trafic** montre ce que les équipements rapportent de leur trafic sur la période
 choisie (dernière heure à 7 jours) : le **volume** et le débit moyen, une **courbe minute par
 minute**, les **plus grosses conversations** (qui parle à qui, pour quel service), les **adresses
 les plus bavardes**, les **services** et les **équipements exportateurs**.
@@ -307,9 +331,9 @@ dessus — c'est souvent le cas par défaut.
 
 ![Rapports](images/07-rapports.png)
 
-**Supervision > Rapports** : choisir le rapport (Disponibilité, Incidents ou SLA par site), la période et éventuellement un site, puis **Produire le rapport**. Le résultat s'exporte en **PDF** ou en **CSV**.
+**Analyse > Rapports** : choisir le rapport (Disponibilité, Incidents ou SLA par site), la période et éventuellement un site, puis **Produire le rapport**. Le résultat s'exporte en **PDF** ou en **CSV**.
 
-Le rapport **SLA par site** compare la disponibilité mesurée de chaque site à son objectif (99,5 % par défaut, modifiable dans **Parc > Sites**). Les maintenances planifiées ne comptent pas comme indisponibilité.
+Le rapport **SLA par site** compare la disponibilité mesurée de chaque site à son objectif (99,5 % par défaut, modifiable dans **Paramétrage > Sites**). Les maintenances planifiées ne comptent pas comme indisponibilité.
 
 ## 3. Parcours de l'opérateur NOC
 
@@ -335,20 +359,20 @@ Une alerte regroupée sous une alerte racine se résout en général avec elle :
 
 Sur la fiche d'un équipement équipé d'un agent (onglet de vue d'ensemble), **Services et ports** liste les services actifs et les ports TCP en écoute, mis à jour toutes les 5 minutes. Les services système sans intérêt sont masqués (le nombre masqué est indiqué). **Suivre nginx** fait remonter l'état de ce service (mesure `service.up[nginx]`) au prochain passage de l'agent, sans rien changer sur la machine ; un service suivi qui s'arrête reste affiché. Une règle d'alerte sur cette mesure (inférieure à 1) vous préviendra de son arrêt.
 
-**Parc → Dépendances** dit quel service dépend de quel autre (l'ENT dépend de PostgreSQL, PostgreSQL du service postgresql de sa VM). Ajoutez-les une à une, ou importez un fichier CSV d'une ligne par dépendance (`code_equipement;service;code_equipement;service`) : le bilan dit ce qui a été créé et pourquoi chaque ligne écartée l'a été. Une dépendance qui ferait une boucle est refusée. Les lecteurs voient la liste ; opérateurs et administrateurs la modifient.
+**Paramétrage > Dépendances** dit quel service dépend de quel autre (l'ENT dépend de PostgreSQL, PostgreSQL du service postgresql de sa VM). Ajoutez-les une à une, ou importez un fichier CSV d'une ligne par dépendance (`code_equipement;service;code_equipement;service`) : le bilan dit ce qui a été créé et pourquoi chaque ligne écartée l'a été. Une dépendance qui ferait une boucle est refusée. Les lecteurs voient la liste ; opérateurs et administrateurs la modifient.
 
 ### Gérer l'inventaire
 
 - **Ajouter un équipement** (page Équipements) : code d'inventaire unique, nom, adresse de gestion, site, type, statut.
 - Les boutons crayon et corbeille modifient ou suppriment un équipement. Toute modification est tracée dans le journal d'audit.
-- **Parc > Sites** : créer et modifier les sites (bâtiments, salles) auxquels les équipements sont rattachés. Le code d'un site ne change plus après sa création.
+- **Paramétrage > Sites** : créer et modifier les sites (bâtiments, salles) auxquels les équipements sont rattachés. Le code d'un site ne change plus après sa création.
 - **Parc > Topologie** (administrateur) : déclarer qu'un équipement est relié en amont à un autre. Ces liens servent au regroupement des alertes et au calcul de l'impact d'une panne.
 
 ### Importer un inventaire CSV
 
 ![Import CSV](images/08-import.png)
 
-1. **Parc > Import CSV** : choisir un fichier ou coller son contenu. La première ligne doit être `code_inventaire;nom;adresse;type;statut;site`.
+1. **Paramétrage > Import CSV** : choisir un fichier ou coller son contenu. La première ligne doit être `code_inventaire;nom;adresse;type;statut;site`.
 2. **Vérifier le fichier** : la plateforme classe chaque ligne en **valide**, **erreur** (avec la raison et le numéro de ligne) ou **ignorée**. Rien n'est encore créé.
 3. Corriger le fichier si besoin, puis **Importer** : seules les lignes valides sont créées.
 
@@ -362,7 +386,7 @@ Une ligne dont le code d'inventaire ou l'adresse existe déjà est refusée comm
 
 ### Double authentification
 
-**Réglages > Double authentification** : ajouter un code à six chiffres, demandé après le mot de passe à chaque connexion. Il faut une application d'authentification sur son téléphone (Google Authenticator, FreeOTP, Aegis).
+**Paramétrage > Double authentification** : ajouter un code à six chiffres, demandé après le mot de passe à chaque connexion. Il faut une application d'authentification sur son téléphone (Google Authenticator, FreeOTP, Aegis).
 
 En trois temps, pour qu'on ne puisse pas se verrouiller dehors :
 
@@ -370,7 +394,7 @@ En trois temps, pour qu'on ne puisse pas se verrouiller dehors :
 2. **Activer** demande le code affiché par l'application : c'est la preuve qu'elle est bien configurée. Tant que ce code n'a pas été saisi, la connexion ne change pas.
 3. **Couper** redemande le mot de passe, pour qu'une session volée ne suffise pas à l'enlever.
 
-À la connexion, le champ du code n'apparaît qu'une fois le mot de passe accepté. Un code faux compte comme un échec de connexion : le compte se verrouille comme pour un mot de passe erroné. **Téléphone perdu** : un administrateur coupe la double authentification du compte depuis **Administration > Utilisateurs**, ce qui est tracé dans le journal d'audit.
+À la connexion, le champ du code n'apparaît qu'une fois le mot de passe accepté. Un code faux compte comme un échec de connexion : le compte se verrouille comme pour un mot de passe erroné. **Téléphone perdu** : un administrateur coupe la double authentification du compte depuis **Paramétrage > Utilisateurs**, ce qui est tracé dans le journal d'audit.
 
 ### Envoyer les alertes à un SIEM
 
@@ -378,22 +402,22 @@ Si l'école exploite un SIEM (Wazuh ou un autre), le canal **Collecteur syslog (
 les alertes de la plateforme, et ses propres alertes peuvent revenir ici. La mise en place est du
 ressort de l'exploitation : voir [passerelle-siem.md](../devops/passerelle-siem.md).
 
-Une fois l'adresse du collecteur déclarée par l'exploitation, le canal se choisit dans **Réglages >
+Une fois l'adresse du collecteur déclarée par l'exploitation, le canal se choisit dans **Paramétrage >
 Mes notifications** comme les autres, avec sa sévérité minimale.
 
 ### Jetons d'API
 
-**Réglages > Jetons d'API** : créer un jeton pour qu'un autre outil (tableau Grafana, script, ordonnanceur) appelle l'API en votre nom, sans partager votre mot de passe. Le jeton s'utilise dans l'en-tête `Authorization: Bearer <jeton>`, exactement comme un jeton de connexion.
+**Paramétrage > Jetons d'API** : créer un jeton pour qu'un autre outil (tableau Grafana, script, ordonnanceur) appelle l'API en votre nom, sans partager votre mot de passe. Le jeton s'utilise dans l'en-tête `Authorization: Bearer <jeton>`, exactement comme un jeton de connexion.
 
 Le secret n'est **affiché qu'une seule fois**, à la création : copiez-le aussitôt, il n'est plus récupérable. La base n'en garde qu'une empreinte.
 
 Un jeton donne **exactement vos droits et votre périmètre de sites**, relus à chaque appel : si votre rôle change ou si votre compte est désactivé, ses jetons suivent sans qu'il faille les révoquer un par un. La liste montre le début du jeton, son état, sa date de création, son expiration et son dernier usage — de quoi repérer un jeton oublié. **Révoquer** le coupe tout de suite ; la ligne reste pour l'audit. Vingt jetons actifs au plus par compte, et deux jetons ne peuvent pas porter le même nom.
 
-**Réglages > Mes notifications** : choisir de recevoir ou non un message à l'ouverture et à la résolution des alertes, et à partir de quelle sévérité. Le canal par défaut est l'e-mail ; d'autres canaux (Teams, Slack, Telegram, webhook) sont configurés par un administrateur. Pour Telegram, le secret contient l'URL complète de l'API du bot, jeton et destinataire compris (`https://api.telegram.org/bot<jeton>/sendMessage?chat_id=<identifiant>`) : le jeton n'entre jamais en base ni à l'écran.
+**Paramétrage > Mes notifications** : choisir de recevoir ou non un message à l'ouverture et à la résolution des alertes, et à partir de quelle sévérité. Le canal par défaut est l'e-mail ; d'autres canaux (Teams, Slack, Telegram, webhook) sont configurés par un administrateur. Pour Telegram, le secret contient l'URL complète de l'API du bot, jeton et destinataire compris (`https://api.telegram.org/bot<jeton>/sendMessage?chat_id=<identifiant>`) : le jeton n'entre jamais en base ni à l'écran.
 
 ### Astreinte
 
-**Supervision > Astreinte** dit qui doit réagir quand une alerte s'ouvre, par exemple la nuit ou le week-end. Tous les rôles voient la page ; le tableau de bord résume la même information dans la carte **D'astreinte**.
+**Supervision > Astreinte** dit qui doit réagir quand une alerte s'ouvre, par exemple la nuit ou le week-end. Tous les rôles voient la page.
 
 - **D'astreinte maintenant** : pour chaque site couvert par un planning, la personne d'astreinte **principale** et la **secondaire**, par exemple « D'astreinte maintenant : awa (principal), moussa (secondaire) ». Un planning propre à un site passe avant un planning « tous les sites » ; si le planning du site n'a personne à un niveau, le planning tous sites prend le relais.
 - **Mes gardes** : vos gardes en cours et des 60 prochains jours.
@@ -415,7 +439,7 @@ Quand une alerte (avertissement ou critique) s'ouvre sur un site couvert, hors m
 
 ![Utilisateurs](images/10-utilisateurs.png)
 
-**Administration > Utilisateurs** :
+**Paramétrage > Utilisateurs** :
 - **Ajouter un compte** : nom, e-mail, mot de passe d'au moins 12 caractères, rôle ;
 - changer le rôle, **Désactiver** un compte, réinitialiser son **Mot de passe**.
 
@@ -425,7 +449,7 @@ Changer le rôle, désactiver un compte ou réinitialiser son mot de passe ferme
 
 ### Règles d'alerte
 
-**Réglages > Règles** : indicateur (par exemple `cpu.usage`), comparaison et seuil, seuil de retour à la normale (hystérésis), délai de confirmation, sévérité, et équipements ou sites concernés. Un seuil se modifie sans redéploiement.
+**Paramétrage > Règles d'alerte** : indicateur (par exemple `cpu.usage`), comparaison et seuil, seuil de retour à la normale (hystérésis), délai de confirmation, sévérité, et équipements ou sites concernés. Un seuil se modifie sans redéploiement.
 
 **Proposer un seuil** évite de régler à tâtons. Indiquez l'indicateur, la comparaison et les équipements concernés, puis demandez une proposition : la plateforme regarde ce que ces machines ont vraiment mesuré (1 à 14 jours) et en tire trois seuils — **prudent**, **équilibré**, **sensible** —, arrondis comme on les écrirait à la main. Pour chacun, elle dit combien d'alertes il aurait ouvertes sur cette même période et sur combien d'équipements, en tenant compte du délai de confirmation saisi. **Employer** remplit le seuil d'ouverture et le seuil de retour ; rien n'est enregistré tant que vous n'enregistrez pas la règle.
 
@@ -464,7 +488,7 @@ Une page publique et active se lit **sans connexion** à l'adresse `https://<ser
 
 ### Rapports planifiés
 
-**Administration > Rapports planifiés** : programmer l'envoi automatique du rapport de disponibilité par e-mail, avec le PDF en pièce jointe. On choisit un nom, une fréquence (chaque jour, chaque semaine, chaque mois), l'heure d'envoi (heure de Dakar), le périmètre (un site ou tout le parc) et les destinataires parmi les comptes actifs.
+**Paramétrage > Rapports planifiés** : programmer l'envoi automatique du rapport de disponibilité par e-mail, avec le PDF en pièce jointe. On choisit un nom, une fréquence (chaque jour, chaque semaine, chaque mois), l'heure d'envoi (heure de Dakar), le périmètre (un site ou tout le parc) et les destinataires parmi les comptes actifs.
 
 La période couverte est celle qui vient de s'achever : la veille pour un envoi quotidien, les sept derniers jours pour un hebdomadaire, le mois écoulé pour un mensuel. Un envoi manqué (serveur arrêté) part au prochain passage, une seule fois : il n'y a jamais de rafale de rattrapage. Le bouton **Envoyer** déclenche l'envoi tout de suite, pour vérifier la liste des destinataires sans attendre l'heure dite. Un destinataire désactivé ou sans adresse ne reçoit rien.
 
@@ -496,7 +520,7 @@ Un site peut mélanger relais et agents : un équipement qui a son propre agent 
 
 ### Inscription des agents
 
-Pour installer l'agent sur des centaines de serveurs sans créer chaque équipement à la main, ouvrez **Parc → Inscription des agents** et créez un **jeton d'inscription** : un nom (« Vague 1 : bâtiment A »), le site où ranger les machines, le type (serveur ou machine virtuelle), une durée de validité, le nombre maximal de machines et, si vous voulez, les plages d'adresses autorisées. Le jeton est **affiché une seule fois**, avec un bouton « Copier » et les commandes d'installation : donnez-le à l'équipe qui déploie (il va dans le coffre de son pipeline), jamais par courriel.
+Pour installer l'agent sur des centaines de serveurs sans créer chaque équipement à la main, ouvrez **Paramétrage > Inscription des agents** et créez un **jeton d'inscription** : un nom (« Vague 1 : bâtiment A »), le site où ranger les machines, le type (serveur ou machine virtuelle), une durée de validité, le nombre maximal de machines et, si vous voulez, les plages d'adresses autorisées. Le jeton est **affiché une seule fois**, avec un bouton « Copier » et les commandes d'installation : donnez-le à l'équipe qui déploie (il va dans le coffre de son pipeline), jamais par courriel.
 
 Chaque agent installé avec ce jeton s'inscrit seul : l'équipement apparaît dans l'inventaire avec le nom de la machine, puis passe « en service » à sa première mesure. Une machine réinstallée **retrouve son équipement** au lieu d'en créer un second.
 
@@ -515,7 +539,7 @@ Cette page est réservée aux administrateurs.
 
 ### Hyperviseurs : les VM sans agent
 
-**Parc → Hyperviseurs** relie la plateforme à un cluster Proxmox VE. Une fois le connecteur créé (voir le guide d'exploitation `docs/devops/hyperviseurs.md` : il faut un jeton en lecture seule préparé sur Proxmox), chaque hôte et chaque VM apparaissent seuls dans l'inventaire, sans rien installer dedans, et la **Topologie** montre sur quel hôte tourne chaque VM — le lien suit la VM quand elle migre.
+**Paramétrage > Hyperviseurs** relie la plateforme à un cluster Proxmox VE. Une fois le connecteur créé (voir le guide d'exploitation `docs/devops/hyperviseurs.md` : il faut un jeton en lecture seule préparé sur Proxmox), chaque hôte et chaque VM apparaissent seuls dans l'inventaire, sans rien installer dedans, et la **Topologie** montre sur quel hôte tourne chaque VM — le lien suit la VM quand elle migre.
 
 Sur chaque ligne de connecteur :
 
@@ -531,7 +555,7 @@ Quand l'adresse d'une VM est connue, une sonde ICMP est préparée **inactive** 
 
 ### Sécurité des postes (EDR)
 
-**Supervision → Sécurité des postes** montre ce que l'agent a vu de suspect sur chaque machine : un
+**Analyse > Sécurité des postes** montre ce que l'agent a vu de suspect sur chaque machine : un
 programme lancé depuis un dossier temporaire, un outil d'attaque connu (mineur de cryptomonnaie, vol de
 mots de passe), une nouvelle tâche planifiée ou un nouveau démarrage automatique, un nouveau compte
 administrateur, un fichier sensible modifié, une connexion vers un port de porte dérobée.
@@ -588,7 +612,7 @@ Changer le **type** d'une sonde referme ses alertes ouvertes (« Type de sonde m
 
 **Statut de l'équipement** : une sonde ne change pas l'état d'un équipement qui a un agent actif ou une configuration SNMP active. Sur un équipement qui n'a ni l'un ni l'autre, la sonde **Ping** le pilote comme un agent : au 3e échec de suite, l'équipement passe hors service et une **alerte de collecte** s'ouvre (notifiée, sauf en maintenance) ; au premier succès, il repasse en service et l'alerte se résout. Avec plusieurs sondes Ping sur le même équipement, il reste hors service tant qu'au moins une d'entre elles a 3 échecs consécutifs, même si les autres répondent ; désactiver ou supprimer cette sonde le remet en service. Changer le type ou la cible (adresse, port) d'une sonde, ou la réactiver, remet ses compteurs à zéro. Cette panne compte dans la disponibilité (SLA).
 
-**Alertes : activer les deux règles par défaut.** En dehors du cas Ping ci-dessus, les sondes ne préviennent personne tant qu'aucune règle ne les lit. Deux règles sont créées **inactives** et **sans périmètre** ; dans **Réglages > Règles**, un administrateur les active **et** les rattache aux sites ou équipements voulus : **une règle sans périmètre ne s'applique à aucun équipement**.
+**Alertes : activer les deux règles par défaut.** En dehors du cas Ping ci-dessus, les sondes ne préviennent personne tant qu'aucune règle ne les lit. Deux règles sont créées **inactives** et **sans périmètre** ; dans **Paramétrage > Règles d'alerte**, un administrateur les active **et** les rattache aux sites ou équipements voulus : **une règle sans périmètre ne s'applique à aucun équipement**.
 
 - **Sonde injoignable** : `probe.up` inférieur à 100 pendant 3 minutes, sévérité critique.
 - **Certificat bientôt expiré** : `probe.tls.days_left` inférieur à 14 jours, sévérité avertissement.
@@ -601,7 +625,7 @@ Chaque sonde ouvre sa propre alerte : deux sondes en panne sur le même équipem
 
 ### Règles d'événements
 
-**Réglages > Règles d'événements** décide quels traps et messages syslog ouvrent une alerte de type Événement. Tout le monde peut lire les règles ; seul l'administrateur les modifie.
+**Paramétrage > Règles d'événements** décide quels traps et messages syslog ouvrent une alerte de type Événement. Tout le monde peut lire les règles ; seul l'administrateur les modifie.
 
 Une règle combine les critères renseignés, qui doivent **tous** être vrais (au moins un des trois derniers est obligatoire) :
 
@@ -620,7 +644,7 @@ Le cadre **Tester sur un exemple** indique si un événement d'exemple (source, 
 
 ### Modèles d'équipement
 
-La page **Modèles** (menu Parc, visible par tous) présente la bibliothèque livrée : hôte SNMP générique, serveurs Linux et Windows, MikroTik, Cisco IOS, UniFi, HPE/Aruba, onduleur APC, imprimante, service web HTTPS. Chaque carte indique le fabricant, la catégorie, le nombre d'indicateurs, de règles et de sondes ; **Voir le détail** montre les OID, l'objet de MIB d'où ils viennent, les conversions (par exemple « 100 - x » pour une charge CPU calculée depuis l'inactivité) et les seuils proposés.
+La page **Modèles** (**Paramétrage > Modèles**, visible par tous) présente la bibliothèque livrée : hôte SNMP générique, serveurs Linux et Windows, MikroTik, Cisco IOS, UniFi, HPE/Aruba, onduleur APC, imprimante, service web HTTPS. Chaque carte indique le fabricant, la catégorie, le nombre d'indicateurs, de règles et de sondes ; **Voir le détail** montre les OID, l'objet de MIB d'où ils viennent, les conversions (par exemple « 100 - x » pour une charge CPU calculée depuis l'inactivité) et les seuils proposés.
 
 Le badge **« Non validé sur matériel »** signifie que les OID viennent de la documentation publique et n'ont pas encore été essayés sur un équipement de l'EPT : contrôlez les premières mesures avant de vous fier aux alertes.
 
@@ -638,12 +662,12 @@ Réappliquer le même modèle ne crée rien en double ; appliquer un autre modè
 
 ![Découverte](images/09-decouverte.png)
 
-**Parc > Découverte** recherche en SNMP les équipements d'une plage d'adresses, uniquement si cette plage a été autorisée par l'exploitation. Les équipements trouvés sont **proposés** : cochez ceux à garder, complétez leur code d'inventaire et leur site, puis **Vérifier l'import**. Ils passent alors par l'écran d'import. Sans plage autorisée (cas de la capture), le bouton reste désactivé.
+**Paramétrage > Découverte** recherche en SNMP les équipements d'une plage d'adresses, uniquement si cette plage a été autorisée par l'exploitation. Les équipements trouvés sont **proposés** : cochez ceux à garder, complétez leur code d'inventaire et leur site, puis **Vérifier l'import**. Ils passent alors par l'écran d'import. Sans plage autorisée (cas de la capture), le bouton reste désactivé.
 
 ### Canaux, journal d'audit, archivage
 
-- **Administration > Canaux** : modèles de messages, historique des envois, rejeu d'une notification en échec, envoi de test.
-- **Administration > Journal d'audit** : qui a fait quoi, quand, avec quel identifiant de corrélation. Filtrable et exportable en CSV, en lecture seule.
+- **Paramétrage > Canaux de notification** : modèles de messages, historique des envois, rejeu d'une notification en échec, envoi de test.
+- **Paramétrage > Journal d'audit** : qui a fait quoi, quand, avec quel identifiant de corrélation. Filtrable et exportable en CSV, en lecture seule.
 - Dans **Alertes**, un administrateur peut **Archiver** une alerte résolue.
 
 ## 5. En cas de problème

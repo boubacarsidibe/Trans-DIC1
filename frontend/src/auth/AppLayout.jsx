@@ -1,42 +1,8 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import {
-  Activity,
-  Bell,
-  BellRing,
-  BrainCircuit,
-  Building2,
-  FileBarChart2,
-  Gauge,
-  GitBranch,
-  HardDrive,
-  Funnel,
-  LayoutDashboard,
-  Layers,
-  LibraryBig,
-  Network,
-  LogOut,
-  CalendarClock,
-  KeyRound,
-  KeySquare,
-  Menu,
-  PhoneCall,
-  Radar,
-  ScrollText,
-  ScanSearch,
-  ShieldAlert,
-  ShieldCheck,
-  Send,
-  Server,
-  SlidersHorizontal,
-  Timer,
-  Upload,
-  Waypoints,
-  Users,
-  Wrench,
-  X,
-} from "lucide-react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "./AuthContext.jsx";
+import { SETTINGS_ENTRY, isSettingsPage, mainSectionsFor, searchablePagesFor } from "./navigation.js";
 import CommandPalette from "../ui/CommandPalette.jsx";
 
 const ROLE_LABELS = {
@@ -44,66 +10,6 @@ const ROLE_LABELS = {
   NOC_OPERATOR: "Opérateur NOC",
   VIEWER: "Lecteur",
 };
-
-const SECTIONS = [
-  {
-    title: "Supervision",
-    links: [
-      { to: "/tableau-de-bord", label: "Tableau de bord", icon: LayoutDashboard },
-      { to: "/alertes", label: "Alertes", icon: BellRing },
-      { to: "/incidents", label: "Incidents", icon: Layers },
-      { to: "/indicateurs", label: "Indicateurs", icon: Timer },
-      { to: "/risques", label: "Risque de panne", icon: BrainCircuit },
-      { to: "/astreinte", label: "Astreinte", icon: PhoneCall },
-      { to: "/pages-statut", label: "Pages de statut", icon: Gauge },
-      { to: "/evenements", label: "Événements", icon: Activity },
-      { to: "/securite", label: "Sécurité", icon: ShieldAlert, end: true },
-      { to: "/securite/postes", label: "Sécurité des postes", icon: ScanSearch },
-      { to: "/trafic", label: "Trafic", icon: Waypoints },
-      { to: "/rapports", label: "Rapports", icon: FileBarChart2 },
-    ],
-  },
-  {
-    title: "Parc",
-    links: [
-      { to: "/equipements", label: "Équipements", icon: Server },
-      { to: "/modeles", label: "Modèles", icon: LibraryBig },
-      { to: "/sites", label: "Sites", icon: Building2 },
-      { to: "/topologie", label: "Topologie", icon: Network },
-      { to: "/dependances", label: "Dépendances", icon: GitBranch },
-      { to: "/maintenances", label: "Maintenances", icon: Wrench },
-      { to: "/import", label: "Import CSV", icon: Upload, roles: ["ADMIN", "NOC_OPERATOR"] },
-      { to: "/decouverte", label: "Découverte", icon: Radar, roles: ["ADMIN"] },
-      { to: "/hyperviseurs", label: "Hyperviseurs", icon: HardDrive, roles: ["ADMIN"] },
-      {
-        to: "/inscription-agents",
-        label: "Inscription des agents",
-        icon: KeySquare,
-        roles: ["ADMIN"],
-      },
-    ],
-  },
-  {
-    title: "Réglages",
-    links: [
-      { to: "/regles", label: "Règles", icon: SlidersHorizontal },
-      { to: "/regles-evenements", label: "Règles d'événements", icon: Funnel },
-      { to: "/notifications", label: "Mes notifications", icon: Bell },
-      { to: "/jetons", label: "Jetons d'API", icon: KeyRound },
-      { to: "/double-authentification", label: "Double authentification", icon: ShieldCheck },
-    ],
-  },
-  {
-    title: "Administration",
-    admin: true,
-    links: [
-      { to: "/utilisateurs", label: "Utilisateurs", icon: Users },
-      { to: "/canaux", label: "Canaux", icon: Send },
-      { to: "/rapports-planifies", label: "Rapports planifiés", icon: CalendarClock },
-      { to: "/audit", label: "Journal d'audit", icon: ScrollText },
-    ],
-  },
-];
 
 function Brand() {
   return (
@@ -119,6 +25,7 @@ function Brand() {
 
 function AppLayout() {
   const { role, username, logout } = useAuth();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
   // Sur téléphone, le menu se referme après un choix (clic sur un lien) ou avec Échap.
@@ -130,9 +37,11 @@ function AppLayout() {
   }, [open]);
 
   const initials = (username ?? "?").slice(0, 2).toUpperCase();
-  const pages = SECTIONS.filter((section) => !section.admin || role === "ADMIN")
-    .flatMap((section) => section.links)
-    .filter((link) => !link.roles || link.roles.includes(role));
+  const sections = mainSectionsFor(role);
+  const pages = searchablePagesFor(role);
+  // Sur une page de réglage (jetons, règles, sites…), c'est l'entrée « Paramétrage » qui s'allume.
+  const inSettings = isSettingsPage(pathname);
+  const SettingsIcon = SETTINGS_ENTRY.icon;
 
   return (
     <div className="shell">
@@ -160,10 +69,10 @@ function AppLayout() {
         </div>
         <CommandPalette pages={pages} />
 
-        {SECTIONS.filter((section) => !section.admin || role === "ADMIN").map((section) => (
+        {sections.map((section) => (
           <div key={section.title} className="rail-section">
             <p className="rail-group">{section.title}</p>
-            {section.links.filter((link) => !link.roles || link.roles.includes(role)).map(({ to, label, icon: Icon, end }) => (
+            {section.links.map(({ to, label, icon: Icon, end }) => (
               <NavLink key={to} to={to} end={end} className="rail-link" onClick={() => setOpen(false)}>
                 <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
                 {label}
@@ -172,20 +81,31 @@ function AppLayout() {
           </div>
         ))}
 
-        <div className="rail-foot">
-          <div className="rail-user">
-            <span className="rail-avatar" aria-hidden="true">
-              {initials}
-            </span>
-            <div className="min-w-0">
-              <p className="rail-user-name">{username ?? "Compte"}</p>
-              <p className="rail-user-role">{ROLE_LABELS[role] ?? role}</p>
+        <div className="rail-bottom">
+          <NavLink
+            to={SETTINGS_ENTRY.to}
+            className={`rail-link rail-settings${inSettings ? " rail-link-here" : ""}`}
+            onClick={() => setOpen(false)}
+          >
+            <SettingsIcon size={18} strokeWidth={1.9} aria-hidden="true" />
+            {SETTINGS_ENTRY.label}
+          </NavLink>
+
+          <div className="rail-foot">
+            <div className="rail-user">
+              <span className="rail-avatar" aria-hidden="true">
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="rail-user-name">{username ?? "Compte"}</p>
+                <p className="rail-user-role">{ROLE_LABELS[role] ?? role}</p>
+              </div>
             </div>
+            <button type="button" onClick={logout} className="rail-logout">
+              <LogOut size={16} aria-hidden="true" />
+              Se déconnecter
+            </button>
           </div>
-          <button type="button" onClick={logout} className="rail-logout">
-            <LogOut size={16} aria-hidden="true" />
-            Se déconnecter
-          </button>
         </div>
       </nav>
 
