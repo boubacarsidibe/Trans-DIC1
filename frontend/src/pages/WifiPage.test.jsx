@@ -96,6 +96,23 @@ function mockApi(zones = ZONES) {
         },
       };
     }
+    if (url === "/wifi/relances") {
+      return {
+        data: [
+          {
+            id: "x1",
+            accessPointName: "Borne hall",
+            state: "PENDING_APPROVAL",
+            automatic: true,
+            forcedApproval: true,
+            requestedBy: "système",
+            requestedAt: "2026-11-20T08:20:00Z",
+            outcome: null,
+            motive: null,
+          },
+        ],
+      };
+    }
     if (url === "/wifi/bilans") {
       return {
         data: [
@@ -247,5 +264,46 @@ describe("Wi-Fi", () => {
     expect(await screen.findByText("Bornes muettes")).toBeInTheDocument();
     expect(screen.getByText("Borne amphi 2 · muette")).toBeInTheDocument();
     expect(screen.getByText("Borne hall · revenue")).toBeInTheDocument();
+  });
+
+  it("un opérateur demande la relance d'une borne déconnectée", async () => {
+    mockApi();
+    apiClient.post.mockResolvedValue({ data: { id: "x2", state: "PENDING_APPROVAL" } });
+    renderPage("NOC_OPERATOR");
+    await screen.findByText("Amphi 2");
+    await userEvent.click(screen.getByRole("tab", { name: "Bornes" }));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Demander la relance" }));
+
+    expect(apiClient.post).toHaveBeenCalledWith("/wifi/bornes/b1/relance", {
+      motif: expect.stringContaining("relance"),
+    });
+    expect(await screen.findByText(/doit l'approuver/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Approuver" })).not.toBeInTheDocument();
+  });
+
+  it("un administrateur approuve une relance en attente", async () => {
+    mockApi();
+    apiClient.post.mockResolvedValue({ data: { id: "x1", state: "SENT" } });
+    renderPage("ADMIN");
+    await screen.findByText("Amphi 2");
+    await userEvent.click(screen.getByRole("tab", { name: "Bornes" }));
+
+    const list = await screen.findByRole("table", { name: "Relances des bornes" });
+    expect(within(list).getByText("approbation imposée")).toBeInTheDocument();
+    await userEvent.click(within(list).getByRole("button", { name: "Approuver" }));
+
+    expect(apiClient.post).toHaveBeenCalledWith("/wifi/relances/x1/approbation");
+  });
+
+  it("un lecteur ne voit ni bouton de relance ni liste des relances", async () => {
+    mockApi();
+    renderPage("VIEWER");
+    await screen.findByText("Amphi 2");
+    await userEvent.click(screen.getByRole("tab", { name: "Bornes" }));
+
+    await screen.findByRole("link", { name: "Borne amphi 2" });
+    expect(screen.queryByRole("button", { name: "Demander la relance" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Relances des bornes" })).not.toBeInTheDocument();
   });
 });

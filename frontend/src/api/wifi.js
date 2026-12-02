@@ -31,3 +31,25 @@ export async function listWifiReviews(siteId) {
   });
   return data;
 }
+
+/** Demande la relance d'une borne par son contrôleur (sous approbation). */
+export async function requestAccessPointRestart(equipmentId, motif) {
+  const { data } = await apiClient.post(`/wifi/bornes/${equipmentId}/relance`, { motif });
+  return data;
+}
+
+/** Relances de bornes, les plus récentes d'abord. */
+export async function listAccessPointRestarts(siteId) {
+  const { data } = await apiClient.get("/wifi/relances", { params: siteId ? { siteId } : {} });
+  return data;
+}
+
+export async function approveAccessPointRestart(id) {
+  const { data } = await apiClient.post(`/wifi/relances/${id}/approbation`);
+  return data;
+}
+
+export async function rejectAccessPointRestart(id) {
+  const { data } = await apiClient.post(`/wifi/relances/${id}/refus`);
+  return data;
+}

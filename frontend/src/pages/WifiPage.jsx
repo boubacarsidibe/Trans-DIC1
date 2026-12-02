@@ -1,7 +1,17 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { listSites } from "../api/equipment.js";
-import { getWifiReport, listAccessPoints, listWifiReviews, listWifiZones } from "../api/wifi.js";
+import {
+  approveAccessPointRestart,
+  getWifiReport,
+  listAccessPointRestarts,
+  listAccessPoints,
+  listWifiReviews,
+  listWifiZones,
+  rejectAccessPointRestart,
+  requestAccessPointRestart,
+} from "../api/wifi.js";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
@@ -104,8 +114,109 @@ function formatUptime(seconds) {
   return days > 0 ? `${days} j ${hours} h` : `${hours} h`;
 }
 
+const RESTART_STATES = {
+  PENDING_APPROVAL: "à approuver",
+  QUEUED: "en file",
+  WAITING_CONTROLLER: "attend le contrôleur",
+  SENT: "envoyée, vérification en cours",
+  VERIFIED: "efficace",
+  INEFFECTIVE: "inefficace",
+  FAILED: "refusée par le contrôleur",
+  REJECTED: "refusée",
+};
+const OPERATORS = ["ADMIN", "NOC_OPERATOR"];
+
+function RestartList({ siteId, reloadKey, role, onChanged }) {
+  const { data: restarts } = useApi(() => listAccessPointRestarts(siteId), [siteId, reloadKey]);
+  const [problem, setProblem] = useState(null);
+  if (!restarts?.length) return null;
+  const decide = async (action, id) => {
+    setProblem(null);
+    try {
+      await action(id);
+      onChanged();
+    } catch (e) {
+      setProblem(e?.response?.data?.detail ?? "La décision n'a pas pu être enregistrée.");
+    }
+  };
+  return (
+    <section className="mt-4">
+      <h2 className="text-lg">Relances des bornes</h2>
+      {problem && (
+        <p role="alert" className="notice notice-bad mt-2">
+          {problem}
+        </p>
+      )}
+      <table className="data-table mt-2" aria-label="Relances des bornes">
+        <thead>
+          <tr>
+            <th>Borne</th>
+            <th>Demande</th>
+            <th>État</th>
+            <th>Résultat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {restarts.map((r) => (
+            <tr key={r.id}>
+              <td>{r.accessPointName}</td>
+              <td>
+                {r.automatic ? "automatique (après coupure)" : r.requestedBy}
+                <div className="cell-sub">{formatDate(r.requestedAt)}</div>
+              </td>
+              <td>
+                {RESTART_STATES[r.state] ?? r.state}
+                {r.forcedApproval && <div className="cell-sub">approbation imposée</div>}
+                {r.state === "PENDING_APPROVAL" && role === "ADMIN" && (
+                  <div className="mt-1 flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => decide(approveAccessPointRestart, r.id)}
+                    >
+                      Approuver
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => decide(rejectAccessPointRestart, r.id)}
+                    >
+                      Refuser
+                    </button>
+                  </div>
+                )}
+              </td>
+              <td className="cell-sub">{r.outcome ?? r.motive ?? "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 function AccessPointsTab({ siteId, reloadKey }) {
-  const { data: aps, error } = useApi(() => listAccessPoints(siteId), [siteId, reloadKey]);
+  const { role } = useAuth();
+  const [localKey, setLocalKey] = useState(0);
+  const [notice, setNotice] = useState(null);
+  const { data: aps, error } = useApi(() => listAccessPoints(siteId), [siteId, reloadKey, localKey]);
+  const canRequest = OPERATORS.includes(role);
+  const askRestart = async (a) => {
+    setNotice(null);
+    try {
+      await requestAccessPointRestart(
+        a.equipmentId,
+        "Borne déconnectée : relance demandée depuis l'écran Wi-Fi",
+      );
+      setNotice({
+        ok: true,
+        text: `Relance de ${a.name} demandée : un autre administrateur doit l'approuver.`,
+      });
+      setLocalKey((k) => k + 1);
+    } catch (e) {
+      setNotice({ ok: false, text: e?.response?.data?.detail ?? "La relance n'a pas pu être demandée." });
+    }
+  };
   if (error) {
     return (
       <p role="alert" className="notice notice-bad mt-4">
@@ -123,39 +234,64 @@ function AccessPointsTab({ siteId, reloadKey }) {
     );
   }
   return (
-    <table className="data-table mt-4">
-      <thead>
-        <tr>
-          <th>Borne</th>
-          <th>État</th>
-          <th>Clients</th>
-          <th>Canal 2,4 GHz</th>
-          <th>Canal 5 GHz</th>
-          <th>En service depuis</th>
-          <th>Capteurs associés</th>
-        </tr>
-      </thead>
-      <tbody>
-        {aps.map((a) => (
-          <tr key={a.equipmentId}>
-            <td>
-              <Link to={`/equipements/${a.equipmentId}/historique`}>{a.name}</Link>
-              <div className="cell-sub">{[a.siteName, a.zone].filter(Boolean).join(" · ")}</div>
-            </td>
-            <td>
-              {a.connected === true && <span className="badge badge-ok">Connectée</span>}
-              {a.connected === false && <span className="badge badge-bad">Déconnectée</span>}
-              {a.connected === null && <span className="badge badge-muted">Inconnu</span>}
-            </td>
-            <td>{a.clients ?? "—"}</td>
-            <td>{unit(a.channelUtil2g, "%")}</td>
-            <td>{unit(a.channelUtil5g, "%")}</td>
-            <td>{formatUptime(a.uptimeSeconds)}</td>
-            <td>{a.sensorsAssociated}</td>
+    <>
+      {notice && (
+        <p role={notice.ok ? "status" : "alert"} className={`notice mt-4${notice.ok ? "" : " notice-bad"}`}>
+          {notice.text}
+        </p>
+      )}
+      <table className="data-table mt-4">
+        <thead>
+          <tr>
+            <th>Borne</th>
+            <th>État</th>
+            <th>Clients</th>
+            <th>Canal 2,4 GHz</th>
+            <th>Canal 5 GHz</th>
+            <th>En service depuis</th>
+            <th>Capteurs associés</th>
+            {canRequest && <th>Action</th>}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {aps.map((a) => (
+            <tr key={a.equipmentId}>
+              <td>
+                <Link to={`/equipements/${a.equipmentId}/historique`}>{a.name}</Link>
+                <div className="cell-sub">{[a.siteName, a.zone].filter(Boolean).join(" · ")}</div>
+              </td>
+              <td>
+                {a.connected === true && <span className="badge badge-ok">Connectée</span>}
+                {a.connected === false && <span className="badge badge-bad">Déconnectée</span>}
+                {a.connected === null && <span className="badge badge-muted">Inconnu</span>}
+              </td>
+              <td>{a.clients ?? "—"}</td>
+              <td>{unit(a.channelUtil2g, "%")}</td>
+              <td>{unit(a.channelUtil5g, "%")}</td>
+              <td>{formatUptime(a.uptimeSeconds)}</td>
+              <td>{a.sensorsAssociated}</td>
+              {canRequest && (
+                <td>
+                  {a.connected === false && (
+                    <button type="button" className="btn btn-secondary" onClick={() => askRestart(a)}>
+                      Demander la relance
+                    </button>
+                  )}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {canRequest && (
+        <RestartList
+          siteId={siteId}
+          reloadKey={`${reloadKey}-${localKey}`}
+          role={role}
+          onChanged={() => setLocalKey((k) => k + 1)}
+        />
+      )}
+    </>
   );
 }
 

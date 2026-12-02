@@ -78,4 +78,29 @@ public final class WifiControllerDtos {
 
   /** Une borne du bilan : {@code BACK}, {@code SILENT} ou {@code UNKNOWN}. */
   public record ReviewAccessPoint(UUID equipmentId, String name, String state) {}
+
+  /** Demande de relance d'une borne par son contrôleur (ADR 0062). */
+  public record RestartRequest(@NotBlank @Size(min = 3, max = 300) String motif) {}
+
+  /**
+   * Relance d'une borne : état {@code PENDING_APPROVAL}, {@code QUEUED}, {@code
+   * WAITING_CONTROLLER}, {@code SENT}, {@code VERIFIED}, {@code INEFFECTIVE}, {@code FAILED} ou
+   * {@code REJECTED}.
+   */
+  public record RestartResponse(
+      UUID id,
+      UUID accessPointId,
+      String accessPointName,
+      UUID siteId,
+      String reason,
+      String state,
+      boolean automatic,
+      boolean forcedApproval,
+      String motive,
+      String requestedBy,
+      Instant requestedAt,
+      String decidedBy,
+      Instant sentAt,
+      Instant finishedAt,
+      String outcome) {}
 }
