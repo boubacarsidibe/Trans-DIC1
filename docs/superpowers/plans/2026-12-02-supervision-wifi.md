@@ -210,3 +210,7 @@
 - Modify : `docs/adr/0062-supervision-wifi.md` (statut « acceptée, implémentée », seuils ajustés éventuels), `docs/adr/0057-correction-a-distance-enrichie.md` (renvoi vers l'amendement), `docs/adr/README.md`, `docs/user-guide/manuel-utilisateur.md` (écran Wi-Fi, bilans, relance), `backend/src/main/resources/templates/equipment/ubiquiti-unifi-ap.json` (description : renvoyer au connecteur), `CHANGELOG.md`
 
 - [ ] **Step 1 :** écrire. **Step 2 :** `OpenApiDocumentationTests` seul → PASS ; `npx vitest run` → PASS ; `python -m pytest agent/tests -q` → PASS. **Step 3 :** commit `docs(wifi): guides capteur et controleur, ADR 0062 acceptee`.
+
+## Bilan d'exécution (2026-12-02)
+
+Les douze tâches sont faites (commits `8f7e47c` à la documentation). Les écarts au plan sont listés dans l'ADR 0062, section « Écarts de mise en œuvre » : lot 3 dans `collection` (règles d'architecture), rapport exposé par l'écran Wi-Fi et non par le PDF planifié, contrôleurs administrés par l'API seulement, retour de courant par passe planifiée idempotente, `PowerReturnDetectionService` au lieu de `PowerReturnDetector` (règle de nommage des services). `docs/api/openapi.yaml` reste à régénérer depuis le backend lancé (`curl http://localhost:8080/v3/api-docs.yaml -o docs/api/openapi.yaml`, puis `npm run api:types`), une fois commités les travaux en cours des autres sessions sur les mêmes contrats.

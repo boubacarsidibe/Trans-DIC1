@@ -327,6 +327,15 @@ Un voisin que la plateforme ne reconnaît pas est affiché quand même : c'est s
 suivante. Si rien n'apparaît : l'équipement n'est pas supervisé en SNMP, ou LLDP n'est pas activé
 dessus — c'est souvent le cas par défaut.
 
+### Wi-Fi
+
+**Parc → Wi-Fi** montre le Wi-Fi tel que le vivent les élèves, mesuré par des capteurs posés dans les salles (ADR 0062) :
+
+- **Zones** : pour chaque zone, « Bon », « Perturbé » (au moins un capteur en échec), « En panne » (tous) ou « Inconnu » (aucun relevé depuis 15 minutes), avec le signal médian, le temps d'obtention d'une adresse et les pertes. Chaque capteur mène à l'historique de ses mesures.
+- **Bornes** : l'état de chaque borne lu sur le contrôleur Wi-Fi (connectée ou non, clients, occupation des canaux, en service depuis) et le nombre de capteurs qui y sont associés.
+- **Rapport** : sur les 30 derniers jours, la part du temps sans Wi-Fi et le signal médian par zone, une grille heure × jour des clients par borne (pour voir quand les bornes saturent) et le bilan des coupures de courant.
+- **Après coupure** : après chaque retour du courant, quelles bornes sont revenues, lesquelles sont restées muettes, et en combien de temps le Wi-Fi est revenu.
+
 ### Rapports
 
 ![Rapports](images/07-rapports.png)
@@ -552,6 +561,12 @@ Ce que vous verrez dans les alertes : une VM **éteinte après avoir tourné** o
 Quand l'adresse d'une VM est connue, une sonde ICMP est préparée **inactive** sur son équipement : activez-la si vous voulez suivre la VM par ping. Cette page est réservée aux administrateurs.
 
 **Redémarrer une VM bloquée** (si l'administrateur l'a permis sur le connecteur, avec un second jeton dédié) : dans **Ressources**, le bouton **Redémarrer …** d'une VM demande un motif et enregistre une demande ; un **autre** administrateur l'approuve avec **Approuver et redémarrer**, ou la refuse. C'est un redémarrage forcé, sans arrêt propre, à réserver aux VM figées. Une demande non décidée expire au bout d'une heure.
+
+### Wi-Fi : capteurs, contrôleur et relance des bornes
+
+- **Capteur** : déclarer un équipement de type « Capteur Wi-Fi » avec sa zone, puis activer la section `[wifi]` de son agent (guide `docs/devops/capteur-wifi.md`). Les règles « Wi-Fi inaccessible depuis la zone », « Signal Wi-Fi faible », « Connexion Wi-Fi lente » et « Pertes Wi-Fi élevées » sont livrées inactives : les activer dans **Règles d'alerte** après avoir vérifié les seuils sur place.
+- **Contrôleur** : déclaré par l'API `/api/v1/wifi/controleurs` (guide `docs/devops/controleur-wifi.md`), avec des références `env:NOM` vers ses clés, jamais les clés. Les bornes qu'il voit mais que l'inventaire ignore sont proposées, jamais créées.
+- **Relance** : sur une borne déconnectée, un opérateur clique sur **Demander la relance** (onglet Bornes) ; un **autre** administrateur approuve ou refuse dans la liste « Relances des bornes ». Après une coupure, la relance des bornes muettes est demandée seule, et part seule si le contrôleur le permet (deux fois par borne et par 24 heures au plus). Une relance sans effet au bout de 5 minutes ouvre une alerte : il faut aller voir la borne.
 
 ### Sécurité des postes (EDR)
 

@@ -69,6 +69,10 @@ Options (b) et (b).
 - Une action corrective sur un routeur, un commutateur ou une borne Wi-Fi est refusée côté serveur,
   au déclenchement automatique comme à la demande manuelle. Aucun agent n'y tourne, mais la règle est
   écrite plutôt que supposée : un équipement réseau mal redémarré coupe tout ce qui est derrière.
+- Amendement ([ADR 0062](0062-supervision-wifi.md)) : la seule exception est la relance d'une
+  borne Wi-Fi **par son contrôleur**, avec une clé de redémarrage distincte, sous les mêmes garde-fous
+  (approbation, limite de fréquence, vérification). Les actions d'agent restent refusées sur tout
+  équipement réseau, borne comprise.
 - Restent interdits, par construction (ADR 0050) : commande libre (seul un nom circule, refusé par
   l'agent s'il est inconnu) et enchaînement de commandes (aucun interpréteur : `;`, `&&` ou `|` ne
   sont que des arguments).

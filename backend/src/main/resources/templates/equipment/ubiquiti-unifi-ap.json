@@ -4,7 +4,7 @@
   "name": "Point d'accès Ubiquiti UniFi",
   "vendor": "Ubiquiti",
   "category": "ACCESS_POINT",
-  "description": "Point d'accès UniFi (SNMP activé depuis le contrôleur) : nombre de clients du premier réseau Wi-Fi diffusé (UBNT-UniFi-MIB, index 1 = premier VAP), charge CPU et mémoire via UCD-SNMP-MIB (système Linux embarqué). OID non validés sur matériel de l'EPT.",
+  "description": "Point d'accès UniFi (SNMP activé depuis le contrôleur) : nombre de clients du premier réseau Wi-Fi diffusé (UBNT-UniFi-MIB, index 1 = premier VAP), charge CPU et mémoire via UCD-SNMP-MIB (système Linux embarqué). OID non validés sur matériel de l'EPT. Pour l'état réel des bornes (connectée, clients, occupation des canaux) et leur relance après une coupure, préférer le connecteur de contrôleur Wi-Fi (docs/devops/controleur-wifi.md).",
   "verified": false,
   "sysDescrHints": ["UAP", "UniFi"],
   "metrics": [

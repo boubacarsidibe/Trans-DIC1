@@ -1,6 +1,7 @@
 # ADR-0062 — Supervision du Wi-Fi : capteurs de qualité ressentie, connecteur de contrôleur et relance des bornes après une coupure de courant
 
-- Statut : proposé
+- Statut : accepté, implémenté (2026-12-02 ; tests contre sorties et réponses enregistrées, jamais sur
+  matériel réel)
 - Date : 2026-12-02
 - Évolution demandée par le CRI (plaintes des élèves sur le Wi-Fi, Wi-Fi qui ne revient pas après une
   coupure de courant)
@@ -80,3 +81,32 @@ Capteurs (b), connecteur de contrôleur (b), relance par le contrôleur (b). La 
 - Le seul adaptateur prévu est UniFi ; les autres marques attendent la réponse du CRI (Q13).
 - Pas de carte de couverture, pas de réglage radio, pas de formulaire de plainte.
 - Aucun essai sur matériel réel possible sur le poste de développement.
+
+## Écarts de mise en œuvre
+
+Constatés pendant l'implémentation (plan `docs/superpowers/plans/2026-12-02-supervision-wifi.md`) :
+
+- **Emplacement** : détection du retour de courant, bilan de reprise et relance des bornes vivent
+  dans le module `collection`, pas dans `diagnostic` ni `remediation` : les règles d'architecture
+  interdisent à tout module de dépendre de ces deux-là, et ces services ont besoin du port du
+  contrôleur. La remédiation de l'ADR 0050/0057 n'est pas modifiée ; la relance a sa propre table
+  (`wifi_ap_restart`) et ses propres garde-fous.
+- **Collecteur de l'agent** : interface `read`/`describe` (famille de mesures de l'agent Linux) au
+  lieu de `collect` ; activé par `[wifi] enabled = true`, fichier seulement.
+- **Zones** : table `wifi_zone` tenue à jour par un déclencheur sur `equipment` ; la disponibilité
+  historique d'un composant « Zone Wi-Fi » de page de statut est inconnue (pas de jours calculés).
+- **Import CSV** : la zone et l'adresse MAC ne sont pas lues (en-tête figé) ; les MAC des bornes
+  viennent du contrôleur.
+- **Certificat du contrôleur** : autorité PEM collée dans le réglage, comme pour Proxmox, au lieu
+  d'une empreinte SHA-256.
+- **Rapport mensuel** : exposé par `GET /api/v1/wifi/rapport` et l'onglet Rapport de l'écran Wi-Fi ;
+  pas encore inclus dans le PDF des rapports planifiés.
+- **Retour de courant** : passe planifiée chaque minute qui relit les 15 dernières minutes (traps,
+  `system.uptime`, `ups.input.voltage`), idempotente, plutôt qu'un appel depuis la réception des
+  traps (le module `events` ne peut pas dépendre de `collection`). Réglages par site en colonnes de
+  `site`, sans écran.
+- **Alerte « Wi-Fi non revenu »** : alerte d'événement portée par une règle réservée et inactive,
+  sur l'équipement du contrôleur (ou la première borne muette).
+- **Relance inefficace** : l'astreinte est prévenue par une alerte de collecte sur la borne (circuit
+  normal des alertes), pas par un appel direct à l'astreinte.
+- **Administration des contrôleurs** : par l'API seulement ; pas encore d'écran.
