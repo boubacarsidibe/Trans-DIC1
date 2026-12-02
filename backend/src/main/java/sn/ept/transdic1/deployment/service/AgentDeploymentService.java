@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,19 +15,33 @@ import sn.ept.transdic1.deployment.dto.DeploymentDtos.Status;
 import sn.ept.transdic1.deployment.github.WorkflowGateway;
 
 /**
- * Lance le déploiement de l'agent par le workflow GitHub et en montre l'avancement. La production
- * garde son relecteur humain dans GitHub (environnement protégé) : ce service ne le contourne pas.
+ * Lance le déploiement de l'agent par le workflow GitHub et en montre l'avancement.
+ *
+ * <p>La vague production n'est pas lancée depuis la plateforme par défaut. GitHub n'applique le
+ * relecteur obligatoire d'un environnement que sur un dépôt public ou un compte GitHub Enterprise
+ * (ADR 0060, risque R16). Sur le dépôt privé du projet, un clic suffirait donc à déployer tout le
+ * parc. La production se lance à la main dans GitHub, sauf si l'exploitation l'autorise
+ * explicitement ({@code deployment.production-from-platform=true}) une fois le relecteur garanti.
  */
 @Service
 public class AgentDeploymentService {
   private static final Logger log = LoggerFactory.getLogger(AgentDeploymentService.class);
 
+  static final String PRODUCTION_REFUSED =
+      "La vague production ne se lance pas depuis la plateforme : GitHub n'impose pas de relecteur"
+          + " sur ce dépôt. Lancez-la à la main dans GitHub (Actions > Déployer l'agent).";
+
   private final WorkflowGateway gateway;
   private final AuditService audit;
+  private final boolean productionFromPlatform;
 
-  public AgentDeploymentService(WorkflowGateway gateway, AuditService audit) {
+  public AgentDeploymentService(
+      WorkflowGateway gateway,
+      AuditService audit,
+      @Value("${deployment.production-from-platform:false}") boolean productionFromPlatform) {
     this.gateway = gateway;
     this.audit = audit;
+    this.productionFromPlatform = productionFromPlatform;
   }
 
   public Status status() {
@@ -54,6 +69,9 @@ public class AgentDeploymentService {
   }
 
   public void launch(Wave wave, String version) {
+    if (wave == Wave.PRODUCTION && !productionFromPlatform) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, PRODUCTION_REFUSED);
+    }
     if (!gateway.configured()) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT,

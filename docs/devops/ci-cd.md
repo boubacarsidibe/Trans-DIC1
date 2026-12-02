@@ -2,11 +2,11 @@
 
 ## CI actuelle
 
-**Il n'y a plus d'intégration continue.** Les workflows GitHub Actions ont été supprimés (compte GitHub bloqué pour facturation, risque R2) : aucun contrôle ne s'exécute sur les push ni sur les Pull Requests, et rien n'empêche de fusionner un changement qui casse les tests. Les anciens documents qui citent `repository-guard.yml` décrivent un état passé.
+**Il n'y a plus d'intégration continue.** Les workflows GitHub Actions ont été supprimés (compte GitHub bloqué pour facturation, risque R2) : aucun contrôle ne s'exécute sur les push ni sur les Pull Requests, et rien n'empêche de fusionner un changement qui casse les tests. Les anciens documents qui citent `repository-guard.yml` décrivent un état passé. Le seul workflow restant, `.github/workflows/deployer-agent.yml`, déploie l'agent à la demande ; ce n'est pas une CI, et il ne tournera qu'avec GitHub Actions rétabli et un runner auto-hébergé ([ADR 0060](../adr/0060-deploiement-par-github-actions.md)).
 
 Atténuation : `scripts/verify-all.ps1` enchaîne en local les contrôles de l'ancienne CI (dépôt, validation statique de Compose, tests, JaCoCo et Spotless du backend, lint, tests et build du frontend ; en option les parcours de bout en bout sur pile native, les tests de l'agent, gitleaks et trivy). Mode d'emploi, options et limites : [verification-locale.md](verification-locale.md). C'est un contrôle manuel, sans preuve conservée et sans blocage de merge : il réduit le risque, il ne le supprime pas. Il ne demande jamais Docker.
 
-`.github/dependabot.yml` ne couvre que les références GitHub Actions, qui n'existent plus tant que les workflows sont absents. Les gestionnaires de paquets applicatifs n'y figurent pas.
+`.github/dependabot.yml` ne couvre que les références GitHub Actions, c'est-à-dire aujourd'hui celles du seul workflow de déploiement de l'agent. Les gestionnaires de paquets applicatifs n'y figurent pas.
 
 ## Ajout d'un composant
 

@@ -41,7 +41,7 @@ Le backend sait déjà enregistrer un agent, lui remettre un jeton affiché une 
 
 - Linux est la cible d'origine ; Windows a été ajouté ensuite (voir la mise à jour ci-dessous).
 - Les serveurs doivent disposer de Python 3.8 ou plus récent ; c'est le cas par défaut d'Ubuntu 20.04, de Debian 11 et de RHEL 9.
-- Le paquet n'est pas publié automatiquement : il n'y a pas de CI depuis la suppression des workflows. Il se construit avec `agent/packaging/build-package.sh`.
+- Le paquet n'est pas publié automatiquement : il n'y a pas de CI depuis la suppression des workflows. Il se construit avec `agent/packaging/build-package.sh`, ou par le workflow manuel de déploiement de l'agent ([ADR 0060](0060-deploiement-par-github-actions.md)), qui le reconstruit à chaque vague.
 
 ## Mise à jour du 2026-11-06 : prise en charge de Windows
 

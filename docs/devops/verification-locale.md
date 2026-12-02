@@ -1,6 +1,6 @@
 # Vérification locale type intégration continue
 
-Les workflows GitHub Actions ont été supprimés (compte bloqué pour facturation, risque R2 de [risks-and-technical-debt.md](../architecture/risks-and-technical-debt.md)). Plus rien ne s'exécute automatiquement à chaque push ou Pull Request. `scripts/verify-all.ps1` enchaîne, en une commande et sur le poste du développeur, les contrôles que la CI faisait ou que le [guide de contribution](../../CONTRIBUTING.md) exige avant chaque PR.
+Les workflows d'intégration continue GitHub Actions ont été supprimés le 2026-10-31 (compte bloqué pour facturation, risque R2 de [risks-and-technical-debt.md](../architecture/risks-and-technical-debt.md)). Plus rien ne s'exécute automatiquement à chaque push ou Pull Request. Il ne reste qu'un workflow manuel, `.github/workflows/deployer-agent.yml`, qui déploie l'agent sur le parc et ne contrôle pas le code : il ne tournera qu'avec GitHub Actions rétabli et un runner auto-hébergé dans le réseau d'administration de l'EPT ([ADR 0060](../adr/0060-deploiement-par-github-actions.md)). `scripts/verify-all.ps1` enchaîne, en une commande et sur le poste du développeur, les contrôles que la CI faisait ou que le [guide de contribution](../../CONTRIBUTING.md) exige avant chaque PR.
 
 C'est un **remplaçant manuel**, pas une CI : personne ne l'impose, personne n'en conserve la preuve. Voir [les limites](#limites-à-connaître).
 

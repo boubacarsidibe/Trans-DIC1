@@ -51,3 +51,44 @@ Option B, en gardant A dans la même page (commandes et inventaire modèle).
 - À faire une fois dans GitHub : secrets, environnements, jeton (voir `docs/devops/deploiement-a-grande-echelle.md`).
 - Établi par `HttpGitHubActionsTests` (faux GitHub local) et `AgentDeploymentApiTests`. Le workflow lui-même
   n'a pas tourné dans GitHub.
+
+## Limites et prérequis (mise à jour du 2026-12-01)
+
+La décision a été prise sans tenir compte des points ci-dessous. Elle reste valable, mais le workflow ne
+peut pas tourner en l'état. Le texte d'origine est conservé tel qu'il a été décidé.
+
+- **GitHub Actions est bloqué.** Les workflows de CI ont été supprimés le 2026-10-31 parce que le compte
+  GitHub est bloqué pour facturation ; les exécutions échouaient déjà avant l'allocation d'un runner
+  (`startup_failure`, [github-configuration.md](../devops/github-configuration.md)). Tant que ce blocage
+  dure, le lancement depuis la plateforme n'aboutit pas et le déploiement se fait par les commandes
+  manuelles (option A). Le déploiement des agents dépend donc lui aussi du risque R2
+  ([risks-and-technical-debt.md](../architecture/risks-and-technical-debt.md)).
+- **Runner auto-hébergé obligatoire.** Un runner hébergé par GitHub est sur Internet ; les serveurs de
+  l'EPT sont sur un réseau de campus privé, qu'il ne peut pas joindre. Les trois jobs tournent donc sur
+  un runner auto-hébergé (`runs-on: [self-hosted, linux, trans-dic1-deploy]`) placé dans le VLAN de
+  gestion de l'EPT. Il joint les serveurs en SSH et en WinRM sur le réseau interne et n'ouvre vers
+  l'extérieur que des connexions sortantes en HTTPS : GitHub, plus PyPI et Ansible Galaxy tant qu'aucun
+  miroir interne ne les remplace. Aucun port entrant. Ce runner n'existe pas encore, et l'accès du VLAN
+  de gestion aux serveurs de chaque site n'a pas été vérifié (risque R16).
+- **SSH et WinRM ne sont jamais exposés sur Internet.** Les ouvrir pour qu'un runner hébergé les atteigne
+  est exclu, même temporairement : ce serait mettre les accès administrateur du parc à portée de tout
+  Internet. WinRM reste en HTTPS (5986), avec Kerberos et certificat vérifié.
+- **Compte bloqué et runner auto-hébergé : à vérifier.** Il reste à vérifier si un compte bloqué pour
+  facturation peut encore lancer des workflows sur un runner auto-hébergé, et si cet usage est facturé
+  sur le plan du compte. Ne pas compter sur ce chemin avant de l'avoir constaté.
+- **Relecteur de production.** GitHub ne propose les relecteurs obligatoires d'un environnement, pour un
+  dépôt privé, qu'avec GitHub Enterprise. Le dépôt est privé et son plan refuse déjà la protection de
+  branche : la règle de l'environnement `production` serait ignorée et la vague partirait sur la seule
+  confirmation de la plateforme. Avant toute vague de production : héberger le workflow dans une
+  organisation qui dispose de cette fonction (celle du CRI, par exemple), ou lancer la production à la
+  main. Depuis le 2026-12-01, la plateforme refuse elle-même la vague production (réponse 409) tant que
+  `DEPLOYMENT_PRODUCTION_FROM_PLATFORM` n'est pas passé à `true` ; la simulation et le canari restent
+  lançables depuis l'écran.
+- **Variables de connexion.** L'inventaire des secrets est écrit dans `$RUNNER_TEMP` : les `group_vars`
+  du dépôt, dont `windows.yml` (WinRM en HTTPS et Kerberos), ne s'y appliquent pas. `ANSIBLE_INVENTORY`
+  doit reprendre ces variables de connexion.
+- **Runner.** Compte dédié non administrateur, PowerShell 7 pour construire le paquet Windows, paquets
+  Kerberos, cache d'outils accessible en écriture pour `actions/setup-python`. Les tests gardent
+  Python 3.8 pour les anciens serveurs (ADR 0012), bien que cette version ne soit plus maintenue ; sa
+  disponibilité pour la distribution du runner est à vérifier. La clé et l'inventaire sont effacés à la
+  fin de chaque job, y compris en cas d'échec, car la machine du runner reste.

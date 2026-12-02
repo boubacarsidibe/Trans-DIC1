@@ -97,6 +97,20 @@ class AgentDeploymentApiTests {
   }
 
   @Test
+  void laProductionNeSeLancePasDepuisLaPlateformeParDefaut() throws Exception {
+    call(post(BASE + "/vagues").content("{\"wave\":\"PRODUCTION\"}"), admin)
+        .andExpect(status().isConflict())
+        .andExpect(
+            jsonPath("$.error")
+                .value(
+                    "La vague production ne se lance pas depuis la plateforme : GitHub n'impose"
+                        + " pas de relecteur sur ce dépôt. Lancez-la à la main dans GitHub"
+                        + " (Actions > Déployer l'agent)."));
+
+    verify(gateway, never()).dispatch(any(), any());
+  }
+
+  @Test
   void toutAutreRoleEstRefuseEtRienNEstLance() throws Exception {
     call(post(BASE + "/vagues").content("{\"wave\":\"PRODUCTION\"}"), operator)
         .andExpect(status().isForbidden());

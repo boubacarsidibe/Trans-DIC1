@@ -123,13 +123,13 @@ Set-Location ..
 bash backup/tests/backup-restore-test.sh
 ```
 
-Les tests backend tournent sur un vrai PostgreSQL 16 embarqué, lancé par la JVM sans Docker ni installation (ADR-0003), et appliquent toutes les migrations Flyway. Le dépôt n'a plus de workflow GitHub Actions : ces contrôles se lancent en local avant chaque Pull Request (voir [CONTRIBUTING.md](CONTRIBUTING.md)).
+Les tests backend tournent sur un vrai PostgreSQL 16 embarqué, lancé par la JVM sans Docker ni installation (ADR-0003), et appliquent toutes les migrations Flyway. Le dépôt n'a plus d'intégration continue : les workflows de contrôle ont été supprimés le 2026-10-31 (compte GitHub bloqué pour facturation) et ces contrôles se lancent en local avant chaque Pull Request (voir [CONTRIBUTING.md](CONTRIBUTING.md)). Il reste un seul workflow, manuel, `.github/workflows/deployer-agent.yml`, qui déploie l'agent sur le parc et ne contrôle pas le code ; il ne tournera qu'avec GitHub Actions rétabli et un runner auto-hébergé dans le réseau d'administration de l'EPT ([ADR 0060](docs/adr/0060-deploiement-par-github-actions.md)).
 
 ## Structure
 
 ```text
 .
-├── .github/              # collaboration et CI GitHub
+├── .github/              # collaboration GitHub et workflow manuel de déploiement de l'agent (pas de CI)
 ├── agent/                # agent Python à installer sur les serveurs (docs/devops/agent.md)
 ├── backend/              # API Spring Boot
 ├── backup/               # service de sauvegarde PostgreSQL (docs/devops/operations.md)

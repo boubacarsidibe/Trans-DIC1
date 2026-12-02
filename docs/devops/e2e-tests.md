@@ -67,6 +67,6 @@ E2E_BROWSER_CHANNEL= sh e2e/run-e2e.sh
 
 - Rapport HTML : `frontend/playwright-report/index.html` (`npx playwright show-report`).
 - Pour chaque test en échec, `frontend/test-results/` garde la trace Playwright (actions, réseau, DOM : `npx playwright show-trace <fichier>`), une capture d'écran et une vidéo.
-- Ces dossiers sont ignorés par Git. Une CI doit les publier comme artefacts. Le dépôt n'a plus de workflow GitHub Actions depuis leur suppression sur develop : l'intégration se fera avec le retour d'une CI.
+- Ces dossiers sont ignorés par Git. Une CI doit les publier comme artefacts. Le dépôt n'a plus de CI GitHub Actions : le seul workflow restant est le déploiement manuel de l'agent ([ADR 0060](../adr/0060-deploiement-par-github-actions.md)), qui ne lance pas ces parcours. L'intégration se fera avec le retour d'une CI.
 
 Les tests unitaires du frontend (`npm run test:coverage`) excluent le dossier `e2e/`.

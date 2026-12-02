@@ -123,15 +123,23 @@ Après la vague, dans la plateforme : les équipements apparaissent dans le site
 
 Le workflow `.github/workflows/deployer-agent.yml` exécute les mêmes commandes dans GitHub, avec les secrets du dépôt. La page **Parc > Inscription des agents** (bloc « Déployer avec Ansible ») le déclenche par trois boutons (simulation, groupe de test, production) et liste les dernières exécutions. La plateforme ne détient que le jeton qui permet de le lancer : jamais les accès aux serveurs. La production attend la validation d'un relecteur dans GitHub. Décision : [ADR 0060](../adr/0060-deploiement-par-github-actions.md).
 
+**Ce chemin ne fonctionne pas encore.** Il demande deux choses absentes aujourd'hui (ADR 0060, « Limites et prérequis ») :
+
+- **GitHub Actions rétabli** : le compte GitHub est bloqué pour facturation (risque R2). En attendant, les vagues se lancent à la main, avec les commandes de la section précédente.
+- **Un runner auto-hébergé dans le VLAN de gestion de l'EPT** : un runner hébergé par GitHub est sur Internet et ne joint pas les serveurs du campus. Le runner ne fait que des connexions sortantes en HTTPS (GitHub, PyPI, Ansible Galaxy) et aucun port entrant n'est ouvert. **Ne jamais exposer SSH ni WinRM sur Internet** pour contourner ce prérequis. Il reste à vérifier qu'un compte bloqué pour facturation peut utiliser un runner auto-hébergé.
+
+Autre limite : pour un dépôt privé, GitHub ne propose les relecteurs obligatoires d'un environnement qu'avec GitHub Enterprise. Sur un autre plan, la règle de `production` est ignorée : lancer la production à la main tant que ce point n'est pas réglé.
+
 À préparer une fois, dans GitHub (Settings du dépôt) :
 
-1. **Secrets du dépôt** : `TRANS_DIC1_ENROLL_TOKEN` (jeton créé dans la plateforme), `SSH_PRIVATE_KEY`, `ANSIBLE_INVENTORY` (contenu YAML de l'inventaire réel) et, pour Windows, `TRANS_DIC1_WINRM_USER` et `TRANS_DIC1_WINRM_PASSWORD`.
+1. **Secrets du dépôt** : `TRANS_DIC1_ENROLL_TOKEN` (jeton créé dans la plateforme), `SSH_PRIVATE_KEY`, `ANSIBLE_INVENTORY` (contenu YAML de l'inventaire réel) et, pour Windows, `TRANS_DIC1_WINRM_USER` et `TRANS_DIC1_WINRM_PASSWORD`. L'inventaire est écrit hors de `deploy/ansible/inventory` : les `group_vars` du dépôt ne s'y appliquent pas, il doit donc reprendre les variables de connexion de `group_vars/linux.yml` et `group_vars/windows.yml` (WinRM en HTTPS sur 5986, Kerberos, certificat vérifié).
 2. **Environnements** : `canari` (sans relecteur) et `production` avec **Required reviewers**.
 3. **Jeton pour la plateforme** : *Settings > Developer settings > Fine-grained personal access tokens*, limité à ce dépôt, droit **Actions : Read and write** et rien d'autre, avec une expiration. Le mettre dans l'environnement du serveur (`GITHUB_DEPLOY_TOKEN`), puis renseigner `DEPLOYMENT_GITHUB_REPOSITORY=propriétaire/nom` et `DEPLOYMENT_GITHUB_TOKEN=env:GITHUB_DEPLOY_TOKEN` (voir [environment-variables.md](environment-variables.md)).
+4. **Runner auto-hébergé** (*Settings > Actions > Runners*) : une machine Linux du VLAN de gestion, avec l'étiquette `trans-dic1-deploy`, un compte dédié non administrateur, PowerShell 7, les paquets Kerberos (`krb5-user`, `libkrb5-dev`) et `AGENT_TOOLSDIRECTORY=/opt/hostedtoolcache` accessible en écriture pour `actions/setup-python`. Le dépôt reste privé : sur un dépôt public, une Pull Request venue d'un fork pourrait faire tourner son code sur ce runner.
 
 Un jeton d'inscription en mode « sur approbation » demande d'ajouter `trans_dic1_agent_wait_enrollment=false` dans le workflow (variable du rôle), puis d'approuver les machines dans la plateforme.
 
-**Pas vérifié** : le workflow n'a pas tourné dans GitHub (il est relu et son YAML est lu, c'est tout), et le client de l'API n'a été essayé que contre un faux GitHub local.
+**Pas vérifié** : le workflow n'a pas tourné dans GitHub (il est relu et son YAML est lu, c'est tout), aucun runner auto-hébergé n'est installé, l'accès du VLAN de gestion aux serveurs de chaque site n'a pas été essayé (risque R16), et le client de l'API n'a été essayé que contre un faux GitHub local.
 
 ## 5. Nouvelles VM : naître supervisée
 

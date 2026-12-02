@@ -52,7 +52,7 @@ Avant chaque push :
 
 ### Contrôles de l'ancienne CI
 
-Les workflows GitHub Actions ont été supprimés : **aucun de ces contrôles ne s'exécute plus automatiquement**. `.\scripts\verify-all.ps1` les enchaîne en local (sans Docker) ; ce n'est pas une CI, rien n'impose de le lancer. Détail des étapes et limites : [docs/devops/verification-locale.md](docs/devops/verification-locale.md). Commandes individuelles :
+Les workflows de CI GitHub Actions ont été supprimés le 2026-10-31 : **aucun de ces contrôles ne s'exécute plus automatiquement**. Le seul workflow restant, `.github/workflows/deployer-agent.yml`, est manuel et déploie l'agent sans contrôler le code ; il demande GitHub Actions rétabli et un runner auto-hébergé ([ADR 0060](docs/adr/0060-deploiement-par-github-actions.md)). `.\scripts\verify-all.ps1` les enchaîne en local (sans Docker) ; ce n'est pas une CI, rien n'impose de le lancer. Détail des étapes et limites : [docs/devops/verification-locale.md](docs/devops/verification-locale.md). Commandes individuelles :
 
 | Contrôle | Échoue quand | Commande locale | Pour corriger |
 |---|---|---|---|

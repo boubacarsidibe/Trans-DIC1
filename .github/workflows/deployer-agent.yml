@@ -2,6 +2,23 @@
 # Déploiement de l'agent Trans-DIC1 lancé depuis la plateforme (Parc > Inscription des agents) ou à la
 # main (Actions > Déployer l'agent > Run workflow). ADR 0060.
 #
+# Prérequis, à remplir avant tout lancement (ADR 0060, « Limites et prérequis ») :
+#   - GitHub Actions doit être rétabli sur le compte, bloqué pour facturation (risque R2).
+#   - Les trois jobs tournent sur un runner auto-hébergé (étiquettes self-hosted, linux,
+#     trans-dic1-deploy) installé dans le VLAN de gestion de l'EPT. Un runner hébergé par GitHub est
+#     sur Internet et ne joint pas le réseau privé du campus. Ce runner n'existe pas encore.
+#   - Le runner n'ouvre que des connexions sortantes en HTTPS (443) : vers GitHub, et vers PyPI et
+#     Ansible Galaxy tant que les dépendances ne viennent pas d'un miroir interne. Aucun port entrant.
+#   - Ne jamais exposer SSH ni WinRM sur Internet, même temporairement, pour qu'un runner hébergé les
+#     atteigne.
+#   - WinRM en HTTPS (5986) avec Kerberos et certificat vérifié. L'inventaire étant écrit dans
+#     $RUNNER_TEMP, les group_vars du dépôt (inventory/group_vars/windows.yml) ne s'y appliquent pas :
+#     ANSIBLE_INVENTORY doit reprendre ces variables de connexion.
+#   - Sur le runner : compte dédié non administrateur, PowerShell 7 (pwsh), Kerberos (krb5-user,
+#     libkrb5-dev), AGENT_TOOLSDIRECTORY=/opt/hostedtoolcache accessible en écriture pour
+#     actions/setup-python. Garder le dépôt privé : sur un dépôt public, une Pull Request venue d'un
+#     fork pourrait faire tourner son code sur ce runner.
+#
 # La plateforme ne fait que déclencher ce workflow : les accès aux serveurs vivent dans les secrets du
 # dépôt, jamais dans la plateforme. Trois vagues, au choix :
 #   simulation : ansible-playbook --check sur le groupe de test, rien n'est modifié ;
@@ -13,7 +30,10 @@
 #                     SSH_PRIVATE_KEY           clé du compte de déploiement Linux
 #                     ANSIBLE_INVENTORY         inventaire réel (contenu YAML)
 #                     TRANS_DIC1_WINRM_USER, TRANS_DIC1_WINRM_PASSWORD   compte Windows (si besoin)
-#   Environnements    canari (sans relecteur) et production (Required reviewers)
+#   Environnements    canari (sans relecteur) et production (Required reviewers). Pour un dépôt
+#                     privé, GitHub ne propose les relecteurs obligatoires qu'avec GitHub Enterprise :
+#                     sur un autre plan, la vague production partirait sans relecteur (ADR 0060).
+#   Runner            auto-hébergé, étiquette trans-dic1-deploy (Settings > Actions > Runners)
 name: Déployer l'agent
 
 run-name: Vague ${{ inputs.wave }}
@@ -40,7 +60,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, trans-dic1-deploy]
     steps:
       - uses: actions/checkout@v4
       - run: sh agent/packaging/build-package.sh
@@ -51,9 +71,11 @@ jobs:
           path: agent/dist/
 
   test:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, trans-dic1-deploy]
     strategy:
       matrix:
+        # 3.8 : version des anciens serveurs du parc (ADR 0012), conservée bien qu'elle ne soit plus
+        # maintenue. Vérifier que actions/setup-python la fournit pour la distribution du runner.
         python: ["3.8", "3.12"]
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +86,7 @@ jobs:
 
   deploy:
     needs: [build, test]
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, trans-dic1-deploy]
     # Le relecteur de « production » doit valider avant que ce job démarre ; la simulation et le
     # groupe de test passent par « canari », sans relecteur.
     environment: ${{ inputs.wave == 'production' && 'production' || 'canari' }}
@@ -74,6 +96,11 @@ jobs:
         with:
           name: paquets
           path: agent/dist/
+      # ansible-core 2.18 demande Python 3.11 ou plus sur la machine de contrôle ; le Python du système
+      # du runner peut être plus ancien ou refuser pip (PEP 668).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - run: |
           pip install "ansible-core==2.18.*" "pywinrm[kerberos]"
           ansible-galaxy collection install -r deploy/ansible/requirements.yml -p deploy/ansible/collections
@@ -107,6 +134,8 @@ jobs:
           # shellcheck disable=SC2086
           ansible-playbook -i "$RUNNER_TEMP/inventaire.yml" playbooks/deploy-agent.yml \
             --limit "$limit" $mode --private-key "$RUNNER_TEMP/cle" $extra
+      # Sur un runner auto-hébergé, la machine reste : la clé et l'inventaire ne doivent pas y survivre
+      # au job, même en cas d'échec.
       - name: Effacer la clé
         if: always()
         run: rm -f "$RUNNER_TEMP/cle" "$RUNNER_TEMP/inventaire.yml"
