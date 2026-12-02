@@ -7,6 +7,7 @@ dédié (droits 600) ou dans la variable TRANS_DIC1_AGENT_TOKEN, et n'apparaît 
 import configparser
 import os
 import re
+import shlex
 import stat
 import sys
 
@@ -68,6 +69,7 @@ class Config:
         token_file=None,
         enroll_token_file=None,
         edr=True,
+        wifi=None,
     ):
         self.server_url = server_url.rstrip("/")
         self.token = token
@@ -94,6 +96,8 @@ class Config:
         # Actions correctives autorisées sur cette machine (nom -> commande), vide par défaut.
         self.actions = dict(actions or {})
         self.action_timeout = action_timeout
+        # Capteur Wi-Fi (ADR 0062) : None si la section [wifi] est absente ou coupée.
+        self.wifi = dict(wifi) if wifi else None
         self.validate()
 
     @property
@@ -151,6 +155,8 @@ class Config:
             raise ConfigError("ca_file introuvable : %s" % self.ca_file)
         if not 1 <= self.action_timeout <= 600:
             raise ConfigError("action_timeout doit être compris entre 1 et 600 secondes")
+        if self.wifi:
+            _validate_wifi(self.wifi)
 
     def __repr__(self):
         # Jamais le jeton, même dans une trace de débogage.
@@ -159,6 +165,39 @@ class Config:
             self.interval,
             self.disk_path,
         )
+
+
+WIFI_INTERFACE = re.compile(r"^[A-Za-z0-9_.-]{1,15}$")
+
+
+def _validate_wifi(wifi):
+    if not WIFI_INTERFACE.match(wifi.get("interface", "")):
+        raise ConfigError("[wifi] interface invalide : %s" % wifi.get("interface"))
+    if not 60 <= wifi.get("interval", 0) <= 3600:
+        raise ConfigError("[wifi] interval doit être compris entre 60 et 3600 secondes")
+    if not 0 <= wifi.get("full_cycle_every", -1) <= 100:
+        raise ConfigError("[wifi] full_cycle_every doit être compris entre 0 et 100")
+    target = wifi.get("target_url")
+    if target and not target.startswith(("https://", "http://")):
+        raise ConfigError("[wifi] target_url doit commencer par https:// ou http://")
+
+
+def parse_wifi(section):
+    """Section [wifi] du fichier (jamais l'environnement : une commande s'y trouve)."""
+    if not section or not _flag(section.get("enabled", "false")):
+        return None
+    try:
+        return {
+            "enabled": True,
+            "interface": section.get("interface", "wlan0").strip(),
+            "target_url": section.get("target_url", "").strip() or None,
+            "gateway": section.get("gateway", "").strip() or None,
+            "interval": int(section.get("interval", 300)),
+            "full_cycle_every": int(section.get("full_cycle_every", 3)),
+            "reconnect_command": shlex.split(section.get("reconnect_command", "")) or None,
+        }
+    except ValueError as error:
+        raise ConfigError("[wifi] valeur invalide : %s" % error)
 
 
 def read_token_file(path):
@@ -265,6 +304,7 @@ def load(path=None, environ=None):
             action_timeout=int(get("action_timeout", DEFAULT_TIMEOUT)),
             token_file=token_file,
             enroll_token_file=enroll_token_file,
+            wifi=parse_wifi(parser["wifi"] if parser.has_section("wifi") else None),
         )
     except ValueError as error:
         raise ConfigError("valeur numérique invalide : %s" % error)

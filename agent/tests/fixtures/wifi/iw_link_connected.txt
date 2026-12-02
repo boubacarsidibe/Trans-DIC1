@@ -1,0 +1,12 @@
+Connected to AA:BB:CC:00:11:22 (on wlan0)
+	SSID: EPT-Etudiants
+	freq: 5180
+	RX: 1234567 bytes (8901 packets)
+	TX: 234567 bytes (1234 packets)
+	signal: -58 dBm
+	rx bitrate: 390.0 MBit/s VHT-MCS 8 80MHz short GI VHT-NSS 1
+	tx bitrate: 433.3 MBit/s VHT-MCS 9 80MHz short GI VHT-NSS 1
+
+	bss flags:	short-slot-time
+	dtim period:	1
+	beacon int:	100

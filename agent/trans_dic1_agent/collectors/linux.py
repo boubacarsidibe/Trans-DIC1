@@ -6,6 +6,7 @@ import socket
 import subprocess
 
 from .. import discovery, edr
+from . import wifi
 from ..metrics import Collector
 from .common import (
     MAX_INSTANCES,
@@ -226,7 +227,19 @@ def create(config, clock):
         ],
         clock,
     )
-    collector.snapshot = families.snapshot
+    probe = wifi.create(getattr(config, "wifi", None))
+    if probe is None:
+        collector.snapshot = families.snapshot
+    else:
+        # Capteur Wi-Fi (ADR 0062) : une famille de plus, et la borne associée dans l'instantané.
+        collector.families.append(("wifi", probe.read))
+
+        def snapshot():
+            described = families.snapshot()
+            described.update(probe.describe())
+            return described
+
+        collector.snapshot = snapshot
     collector.follow_services = families.follow
     collector.security_report = lambda: edr.report(edr.LinuxSecurity("/", config.proc_root), "Linux")
     return collector

@@ -99,3 +99,20 @@ buffer_limit = 2000
 # vider-cache-nginx = Vide le cache de nginx (/var/cache/nginx)
 # rotation-journaux = Force la rotation des journaux (logrotate)
 # nettoyer-tmp-appli = Supprime les fichiers de plus de 7 jours de /var/tmp/appli
+
+## --- Capteur Wi-Fi (ADR 0062) ------------------------------------------------------------
+## Sur un boîtier posé dans une salle (Raspberry Pi), l'agent se connecte au Wi-Fi comme un élève
+## et mesure chaque étape : association, adresse DHCP, DNS, accès à la cible, pings vers la
+## passerelle. Le compte Wi-Fi se règle dans NetworkManager, jamais ici. Désactivé par défaut.
+## Déclarer le boîtier dans la plateforme avec le type « Capteur Wi-Fi » et sa zone.
+## gateway vide : la route par défaut de la carte. interval : de 60 à 3600 s.
+## full_cycle_every : déconnexion et reconnexion chronométrées 1 relevé sur N (0 = jamais).
+#
+# [wifi]
+# enabled = true
+# interface = wlan0
+# target_url = https://ent.ept.sn/
+# gateway =
+# interval = 300
+# full_cycle_every = 3
+# reconnect_command = nmcli --wait 0 device reconnect wlan0
