@@ -38,6 +38,21 @@ docker compose --profile observability up -d --build
 
 Les interfaces n'écoutent que sur `127.0.0.1`. La configuration est versionnée dans `observability/` (Prometheus, règles d'alerte, Alertmanager, sources de données et tableau Grafana).
 
+### Sans Docker (poste Windows)
+
+Sur un poste qui ne peut pas faire tourner Docker, `scripts/run-observability-native.ps1` démarre Prometheus et Grafana en natif :
+
+```powershell
+.\scripts\run-observability-native.ps1 -Download   # la première fois : télécharge Prometheus et Grafana (environ 400 Mo)
+.\scripts\run-observability-native.ps1             # les fois suivantes
+```
+
+- Les outils viennent des archives officielles Windows : Prometheus depuis GitHub, Grafana depuis `dl.grafana.com`. Le script vérifie leur empreinte SHA-256 et les installe dans `.tools/observability`, ignoré par Git. Ce sont les mêmes versions que dans `docker-compose.yml`.
+- Le script génère `METRICS_SCRAPE_TOKEN` et `GRAFANA_ADMIN_PASSWORD` dans `.env` s'ils manquent. Il réutilise en place les règles d'alerte et le tableau de `observability/`. Seules les adresses changent : `127.0.0.1` remplace les noms de conteneurs.
+- Le backend doit avoir été démarré avec `.env` chargé, sinon il refuse le jeton de collecte. Le script collecte le port 8080, ou le port 8090 si seul celui-ci répond. Le port 8090 est celui de `scripts/run-backend-parallel.ps1`, dont les mesures simulées donnent des courbes sans équipement réel. Un autre port se choisit avec `-ApiPort`.
+- Le script reste au premier plan : Ctrl+C arrête Prometheus et Grafana. Données et journaux : `.tools/observability/run`. Supprimer ce dossier remet Grafana à zéro. Le mot de passe `admin` n'est appliqué qu'à la création de sa base.
+- Alertmanager et Jaeger ne sont pas démarrés. Les alertes restent évaluées par Prometheus, mais elles se consultent dans son menu Alerts et ne partent pas par e-mail.
+
 ## Métriques
 
 Les métriques techniques sont celles de Spring Boot Actuator :
@@ -119,6 +134,12 @@ Pour vérifier les règles après une modification :
 docker run --rm --entrypoint promtool -v "${PWD}/observability/prometheus:/p:ro" prom/prometheus:v3.5.0 check rules /p/alerts.yml
 ```
 
+Sans Docker, une fois Prometheus installé par `scripts/run-observability-native.ps1` :
+
+```powershell
+.\.tools\observability\prometheus-3.5.0.windows-amd64\promtool.exe check rules observability\prometheus\alerts.yml
+```
+
 ## Vérification effectuée
 
 La pile a été démarrée avec le backend en profil `prod`, la collecte simulée active et `TRACING_SAMPLING_PROBABILITY=1.0`. Les points suivants ont été vérifiés :
@@ -129,6 +150,13 @@ La pile a été démarrée avec le backend en profil `prod`, la collecte simulé
 - Jaeger reçoit les spans HTTP, SQL et des tâches planifiées ;
 - Grafana provisionne le tableau et ses deux sources de données ;
 - après l'arrêt du backend, l'alerte `TransDic1BackendIndisponible` arrive dans Mailpit en moins de 2 minutes.
+
+Sans Docker, le 25 novembre 2026, `scripts/run-observability-native.ps1` a été vérifié face au backend de `scripts/run-backend-parallel.ps1` (mesures simulées) :
+- le script trouve seul le port 8090 et la cible y est `up` ;
+- les 9 règles sont chargées ;
+- Grafana provisionne sa source Prometheus et le tableau ;
+- 13 des 16 panneaux ont des données. Les panneaux d'erreurs 5xx et de dernière sauvegarde restent vides tant qu'il n'y a ni erreur ni sauvegarde ;
+- Ctrl+C arrête Prometheus et Grafana sans laisser de processus.
 
 ## Limites connues
 

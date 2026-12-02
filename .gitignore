@@ -63,6 +63,8 @@ venv/
 .docker/
 data/
 backups/
+# Outils téléchargés en local (scripts/run-observability-native.ps1 : Prometheus, Grafana, leurs données).
+.tools/
 
 # Generated reports and archives
 reports/
