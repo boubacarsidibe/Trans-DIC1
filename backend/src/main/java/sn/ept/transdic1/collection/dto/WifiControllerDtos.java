@@ -1,0 +1,62 @@
+package sn.ept.transdic1.collection.dto;
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import java.time.Instant;
+import java.util.UUID;
+import sn.ept.transdic1.inventory.domain.WifiControllerKind;
+
+/** Contrôleurs Wi-Fi (ADR 0062) : configuration, état des passages, bornes proposées. */
+public final class WifiControllerDtos {
+  private WifiControllerDtos() {}
+
+  /**
+   * Réglage d'un contrôleur. Les clés sont des références {@code env:NOM}, jamais les clés
+   * elles-mêmes ; la clé de redémarrage est facultative et distincte de la clé de lecture.
+   */
+  public record ControllerRequest(
+      @NotBlank @Size(max = 120) String name,
+      @NotNull UUID siteId,
+      @NotNull WifiControllerKind kind,
+      @NotBlank @Size(max = 255) String baseUrl,
+      @Size(max = 64) String controllerSite,
+      @NotBlank @Size(max = 255) String readTokenRef,
+      @Size(max = 255) String restartTokenRef,
+      @Size(max = 20000) String caCertificate,
+      UUID equipmentId,
+      UUID vmEquipmentId,
+      @Min(60) @Max(3600) Integer intervalSeconds,
+      Boolean enabled,
+      Boolean autoRestartAfterPowerReturn) {}
+
+  public record ControllerResponse(
+      UUID id,
+      String name,
+      UUID siteId,
+      String siteName,
+      WifiControllerKind kind,
+      String baseUrl,
+      String controllerSite,
+      String readTokenRef,
+      String restartTokenRef,
+      boolean hasCaCertificate,
+      UUID equipmentId,
+      UUID vmEquipmentId,
+      int intervalSeconds,
+      boolean enabled,
+      boolean autoRestartAfterPowerReturn,
+      Instant lastRunAt,
+      Instant lastSuccessAt,
+      String lastError,
+      int consecutiveFailures) {}
+
+  /** Bilan d'un passage de collecte ; jamais d'exception pour une erreur du contrôleur. */
+  public record PassReport(
+      boolean ok, int accessPoints, int matched, int proposed, int disconnected, String message) {}
+
+  /** Borne vue par le contrôleur, absente de l'inventaire : à déclarer par un opérateur. */
+  public record ProposalResponse(String mac, String ip, String name, Instant seenAt) {}
+}
