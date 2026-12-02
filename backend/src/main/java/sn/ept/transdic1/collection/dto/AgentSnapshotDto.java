@@ -23,7 +23,44 @@ public record AgentSnapshotDto(
     boolean partial,
     @Valid Processes processes,
     @Size(max = 300) List<@NotBlank @Size(max = 128) String> services,
-    @Size(max = 200) @Valid List<ListeningPort> listeningPorts) {
+    @Size(max = 200) @Valid List<ListeningPort> listeningPorts,
+    @Valid Wifi wifi) {
+
+  /** Instantané sans bloc Wi-Fi (agent qui n'est pas un capteur). */
+  public AgentSnapshotDto(
+      String hostname,
+      String os,
+      String osVersion,
+      String architecture,
+      int cpuCount,
+      long memoryTotal,
+      boolean partial,
+      Processes processes,
+      List<String> services,
+      List<ListeningPort> listeningPorts) {
+    this(
+        hostname,
+        os,
+        osVersion,
+        architecture,
+        cpuCount,
+        memoryTotal,
+        partial,
+        processes,
+        services,
+        listeningPorts,
+        null);
+  }
+
+  /**
+   * Borne à laquelle un capteur Wi-Fi est associé (ADR 0062) ; {@code bssid} nul si le capteur
+   * n'est associé à aucune borne. Jamais de donnée sur les autres clients.
+   */
+  public record Wifi(
+      @Pattern(regexp = "[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5}") String bssid,
+      @Size(max = 64) String ssid,
+      @Size(max = 8) String band,
+      @Min(1) @Max(233) Integer channel) {}
 
   public record Processes(
       @Size(max = 10) @Valid List<ProcessLine> byCpu,

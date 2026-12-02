@@ -23,18 +23,21 @@ public class AgentSnapshotService {
   private final ObjectMapper json;
   private final Clock clock;
   private final SiteScope scope;
+  private final WifiAssociationService wifi;
 
   public AgentSnapshotService(
       AgentSnapshotRepository snapshots,
       EquipmentRepository equipments,
       ObjectMapper json,
       Clock clock,
-      SiteScope scope) {
+      SiteScope scope,
+      WifiAssociationService wifi) {
     this.snapshots = snapshots;
     this.equipments = equipments;
     this.json = json;
     this.clock = clock;
     this.scope = scope;
+    this.wifi = wifi;
   }
 
   @Transactional
@@ -51,6 +54,16 @@ public class AgentSnapshotService {
         .ifPresentOrElse(
             found -> found.replace(payload, now),
             () -> snapshots.save(new AgentSnapshot(equipmentId, payload, now)));
+    var association = snapshot.wifi();
+    if (association != null) {
+      wifi.record(
+          equipmentId,
+          association.bssid(),
+          association.ssid(),
+          association.band(),
+          association.channel(),
+          now);
+    }
   }
 
   @Transactional(readOnly = true)
