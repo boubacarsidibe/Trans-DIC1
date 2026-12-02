@@ -38,6 +38,7 @@ Chaque décision structurante est consignée dans un ADR : contexte, options com
 | [0058](0058-edr-leger.md) | EDR léger dans l'agent : programmes, démarrages automatiques, comptes, fichiers sensibles et connexions sortantes comparés à une ligne de base et à des indicateurs, constats rattachés à MITRE ATT&CK et jugés par un opérateur, alertes de sécurité | acceptée, implémentée (poste Windows 11 réel ; Linux sur arborescences construites) |
 | [0059](0059-sans-site-aucun-acces.md) | Sans site attribué, aucun accès : seul l'administrateur voit tout | acceptée, implémentée |
 | [0060](0060-deploiement-par-github-actions.md) | Déploiement de l'agent lancé depuis la plateforme par un workflow GitHub Actions : un jeton limité, les accès aux serveurs restent dans GitHub, la production garde son relecteur | acceptée, implémentée (jamais exécutée : GitHub Actions bloqué, runner auto-hébergé à installer, relecteur obligatoire indisponible sur un dépôt privé hors GitHub Enterprise) |
+| [0062](0062-supervision-wifi.md) | Supervision du Wi-Fi : capteurs de qualité ressentie, connecteur de contrôleur, relance d'une borne par son contrôleur après une coupure de courant (coupure PoE écartée) | proposée |
 
 L'ADR 0008 a d'abord été publié sous le numéro 0007, déjà attribué aux e-mails : il a été renuméroté sans changement de décision.
 
