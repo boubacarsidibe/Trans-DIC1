@@ -1,8 +1,8 @@
-# Connecteur Wazuh : un vrai EDR dont les alertes arrivent dans Trans-DIC1
+# Connecteur Wazuh : un vrai EDR à la place de l'EDR léger
 
 - Date : 2026-12-02
 - Statut : proposé
-- Touche : ADR 0031 (passerelle SIEM), ADR 0058 (EDR léger), ADR 0021 (récepteur syslog), ADR 0018 (périmètre par site)
+- Touche : ADR 0031 (passerelle SIEM), ADR 0058 (EDR léger, retiré par ce travail), ADR 0021 (récepteur syslog), ADR 0018 (périmètre par site)
 
 ## Pourquoi
 
@@ -22,7 +22,9 @@ rythme. Le blocage viendra ensuite, une fois le bruit compris.
 - Traduire le niveau Wazuh en sévérité Trans-DIC1 et conserver la ou les techniques MITRE.
 - Ouvrir une alerte `SECURITY` par sujet, mise à jour tant qu'elle reste ouverte, pour qu'une force
   brute de 10 000 tentatives ne fasse pas 10 000 alertes.
-- Montrer ces constats à l'écran, avec leur source (Wazuh ou EDR léger).
+- Montrer ces constats à l'écran **Sécurité des postes**, désormais alimenté par Wazuh seul.
+- **Retirer l'EDR léger** (agent, serveur, écran, tables) : décision du 2026-12-02, un vrai EDR le
+  remplace.
 - Livrer le script d'intégration côté Wazuh et la procédure d'installation pour le CRI.
 
 ## Non-objectifs
@@ -31,7 +33,6 @@ rythme. Le blocage viendra ensuite, une fois le bruit compris.
 - Piloter la réponse active de Wazuh depuis Trans-DIC1 (blocage d'adresse, isolement) : elle se
   règle dans Wazuh.
 - CrowdSec et Suricata : deuxième étape éventuelle, hors de ce travail.
-- Remplacer l'EDR léger : les deux coexistent (une machine sans agent Wazuh garde l'EDR léger).
 - Rapatrier les journaux bruts de Wazuh : seules ses **alertes** arrivent.
 
 ## Anti-objectifs (ce qui serait un échec même si ça marche)
@@ -39,6 +40,7 @@ rythme. Le blocage viendra ensuite, une fois le bruit compris.
 - Noyer l'astreinte : si chaque balayage venu d'Internet réveille quelqu'un, l'outil sera coupé.
 - Des alertes attribuées au serveur Wazuh au lieu de la machine visée (le défaut de la voie syslog).
 - Une route ouverte qui permettrait à n'importe qui d'injecter de fausses alertes.
+- Casser les agents déjà installés en retirant l'EDR léger.
 
 ## Contraintes
 
@@ -151,23 +153,22 @@ Migration **V67** (prochain numéro libre au moment du développement ; d'autres
 - `wazuh_agent_link` : wazuh_agent_id (clé), equipment_id, linked_by, linked_at.
 - Purge : même durée de conservation que les événements de sécurité (`threat.retention-days`, 30 jours par défaut) pour les constats non jugés ; un constat jugé malveillant est gardé pour l'enquête.
 
-*Mon choix* : une table à part plutôt qu'élargir `endpoint_finding`, dont les colonnes (règle à
-40 caractères, sujet construit par l'agent) sont propres à l'EDR léger. L'écran fusionne les deux.
+La même migration supprime les tables de l'EDR léger (`endpoint_profile`, `endpoint_baseline`,
+`endpoint_finding`) ; V65 n'est pas modifiée, Flyway l'ayant déjà appliquée.
 
 ### Écran
 
 Sur **Sécurité des postes** :
 
-- un filtre **Source** (Tous / EDR léger / Wazuh) ;
-- pour les constats Wazuh : niveau, nombre d'occurrences, adresse source, techniques avec lien
+- les constats Wazuh : niveau, nombre d'occurrences, adresse source, techniques avec lien
   MITRE, même jugement légitime / malveillant (audité) ;
 - un encart **Agents Wazuh non rattachés** (administrateurs) avec le choix de l'équipement ;
 - l'indication de la dernière alerte reçue de Wazuh, pour voir d'un coup d'œil si le lien est vivant.
 
 API de lecture et de décision : `GET /api/v1/securite/wazuh/constats`,
 `POST /api/v1/securite/wazuh/constats/{id}/decision`, `GET /api/v1/securite/wazuh/agents-non-rattaches`,
-`POST /api/v1/securite/wazuh/agents/{agentId}/rattachement`. Rôles et périmètre par site comme
-l'EDR léger.
+`POST /api/v1/securite/wazuh/agents/{agentId}/rattachement`. Rôles (opérateurs NOC, administrateurs) et
+périmètre par site inchangés par rapport à l'écran actuel.
 
 ### Supervision du lien
 
@@ -182,6 +183,39 @@ heures sans alerte de niveau 7.
 - `docs/devops/wazuh.md` : installation du script, bloc `ossec.conf`, variable
   `WAZUH_INTEGRATION_KEY`, essai avec une alerte de test (`wazuh-logtest` ou un échec SSH volontaire),
   inventaire des machines, lecture de l'écran.
+
+## Retrait de l'EDR léger
+
+Ce qui part :
+
+- **Agent** : `edr.py`, l'option `edr` (`config.py`, `agent.conf.example` Linux et Windows),
+  `send_security_report` (`client.py`), `security_report` des collecteurs Linux et Windows et les
+  appels Windows qui ne servaient qu'à lui (chemin des processus, table TCP complète, membres des
+  Administrateurs), `test_edr.py`. Version mineure suivante de l'agent.
+- **Serveur** : `EndpointSecurityController`, `EndpointSecurityService`, `EndpointRules`, les
+  entités, dépôts et DTO `Endpoint*`, la route `POST /api/v1/agent/securite-poste` et son entrée
+  dans la configuration de sécurité, `GET /api/v1/securite/postes` et la décision associée, le
+  sujet `SecurityAlerts.Subject.ENDPOINT` et ses repères dans `MitreAttack`, les tests
+  `EndpointSecurityApiTests` et `EndpointRulesTests`.
+- **Écran** : `EndpointSecurityPage` est réécrite sur les données Wazuh (même route, même entrée de
+  menu « Sécurité des postes ») ; `api/endpointSecurity.js` est remplacé.
+
+Ce qui reste valable :
+
+- **Agents déjà installés** : ils continueront d'envoyer leur rapport ; le serveur répondra 404 et
+  l'agent cesse alors de l'envoyer, sans erreur (comportement déjà prévu dans `client.py`). Aucune
+  réinstallation forcée.
+- **Historique des alertes** : les alertes déjà ouvertes avec la clé `security:poste:` restent dans
+  l'historique et les incidents ; seuls les constats détaillés disparaissent avec leurs tables.
+
+Documentation : l'ADR 0058 passe au statut « remplacé par l'ADR 0061 » ; mises à jour de
+`docs/devops/agent.md`, `docs/user-guide/manuel-utilisateur.md`, `docs/api/openapi.yaml`,
+`docs/ARCHITECTURE-COMPLETE.md`, du `CHANGELOG.md` et de l'index des ADR. *Mon choix* : les
+documents déjà livrés (dossier technique, rapports, diaporama de soutenance) ne sont pas réécrits ;
+ils décrivent l'état au moment de leur remise.
+
+**Conséquence à dire au CRI** : une machine sans agent Wazuh n'a plus aucune surveillance de poste.
+Les collectes de journaux et de trafic (ADR 0028, 0033) continuent, elles, pour toutes.
 
 ## Prérequis côté CRI
 
