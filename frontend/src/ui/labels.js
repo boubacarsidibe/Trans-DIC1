@@ -15,6 +15,7 @@ export const EQUIPMENT_TYPE = {
   SERVER: "Serveur",
   VIRTUAL_MACHINE: "Machine virtuelle",
   WIFI_ACCESS_POINT: "Point d'accès Wi-Fi",
+  WIFI_SENSOR: "Capteur Wi-Fi",
   FIREWALL: "Pare-feu",
   PRINTER: "Imprimante",
   OTHER: "Autre",
@@ -162,6 +163,7 @@ export const SOURCE_TYPE = {
   PROBE: "Sonde",
   EQUIPMENT: "Équipement",
   SITE: "Site",
+  WIFI_ZONE: "Zone Wi-Fi",
 };
 
 export const PAGE_VISIBILITY = {

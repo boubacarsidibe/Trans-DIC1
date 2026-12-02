@@ -13,6 +13,8 @@ const EMPTY = {
   type: "SERVER",
   status: "UNKNOWN",
   siteId: "",
+  zone: "",
+  macAddress: "",
 };
 
 const inputClass = "mt-1 w-full rounded-lg bg-slate-900 p-2 text-white";
@@ -36,6 +38,8 @@ function EquipmentForm({ initial, sites, onSubmit, onCancel, submitting }) {
     ...EMPTY,
     siteId: sites[0]?.id ?? "",
     ...initial,
+    zone: initial?.zone ?? "",
+    macAddress: initial?.macAddress ?? "",
   });
   const [errors, setErrors] = useState({});
 
@@ -54,6 +58,8 @@ function EquipmentForm({ initial, sites, onSubmit, onCancel, submitting }) {
       inventoryCode: values.inventoryCode.trim(),
       name: values.name.trim(),
       managementAddress: values.managementAddress.trim(),
+      zone: values.zone.trim() || null,
+      macAddress: values.macAddress.trim() || null,
     });
   }
 
@@ -100,6 +106,12 @@ function EquipmentForm({ initial, sites, onSubmit, onCancel, submitting }) {
             </option>
           ))}
         </select>
+      </Field>
+      <Field label="Zone (salle, bâtiment)" error={errors.zone}>
+        <input {...bind("zone")} placeholder="Bâtiment A, amphi 2" className={inputClass} />
+      </Field>
+      <Field label="Adresse MAC (facultative)" error={errors.macAddress}>
+        <input {...bind("macAddress")} placeholder="aa:bb:cc:dd:ee:ff" className={inputClass} />
       </Field>
       <div className="flex gap-3 sm:col-span-2">
         <button

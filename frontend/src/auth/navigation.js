@@ -11,6 +11,7 @@ import {
   Gauge,
   GitBranch,
   HardDrive,
+  Wifi,
   KeyRound,
   KeySquare,
   LayoutDashboard,
@@ -62,6 +63,7 @@ export const MAIN_SECTIONS = [
     links: [
       { to: "/equipements", label: "Équipements", icon: Server },
       { to: "/topologie", label: "Topologie", icon: Network },
+      { to: "/wifi", label: "Wi-Fi", icon: Wifi },
       { to: "/maintenances", label: "Maintenances", icon: Wrench },
     ],
   },

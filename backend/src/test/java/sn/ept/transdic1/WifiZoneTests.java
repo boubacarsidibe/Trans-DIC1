@@ -102,6 +102,9 @@ class WifiZoneTests {
                 "SELECT count(*) FROM wifi_zone WHERE site_id = ?", Integer.class, site.getId()))
         .isEqualTo(1);
     assertThat(zone("Amphi 1").sensors()).isEqualTo(2);
+    assertThat(zone("Amphi 1").sensorList())
+        .hasSize(2)
+        .allSatisfy(sensor -> assertThat(sensor.ok()).isNull());
   }
 
   @Test
@@ -137,6 +140,9 @@ class WifiZoneTests {
     assertThat(zone.signalMedian()).isEqualTo(-70.0);
     assertThat(zone.lossMax()).isEqualTo(9.0);
     assertThat(zone.sensorsMeasured()).isEqualTo(3);
+    assertThat(zone.sensorList())
+        .extracting(s -> s.ok())
+        .containsExactlyInAnyOrder(true, true, false);
   }
 
   @Test

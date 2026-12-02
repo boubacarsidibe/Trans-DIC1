@@ -1,6 +1,7 @@
 package sn.ept.transdic1.inventory.dto;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /** Vue Wi-Fi (ADR 0062) : état par zone, d'après les capteurs qui y sont posés. */
@@ -32,5 +33,9 @@ public final class WifiDtos {
       Double signalMedian,
       Double dhcpTimeMedian,
       Double lossMax,
-      Instant lastMeasureAt) {}
+      Instant lastMeasureAt,
+      List<Sensor> sensorList) {}
+
+  /** Un capteur de la zone : {@code ok} nul s'il n'a rien mesuré dans les 15 dernières minutes. */
+  public record Sensor(UUID id, String name, Boolean ok) {}
 }

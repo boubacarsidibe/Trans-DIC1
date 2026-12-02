@@ -6,6 +6,7 @@ export const EQUIPMENT_TYPES = [
   "SWITCH",
   "VIRTUAL_MACHINE",
   "WIFI_ACCESS_POINT",
+  "WIFI_SENSOR",
 ];
 
 export const EQUIPMENT_STATUSES = [
@@ -75,6 +76,8 @@ export async function importEquipment(csv) {
   return data;
 }
 
+const MAC = /^[0-9a-f]{2}([:-][0-9a-f]{2}){5}$|^[0-9a-f]{12}$/i;
+
 const LIMITS = { inventoryCode: 64, name: 120, managementAddress: 45 };
 const LABELS = {
   inventoryCode: "Le code d'inventaire",
@@ -94,5 +97,12 @@ export function validateEquipment(values) {
   if (!values.type) errors.type = "Le type est obligatoire.";
   if (!values.status) errors.status = "Le statut est obligatoire.";
   if (!values.siteId) errors.siteId = "Le site est obligatoire.";
+  if ((values.zone ?? "").trim().length > 120)
+    errors.zone = "La zone ne doit pas dépasser 120 caractères.";
+  const mac = (values.macAddress ?? "").trim();
+  if (mac && !MAC.test(mac))
+    errors.macAddress = "Adresse MAC attendue au format aa:bb:cc:dd:ee:ff.";
+  if (values.type === "WIFI_SENSOR" && !(values.zone ?? "").trim())
+    errors.zone = "Un capteur Wi-Fi doit indiquer sa zone (salle, bâtiment).";
   return errors;
 }

@@ -16,6 +16,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sn.ept.transdic1.common.scope.SiteScope;
+import sn.ept.transdic1.inventory.dto.WifiDtos.Sensor;
 import sn.ept.transdic1.inventory.dto.WifiDtos.Zone;
 import sn.ept.transdic1.inventory.dto.WifiDtos.ZoneState;
 
@@ -78,6 +79,19 @@ public class WifiZoneService {
                 rs.getInt("sensors")
               });
         });
+    var sensorsByZone = new HashMap<UUID, List<Object[]>>();
+    jdbc.query(
+        "SELECT z.id AS zone_id, e.id, e.name FROM wifi_zone z"
+            + " JOIN equipment e ON e.site_id = z.site_id AND e.zone = z.name"
+            + "  AND e.equipment_type = 'WIFI_SENSOR'"
+            + filter
+            + " ORDER BY e.name",
+        params,
+        rs -> {
+          sensorsByZone
+              .computeIfAbsent(rs.getObject("zone_id", UUID.class), k -> new ArrayList<>())
+              .add(new Object[] {rs.getObject("id", UUID.class), rs.getString("name")});
+        });
     var readings = new ArrayList<SensorReading>();
     jdbc.query(
         "SELECT z.id AS zone_id, e.id AS sensor_id, last.metric_key, last.metric_value,"
@@ -104,13 +118,26 @@ public class WifiZoneService {
         (id, row) -> {
           var mine = readings.stream().filter(r -> r.zoneId().equals(id)).toList();
           result.add(
-              summarise(id, (UUID) row[0], (String) row[1], (String) row[2], (int) row[3], mine));
+              summarise(
+                  id,
+                  (UUID) row[0],
+                  (String) row[1],
+                  (String) row[2],
+                  (int) row[3],
+                  mine,
+                  sensorsByZone.getOrDefault(id, List.of())));
         });
     return result;
   }
 
   private static Zone summarise(
-      UUID id, UUID siteId, String siteName, String name, int sensors, List<SensorReading> rows) {
+      UUID id,
+      UUID siteId,
+      String siteName,
+      String name,
+      int sensors,
+      List<SensorReading> rows,
+      List<Object[]> declared) {
     Map<UUID, Boolean> ok = new HashMap<>();
     var signal = new ArrayList<Double>();
     var dhcp = new ArrayList<Double>();
@@ -142,7 +169,10 @@ public class WifiZoneService {
         median(signal),
         median(dhcp),
         lossMax,
-        last);
+        last,
+        declared.stream()
+            .map(s -> new Sensor((UUID) s[0], (String) s[1], ok.get((UUID) s[0])))
+            .toList());
   }
 
   static ZoneState state(int measured, int failing) {

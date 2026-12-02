@@ -40,6 +40,7 @@ import ImportPage from "./pages/ImportPage.jsx";
 import ChangePasswordPage from "./pages/ChangePasswordPage.jsx";
 import AgentEnrollmentPage from "./pages/AgentEnrollmentPage.jsx";
 import HypervisorsPage from "./pages/HypervisorsPage.jsx";
+import WifiPage from "./pages/WifiPage.jsx";
 import DependenciesPage from "./pages/DependenciesPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
 
@@ -61,6 +62,7 @@ function App() {
           <Route path="/modeles" element={<TemplatesPage />} />
           <Route path="/sites" element={<SitesPage />} />
           <Route path="/topologie" element={<TopologyPage />} />
+          <Route path="/wifi" element={<WifiPage />} />
           <Route path="/dependances" element={<DependenciesPage />} />
           <Route path="/alertes" element={<AlertsPage />} />
           <Route path="/incidents" element={<IncidentsPage />} />
