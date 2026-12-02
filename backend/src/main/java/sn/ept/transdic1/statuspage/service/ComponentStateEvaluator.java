@@ -23,6 +23,8 @@ import sn.ept.transdic1.statuspage.domain.ComponentState;
  *   <li>Site : maintenance du site, sinon agrégat de ses équipements (maintenance et inconnu
  *       ignorés) : tous en panne majeure MAJOR_OUTAGE, au moins une panne PARTIAL_OUTAGE, au moins
  *       un dégradé DEGRADED, sinon OPERATIONAL.
+ *   <li>Zone Wi-Fi (ADR 0062) : maintenance du site, sinon d'après les derniers résultats des
+ *       capteurs mesurés depuis 15 minutes (voir {@link #wifiZone}).
  * </ul>
  */
 public final class ComponentStateEvaluator {
@@ -102,6 +104,28 @@ public final class ComponentStateEvaluator {
           default -> ComponentState.UNKNOWN;
         };
     return combine(own, alerts);
+  }
+
+  /** Délai au-delà duquel le résultat d'un capteur Wi-Fi ne compte plus. */
+  public static final Duration WIFI_STALE = Duration.ofMinutes(15);
+
+  /**
+   * Zone Wi-Fi : aucun capteur mesuré récemment → UNKNOWN ; tous en échec → MAJOR_OUTAGE (« en
+   * panne ») ; au moins un en échec → DEGRADED (« perturbé ») ; sinon OPERATIONAL. Le ping des
+   * bornes n'entre pas en compte : une borne qui répond ne prouve pas qu'un élève se connecte.
+   */
+  public static ComponentState wifiZone(boolean siteInMaintenance, List<Boolean> sensorsOk) {
+    if (siteInMaintenance) {
+      return ComponentState.MAINTENANCE;
+    }
+    if (sensorsOk.isEmpty()) {
+      return ComponentState.UNKNOWN;
+    }
+    long failing = sensorsOk.stream().filter(ok -> !ok).count();
+    if (failing == sensorsOk.size()) {
+      return ComponentState.MAJOR_OUTAGE;
+    }
+    return failing > 0 ? ComponentState.DEGRADED : ComponentState.OPERATIONAL;
   }
 
   public static ComponentState site(boolean siteInMaintenance, List<ComponentState> equipments) {

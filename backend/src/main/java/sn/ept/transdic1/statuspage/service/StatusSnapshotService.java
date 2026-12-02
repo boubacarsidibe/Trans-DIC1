@@ -287,6 +287,10 @@ public class StatusSnapshotService {
     var probeIds = idsOf(list, ComponentSourceType.PROBE);
     var equipmentIds = idsOf(list, ComponentSourceType.EQUIPMENT);
     var siteIds = idsOf(list, ComponentSourceType.SITE);
+    var zones =
+        sources.wifiZones(
+            idsOf(list, ComponentSourceType.WIFI_ZONE),
+            now.minus(ComponentStateEvaluator.WIFI_STALE));
 
     Map<UUID, ProbeRow> probes = sources.probes(probeIds);
     Map<UUID, EquipmentRow> equipments = sources.equipments(equipmentIds);
@@ -302,6 +306,7 @@ public class StatusSnapshotService {
         .map(EquipmentRow::siteId)
         .filter(s -> s != null)
         .forEach(allSites::add);
+    zones.values().forEach(z -> allSites.add(z.siteId()));
 
     var alertsByEquipment = new HashMap<UUID, List<StatusSourceRepository.AlertRow>>();
     sources
@@ -358,6 +363,16 @@ public class StatusSnapshotService {
               boolean siteMaintenance = covered(maintenance, null, id, now);
               yield new CurrentState(
                   ComponentStateEvaluator.site(siteMaintenance, states), id, false);
+            }
+            case WIFI_ZONE -> {
+              var zone = zones.get(id);
+              yield zone == null
+                  ? new CurrentState(ComponentState.UNKNOWN, null, true)
+                  : new CurrentState(
+                      ComponentStateEvaluator.wifiZone(
+                          covered(maintenance, null, zone.siteId(), now), zone.sensorsOk()),
+                      zone.siteId(),
+                      false);
             }
           };
       result.put(c.getId(), state);
@@ -450,6 +465,10 @@ public class StatusSnapshotService {
         equipments.values().removeIf(e -> !e.monitored());
         raw = sources.rawEquipmentHours(equipments.keySet(), from);
         hourly = sources.hourlyEquipmentHours(equipments.keySet(), from);
+      }
+      case WIFI_ZONE -> {
+        // Pas encore d'historique de disponibilité par zone : les jours restent « inconnus ».
+        return AvailabilityCalculator.summarize(List.of(), first, AVAILABILITY_DAYS);
       }
       default -> throw new IllegalStateException();
     }

@@ -60,6 +60,43 @@ public class StatusSourceRepository {
   /** Proposition de source pour l'administrateur. */
   public record SourceRow(UUID id, String label, String detail) {}
 
+  /**
+   * Zone Wi-Fi : son site et le dernier résultat ({@code wifi.ok}) de chaque capteur supervisé de
+   * la zone mesuré depuis {@code since} (vrai = toutes les étapes réussies).
+   */
+  public record WifiZoneRow(UUID id, UUID siteId, List<Boolean> sensorsOk) {}
+
+  /** Zones Wi-Fi demandées, avec les résultats récents de leurs capteurs. */
+  public Map<UUID, WifiZoneRow> wifiZones(Collection<UUID> ids, Instant since) {
+    var result = new HashMap<UUID, WifiZoneRow>();
+    if (ids.isEmpty()) {
+      return result;
+    }
+    var params = new MapSqlParameterSource("ids", ids).addValue("since", Timestamp.from(since));
+    jdbc.query(
+        "SELECT id, site_id FROM wifi_zone WHERE id IN (:ids)",
+        params,
+        rs -> {
+          UUID id = rs.getObject("id", UUID.class);
+          result.put(
+              id, new WifiZoneRow(id, rs.getObject("site_id", UUID.class), new ArrayList<>()));
+        });
+    jdbc.query(
+        "SELECT z.id AS zone_id, last.metric_value FROM wifi_zone z"
+            + " JOIN equipment e ON e.site_id = z.site_id AND e.zone = z.name"
+            + "  AND e.equipment_type = 'WIFI_SENSOR' AND e.monitoring_enabled"
+            + " JOIN LATERAL (SELECT m.metric_value FROM metric m WHERE m.equipment_id = e.id"
+            + "  AND m.metric_key = 'wifi.ok' AND m.collected_at >= :since"
+            + "  ORDER BY m.collected_at DESC LIMIT 1) last ON TRUE"
+            + " WHERE z.id IN (:ids)",
+        params,
+        rs -> {
+          var zone = result.get(rs.getObject("zone_id", UUID.class));
+          zone.sensorsOk().add(rs.getDouble("metric_value") >= 100);
+        });
+    return result;
+  }
+
   public Map<UUID, ProbeRow> probes(Collection<UUID> ids) {
     var result = new HashMap<UUID, ProbeRow>();
     if (ids.isEmpty()) {
@@ -253,6 +290,7 @@ public class StatusSourceRepository {
           case PROBE -> "monitored_service";
           case EQUIPMENT -> "equipment";
           case SITE -> "site";
+          case WIFI_ZONE -> "wifi_zone";
         };
     Integer count =
         jdbc.queryForObject(
@@ -271,6 +309,7 @@ public class StatusSourceRepository {
                   + " WHERE s.id = :id";
           case EQUIPMENT -> "SELECT site_id FROM equipment WHERE id = :id";
           case SITE -> "SELECT id FROM site WHERE id = :id";
+          case WIFI_ZONE -> "SELECT site_id FROM wifi_zone WHERE id = :id";
         };
     var rows = jdbc.queryForList(sql, new MapSqlParameterSource("id", id), UUID.class);
     return rows.isEmpty() ? Optional.empty() : Optional.ofNullable(rows.get(0));
@@ -292,6 +331,9 @@ public class StatusSourceRepository {
                   + " JOIN equipment e ON e.id = s.equipment_id WHERE s.id IN (:ids)";
           case EQUIPMENT -> "SELECT id, name AS label FROM equipment WHERE id IN (:ids)";
           case SITE -> "SELECT id, name AS label FROM site WHERE id IN (:ids)";
+          case WIFI_ZONE ->
+              "SELECT z.id, 'Wi-Fi ' || z.name || ' — ' || s.name AS label FROM wifi_zone z"
+                  + " JOIN site s ON s.id = z.site_id WHERE z.id IN (:ids)";
         };
     jdbc.query(
         sql,
@@ -334,6 +376,12 @@ public class StatusSourceRepository {
                   + " WHERE (lower(name) LIKE :q ESCAPE '\\' OR lower(code) LIKE :q ESCAPE '\\')"
                   + " AND (NOT :restricted OR id IN (:sites))"
                   + " ORDER BY name LIMIT :limit";
+          case WIFI_ZONE ->
+              "SELECT z.id, z.name AS label, s.name AS detail FROM wifi_zone z"
+                  + " JOIN site s ON s.id = z.site_id"
+                  + " WHERE (lower(z.name) LIKE :q ESCAPE '\\' OR lower(s.name) LIKE :q ESCAPE '\\')"
+                  + " AND (NOT :restricted OR z.site_id IN (:sites))"
+                  + " ORDER BY s.name, z.name LIMIT :limit";
         };
     var rows = new ArrayList<SourceRow>();
     jdbc.query(
