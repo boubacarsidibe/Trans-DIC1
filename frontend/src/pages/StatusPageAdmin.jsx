@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MAX_MESSAGE,
   addComponent,
@@ -14,6 +14,7 @@ import {
   validateIncident,
   validatePage,
 } from "../api/statusPages.js";
+import { useApi } from "../hooks/useApi.js";
 import { Badge } from "../ui/Badges.jsx";
 import { INCIDENT_IMPACT, INCIDENT_STATUS, SOURCE_TYPE, label } from "../ui/labels.js";
 import { StateLabel } from "./StatusView.jsx";
@@ -344,22 +345,15 @@ function UpdateForm({ incident, onSubmit, submitting }) {
 
 /** Administration d'une page : réglages, composants, incidents. */
 function StatusPageAdmin({ pageId, onChanged, onDeleted }) {
-  const [page, setPage] = useState(null);
-  const [error, setError] = useState("");
+  const { data: page = null, error: loadError, reload } = useApi(
+    () => getStatusPage(pageId),
+    [pageId],
+  );
+  const [actionError, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setPage(await getStatusPage(pageId));
-    } catch {
-      setError("Impossible de charger la page.");
-    }
-  }, [pageId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // L'erreur d'une écriture passe avant celle du chargement.
+  const error = actionError || (loadError ? "Impossible de charger la page." : "");
 
   // Exécute une écriture, recharge, et rend vrai si elle a réussi.
   async function run(action, success, failure) {
@@ -369,7 +363,7 @@ function StatusPageAdmin({ pageId, onChanged, onDeleted }) {
     try {
       await action();
       setNotice(success);
-      await load();
+      reload();
       onChanged?.();
       return true;
     } catch (e) {

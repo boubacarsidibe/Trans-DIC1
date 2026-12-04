@@ -126,7 +126,7 @@ describe("mur d'écran", () => {
     renderAt("/mur");
 
     const link = await screen.findByRole("link", { name: /Poste/ });
-    expect(link).toHaveAttribute("href", "/alertes?alerte=a1");
+    expect(link).toHaveAttribute("href", "/alertes/a1");
     expect(link).toHaveTextContent("Disque occupé — C: = 97 % (seuil > 90)");
     const trend = screen.getByRole("region", { name: "Charge du parc" });
     expect(trend).toHaveTextContent("Processeur 40,5 %");

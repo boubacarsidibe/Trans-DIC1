@@ -5,6 +5,7 @@ import { createMaintenance, toInstant } from "../api/maintenances.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { Badge, StatusBadge } from "../ui/Badges.jsx";
 import { EQUIPMENT_TYPE, label } from "../ui/labels.js";
+import ShortList from "../ui/ShortList.jsx";
 
 function localInput(date) {
   const pad = (n) => String(n).padStart(2, "0");
@@ -153,9 +154,10 @@ function ImpactPanel({ equipmentId, onClose }) {
           {data.learnedLinks.length > 0 && (
             <p className="text-sm mt-2">
               Tombent souvent avec lui :{" "}
-              {data.learnedLinks
-                .map((l) => `${l.equipmentName} (${Math.round(l.confidence * 100)} %)`)
-                .join(", ")}
+              <ShortList
+                title="Équipements qui tombent souvent avec lui"
+                items={data.learnedLinks.map((l) => `${l.equipmentName} (${Math.round(l.confidence * 100)} %)`)}
+              />
             </p>
           )}
         </div>

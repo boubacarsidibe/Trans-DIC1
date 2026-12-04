@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Area,
@@ -24,6 +24,7 @@ import {
   summarize,
   toSeries,
 } from "../api/metrics.js";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import EquipmentInsight from "../ui/EquipmentInsight.jsx";
 import DiscoveredServices from "../ui/DiscoveredServices.jsx";
@@ -35,6 +36,7 @@ import { GROUPS, describe, formatMetric, isState, sortIndicators } from "../ui/m
 
 const formatValue = formatMetric;
 const OVERVIEW_KEYS = ["cpu.usage", "memory.usage", "disk.usage"];
+const NO_HISTORIES = { histories: {}, errors: {} };
 
 // Trois chiffres vus d'un coup d'œil, puis la courbe, puis le tableau pour qui ne voit pas la courbe.
 function MetricChart({ metric, history, periodHours, error, loading }) {
@@ -218,9 +220,6 @@ function MetricsPage() {
   const { role } = useAuth();
   const [equipment, setEquipment] = useState(null);
   const [period, setPeriod] = useState("24h");
-  const [histories, setHistories] = useState({});
-  const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [indicators, setIndicators] = useState([]);
   const [tab, setTab] = useState("overview");
@@ -283,9 +282,13 @@ function MetricsPage() {
   const forecasts = forecastState.id === id ? forecastState.list : [];
   const forecastError = forecastState.id === id && forecastState.error;
 
-  const load = useCallback(async () => {
+  // Un échec de série n'empêche pas les autres : chaque graphe garde son propre message.
+  const {
+    data: { histories, errors } = NO_HISTORIES,
+    loading,
+    reload,
+  } = useApi(async () => {
     const range = periodRange(period);
-    setLoading(true);
     const results = await Promise.allSettled(
       charts.map((m) => getHistory(id, { key: m.key, ...range })),
     );
@@ -296,17 +299,11 @@ function MetricsPage() {
       if (result.status === "fulfilled") nextHistories[key] = result.value;
       else nextErrors[key] = "Impossible de charger cet historique.";
     });
-    setHistories(nextHistories);
-    setErrors(nextErrors);
-    setLoading(false);
-  }, [id, period, charts]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+    return { histories: nextHistories, errors: nextErrors };
+  }, [id, period, signature]);
 
   // Les mesures nouvelles arrivent avec les alertes : on redessine sur le même flux.
-  useLiveUpdates(load);
+  useLiveUpdates(reload);
 
   const periodHours = PERIODS.find((p) => p.id === period)?.hours ?? 24;
 

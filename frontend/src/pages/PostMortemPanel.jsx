@@ -9,6 +9,7 @@ import {
 } from "../api/postmortem.js";
 import { Badge } from "../ui/Badges.jsx";
 import { humanMessage } from "../ui/metricCatalog.js";
+import ShortList from "../ui/ShortList.jsx";
 
 const formatTime = (value) =>
   value
@@ -144,13 +145,19 @@ function PostMortemPanel({ incidentId }) {
 
       <h4 className="insight-title mt-4">Impact</h4>
       <p className="text-sm">
-        {impact.equipmentCount} équipement(s) : {impact.equipments.join(", ")}.{" "}
+        {impact.equipmentCount} équipement(s) : <ShortList title="Équipements touchés par l'incident" items={impact.equipments} />.{" "}
         {impact.notificationsSent} notification(s) envoyée(s), {impact.notificationsFailed} en
         échec.
-        {impact.statusComponents.length > 0 &&
-          ` Pages de statut : ${impact.statusComponents
-            .map((c) => `${c.name}${c.publicPage ? " (publique)" : ""}`)
-            .join(", ")}.`}
+        {impact.statusComponents.length > 0 && (
+          <>
+            {" Pages de statut : "}
+            <ShortList
+              title="Composants de pages de statut touchés"
+              items={impact.statusComponents.map((c) => `${c.name}${c.publicPage ? " (publique)" : ""}`)}
+            />
+            .
+          </>
+        )}
       </p>
 
       <h4 className="insight-title mt-4">Chronologie</h4>
@@ -167,7 +174,7 @@ function PostMortemPanel({ incidentId }) {
         ))}
       </ol>
       {data.responders.length > 0 && (
-        <p className="insight-note">Intervenants : {data.responders.join(", ")}.</p>
+        <p className="insight-note">Intervenants : <ShortList title="Intervenants de l'incident" items={data.responders} />.</p>
       )}
     </section>
   );

@@ -61,6 +61,10 @@ public class LldpNeighbour {
   @Column(name = "ignored", nullable = false)
   private boolean ignored;
 
+  /** LLDP, ou CDP pour un voisin lu en repli sur un équipement qui ne parle pas LLDP. */
+  @Column(name = "protocol", nullable = false, length = 8)
+  private String protocol = "LLDP";
+
   @Column(name = "first_seen_at", nullable = false)
   private Instant firstSeenAt;
 
@@ -166,6 +170,14 @@ public class LldpNeighbour {
 
   public void setIgnored(boolean ignored) {
     this.ignored = ignored;
+  }
+
+  public String getProtocol() {
+    return protocol;
+  }
+
+  public void setProtocol(String protocol) {
+    this.protocol = protocol;
   }
 
   public Instant getFirstSeenAt() {

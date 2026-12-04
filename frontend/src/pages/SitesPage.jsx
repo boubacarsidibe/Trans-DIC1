@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   SITE_STATUSES,
   createSite,
@@ -10,10 +10,13 @@ import {
 } from "../api/sites.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canManageEquipment } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import Modal from "../ui/Modal.jsx";
 import SiteProxyPanel from "./SiteProxyPanel.jsx";
 import { Badge } from "../ui/Badges.jsx";
+
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
 
 const EMPTY = { code: "", name: "", description: "", address: "", status: "ACTIVE", slaTarget: "99.5" };
 
@@ -100,29 +103,30 @@ function SitesPage() {
   const canCreate = role === "ADMIN";
   const [proxySite, setProxySite] = useState(null);
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
+  const {
+    data = EMPTY_PAGE,
+    loading,
+    error: loadError,
+    reload,
+  } = useApi(() => listSitePage({ page }), [page]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null); // null | "new" | site
   const [submitting, setSubmitting] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null);
 
-  const load = useCallback(async (targetPage) => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(await listSitePage({ page: targetPage }));
-    } catch {
-      setError("Impossible de charger les sites.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Chaque chargement efface l'erreur précédente ; celle d'une action passe avant la sienne.
+  const shownError = error || (loadError && !loading ? "Impossible de charger les sites." : "");
 
-  useEffect(() => {
-    load(page);
-  }, [load, page]);
+  function refresh() {
+    setError("");
+    reload();
+  }
+
+  function goToPage(target) {
+    setError("");
+    setPage(target);
+  }
 
   async function save(payload) {
     setSubmitting(true);
@@ -133,7 +137,7 @@ function SitesPage() {
       else await updateSite(editing.id, payload);
       setEditing(null);
       setNotice("Site enregistré.");
-      await load(page);
+      refresh();
     } catch (e) {
       setError(
         e?.response?.status === 409
@@ -153,7 +157,7 @@ function SitesPage() {
     try {
       await deleteSite(target.id);
       setNotice("Site supprimé.");
-      await load(page);
+      refresh();
     } catch (e) {
       setError(
         e?.response?.status === 409
@@ -190,16 +194,16 @@ function SitesPage() {
             {notice}
           </p>
         )}
-        {error && !editing && (
+        {shownError && !editing && (
           <p role="alert" className="notice notice-bad">
-            {error}
+            {shownError}
           </p>
         )}
 
         {editing && (
           <Modal
             title={editing === "new" ? "Ajouter un site" : `Modifier le site ${editing.name}`}
-            error={error}
+            error={shownError}
             size="lg"
             onClose={() => {
               setEditing(null);
@@ -335,6 +339,7 @@ function SitesPage() {
             onClose={() => setProxySite(null)}
           >
             <SiteProxyPanel
+              key={proxySite.id}
               site={proxySite}
               canManage={canManage}
               onClose={() => setProxySite(null)}
@@ -347,7 +352,7 @@ function SitesPage() {
             <button
               type="button"
               disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+              onClick={() => goToPage(page - 1)}
               className="btn btn-secondary btn-sm"
             >
               Précédent
@@ -358,7 +363,7 @@ function SitesPage() {
             <button
               type="button"
               disabled={page + 1 >= totalPages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => goToPage(page + 1)}
               className="btn btn-secondary btn-sm"
             >
               Suivant

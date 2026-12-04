@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { BrainCircuit, RefreshCw } from "lucide-react";
 import {
   MODEL_MODE,
@@ -9,8 +9,10 @@ import {
   trainRiskModel,
 } from "../api/risk.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useApi } from "../hooks/useApi.js";
 import { Badge } from "../ui/Badges.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
+import ShortList from "../ui/ShortList.jsx";
 
 const formatTime = (value) =>
   value ? new Date(value).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—";
@@ -36,30 +38,20 @@ export function RiskBar({ probability }) {
  */
 function RiskPage() {
   const { role } = useAuth();
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  const { data = null, error: loadError, reload } = useApi(() => getRisks(50), []);
+  const [trainError, setTrainError] = useState("");
   const [training, setTraining] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setData(await getRisks(50));
-      setError("");
-    } catch {
-      setError("Impossible de calculer les risques de panne.");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const error =
+    trainError || (loadError ? "Impossible de calculer les risques de panne." : "");
 
   const retrain = async () => {
     setTraining(true);
     try {
       await trainRiskModel();
-      await load();
+      setTrainError("");
+      reload();
     } catch {
-      setError("Le réentraînement a échoué.");
+      setTrainError("Le réentraînement a échoué.");
     } finally {
       setTraining(false);
     }
@@ -72,7 +64,7 @@ function RiskPage() {
       <div className="page-inner">
         <PageHeader
           title="Risque de panne"
-          description="Probabilité qu'un équipement subisse une panne (perte de collecte ou alerte critique) dans les 24 heures, apprise chaque nuit sur l'historique de la plateforme. Chaque score dit pourquoi."
+          description="Risque de panne dans les 24 h, par équipement, avec sa raison."
           actions={
             role === "ADMIN" && (
               <button
@@ -132,7 +124,13 @@ function RiskPage() {
                       <td className="cell-message">
                         {risk.reasons.length === 0
                           ? "Aucun signe particulier"
-                          : risk.reasons.map((reason) => reason.fact).join(" · ")}
+                          : (
+                            <ShortList
+                              title="Signes relevés"
+                              items={risk.reasons.map((reason) => reason.fact)}
+                              separator=" · "
+                            />
+                          )}
                       </td>
                     </tr>
                   );

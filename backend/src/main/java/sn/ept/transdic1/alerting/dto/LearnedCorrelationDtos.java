@@ -31,5 +31,11 @@ public final class LearnedCorrelationDtos {
                   "Part des fenêtres de l'un où l'autre apparaît aussi, dans la direction la plus"
                       + " forte")
           double confiance,
-      Instant vuDepuis) {}
+      Instant vuDepuis,
+      @Schema(
+              description =
+                  "Équipement proposé comme amont si le lien entre dans la topologie : celui dont"
+                      + " les pannes entraînent le plus souvent l'autre. Nul quand rien ne les"
+                      + " distingue.")
+          UUID amontProposeId) {}
 }

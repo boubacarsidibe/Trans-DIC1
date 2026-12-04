@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { getProxy, registerProxy, revokeProxy } from "../api/collection.js";
+import { useApi } from "../hooks/useApi.js";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "jamais");
 
@@ -8,30 +9,17 @@ const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") :
  *
  * <p>Un seul jeton pour tous les équipements du site, et un tampon qui garde les mesures quand la
  * liaison tombe. Le jeton n'est montré qu'une fois : le serveur n'en garde que l'empreinte.
+ *
+ * <p>Le parent le monte avec `key={site.id}` : changer de site repart d'un panneau vierge.
  */
 function SiteProxyPanel({ site, canManage, onClose }) {
-  const [proxy, setProxy] = useState(undefined); // undefined = chargement, null = aucun
+  const { data, error: loadError, reload } = useApi(() => getProxy(site.id), [site.id]);
+  const proxy = loadError ? null : data; // undefined = chargement, null = aucun
   const [token, setToken] = useState("");
   const [confirmRevoke, setConfirmRevoke] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      setProxy(await getProxy(site.id));
-    } catch {
-      setProxy(null);
-      setError("Impossible de lire l'état du proxy.");
-    }
-  }, [site.id]);
-
-  useEffect(() => {
-    setToken("");
-    setNotice("");
-    setError("");
-    setConfirmRevoke(false);
-    load();
-  }, [load]);
+  const shownError = error || (loadError ? "Impossible de lire l'état du proxy." : "");
 
   async function register() {
     setError("");
@@ -39,7 +27,7 @@ function SiteProxyPanel({ site, canManage, onClose }) {
       const created = await registerProxy(site.id);
       setToken(created.token);
       setNotice("Proxy enregistré. Copiez son jeton maintenant : il ne sera plus affiché.");
-      await load();
+      reload();
     } catch {
       setError("L'enregistrement du proxy a échoué.");
     }
@@ -52,7 +40,7 @@ function SiteProxyPanel({ site, canManage, onClose }) {
       setToken("");
       setConfirmRevoke(false);
       setNotice("Proxy révoqué : son jeton ne fonctionne plus.");
-      await load();
+      reload();
     } catch {
       setError("La révocation du proxy a échoué.");
     }
@@ -81,9 +69,9 @@ function SiteProxyPanel({ site, canManage, onClose }) {
           {notice}
         </p>
       )}
-      {error && (
+      {shownError && (
         <p role="alert" className="notice notice-bad mt-4">
-          {error}
+          {shownError}
         </p>
       )}
 

@@ -3812,6 +3812,7 @@ export interface components {
             equipmentId?: string;
             /** Format: uuid */
             upstreamId?: string;
+            lldp?: string;
         };
         SiteResponse: {
             /** Format: uuid */
@@ -4823,7 +4824,9 @@ export interface components {
             matchedEquipmentName?: string;
             matchReason?: string;
             suggestRemoteUpstream?: boolean;
+            directionReason?: string;
             alreadyLinked?: boolean;
+            protocol?: string;
             /** Format: date-time */
             lastSeenAt?: string;
         };
@@ -5637,6 +5640,11 @@ export interface components {
             confiance?: number;
             /** Format: date-time */
             vuDepuis?: string;
+            /**
+             * Format: uuid
+             * @description Équipement proposé comme amont si le lien entre dans la topologie : celui dont les pannes entraînent le plus souvent l'autre. Nul quand rien ne les distingue.
+             */
+            amontProposeId?: string;
         };
         TemplateResponse: {
             kind?: string;

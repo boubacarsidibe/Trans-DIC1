@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   EMPTY_OPTIONS,
   applyTemplate,
@@ -9,6 +9,7 @@ import {
   validateOptions,
 } from "../api/templates.js";
 import { serverMessage } from "../api/probes.js";
+import { useApi } from "../hooks/useApi.js";
 import { SNMP_CONFIGURATION_ACTION, TEMPLATE_ACTION, label } from "../ui/labels.js";
 import { VerifiedBadge } from "./TemplatesPage.jsx";
 
@@ -70,7 +71,10 @@ const counts = (diff) =>
  */
 function TemplateApplyPanel({ equipment, onClose }) {
   const [templates, setTemplates] = useState([]);
-  const [applied, setApplied] = useState([]);
+  const { data: applied = [], reload: reloadApplied } = useApi(
+    () => listAppliedTemplates(equipment.id).catch(() => []),
+    [equipment.id],
+  );
   const [templateId, setTemplateId] = useState("");
   const [values, setValues] = useState(EMPTY_OPTIONS);
   const [errors, setErrors] = useState({});
@@ -80,24 +84,16 @@ function TemplateApplyPanel({ equipment, onClose }) {
   const [busy, setBusy] = useState(false);
   const request = useRef(0);
 
-  const loadApplied = useCallback(async () => {
-    try {
-      setApplied(await listAppliedTemplates(equipment.id));
-    } catch {
-      setApplied([]);
-    }
-  }, [equipment.id]);
-
+  // Le message d'échec du catalogue vit dans `message` : la moindre modification l'efface.
   useEffect(() => {
     let cancelled = false;
     listTemplates()
       .then((found) => !cancelled && setTemplates(found))
       .catch(() => !cancelled && setMessage("Impossible de charger le catalogue des modèles."));
-    loadApplied();
     return () => {
       cancelled = true;
     };
-  }, [loadApplied]);
+  }, []);
 
   function invalidate() {
     request.current += 1;
@@ -136,7 +132,7 @@ function TemplateApplyPanel({ equipment, onClose }) {
         if (ticket === request.current) {
           setResult(diff);
           setPreview(null);
-          await loadApplied();
+          reloadApplied();
         }
       }
     } catch (e) {

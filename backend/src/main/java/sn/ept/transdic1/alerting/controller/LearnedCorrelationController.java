@@ -58,7 +58,8 @@ public class LearnedCorrelationController {
                     proposal.totalWindows(),
                     proposal.support(),
                     proposal.confidence(),
-                    proposal.firstSeenAt()))
+                    proposal.firstSeenAt(),
+                    proposal.suggestedUpstreamId()))
         .toList();
   }
 

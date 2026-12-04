@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   STATE_LABELS,
   TEMPLATE_LABELS,
@@ -9,6 +9,7 @@ import {
   sendTest,
 } from "../api/channels.js";
 import { CHANNEL_CHOICES, SECRET_REFERENCE } from "../api/preferences.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 const formatDate = (value) => (value ? new Date(value).toISOString().replace("T", " ").slice(0, 19) : "—");
@@ -178,35 +179,36 @@ function TemplateEditor({ template, onSaved }) {
 
 function ChannelsPage() {
   const [page, setPage] = useState(0);
-  const [history, setHistory] = useState(null);
   const [templates, setTemplates] = useState([]);
-  const [error, setError] = useState("");
+  // Erreur des modèles ou d'un rejeu ; celle de l'historique vient de useApi.
+  const [actionError, setActionError] = useState("");
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setHistory(await listHistory(page));
-    } catch {
-      setError("Impossible de charger l'historique d'envoi.");
-    }
-  }, [page]);
+  const { data: history, error: historyError, loading, reload } = useApi(
+    () => listHistory(page),
+    [page],
+  );
+  // Comme avant, toute nouvelle lecture de l'historique efface le message précédent.
+  const error =
+    actionError || (historyError && !loading ? "Impossible de charger l'historique d'envoi." : "");
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  function changePage(next) {
+    setActionError("");
+    setPage(next);
+  }
 
   useEffect(() => {
     listTemplates()
       .then(setTemplates)
-      .catch(() => setError("Impossible de charger les modèles de messages."));
+      .catch(() => setActionError("Impossible de charger les modèles de messages."));
   }, []);
 
   async function replayOne(id) {
     try {
       await replay(id);
-      await load();
+      setActionError("");
+      reload();
     } catch {
-      setError("Cette notification ne peut pas être rejouée.");
+      setActionError("Cette notification ne peut pas être rejouée.");
     }
   }
 
@@ -283,7 +285,7 @@ function ChannelsPage() {
               <button
                 type="button"
                 disabled={page === 0}
-                onClick={() => setPage(page - 1)}
+                onClick={() => changePage(page - 1)}
                 className="btn btn-secondary btn-sm"
               >
                 Précédent
@@ -294,7 +296,7 @@ function ChannelsPage() {
               <button
                 type="button"
                 disabled={page + 1 >= totalPages}
-                onClick={() => setPage(page + 1)}
+                onClick={() => changePage(page + 1)}
                 className="btn btn-secondary btn-sm"
               >
                 Suivant

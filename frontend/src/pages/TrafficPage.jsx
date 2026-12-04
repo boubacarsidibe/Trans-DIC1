@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Activity } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -9,6 +9,7 @@ import {
   formatRate,
   getTrafficOverview,
 } from "../api/traffic.js";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
@@ -29,23 +30,13 @@ function Tile({ label, value, hint }) {
 
 function TrafficPage() {
   const [hours, setHours] = useState(3);
-  const [overview, setOverview] = useState(null);
-  const [error, setError] = useState("");
+  const { data: overview = null, error: loadError, reload } = useApi(
+    () => getTrafficOverview(hours),
+    [hours],
+  );
+  const error = loadError ? "Impossible de charger le trafic." : "";
 
-  const load = useCallback(async () => {
-    try {
-      setOverview(await getTrafficOverview(hours));
-      setError("");
-    } catch {
-      setError("Impossible de charger le trafic.");
-    }
-  }, [hours]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useLiveUpdates(load);
+  useLiveUpdates(reload);
 
   const totals = overview?.totals;
   const empty = overview && totals.bytes === 0;
@@ -55,7 +46,7 @@ function TrafficPage() {
       <div className="page-inner">
         <PageHeader
           title="Trafic"
-          description="Ce que les équipements rapportent de leur trafic : combien d’octets, qui parle à qui, et pour quels services."
+          description="Volumes, échanges et services rapportés par les équipements."
           actions={
             <label className="text-sm">
               Période

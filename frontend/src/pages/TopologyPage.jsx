@@ -1,109 +1,35 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link2, Unlink } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Link2, Maximize2, Unlink } from "lucide-react";
 import { useAuth } from "../auth/AuthContext.jsx";
 import {
+  LLDP_CONFIRMED,
+  LLDP_NOT_SEEN,
   acceptLearnedCorrelation,
   acceptNeighbour,
   addLink,
+  directionLabel,
   downstream,
   formatConfidence,
   getLearnedCorrelations,
   getNeighbours,
   getTopology,
   ignoreNeighbour,
+  learnedDirections,
+  neighbourDirections,
   rejectLearnedCorrelation,
-  levels,
   matchLabel,
   removeLink,
 } from "../api/topology.js";
 import { StatusBadge } from "../ui/Badges.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
 import ImpactPanel from "./ImpactPanel.jsx";
-import { EQUIPMENT_STATUS, EQUIPMENT_TYPE, label } from "../ui/labels.js";
-
-const NODE_W = 168;
-const NODE_H = 50;
-const GAP_X = 22;
-const GAP_Y = 64;
-const STATUS_COLORS = { UP: "#1f8a5b", DEGRADED: "#c27b00", MAINTENANCE: "#1160a8", DOWN: "#c4302b", UNKNOWN: "#8a8f97" };
-const short = (text, max = 22) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+import TopologyGraph from "../ui/TopologyGraph.jsx";
+import ShortList from "../ui/ShortList.jsx";
 
 /** Date courte : « 13 nov. », qui suffit pour dire « vu depuis ». */
 const day = (value) =>
   value ? new Date(value).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "—";
-
-/** Graphe en niveaux : l'amont en haut, l'aval en dessous. Décoratif pour un lecteur d'écran (tableau plus bas). */
-function Graph({ nodes, links, selected, impacted, onSelect }) {
-  const layout = useMemo(() => {
-    const depth = levels(nodes, links);
-    const rows = [];
-    for (const node of nodes) {
-      const d = depth.get(node.id) ?? 0;
-      (rows[d] ??= []).push(node);
-    }
-    rows.forEach((row) => row?.sort((a, b) => a.siteName.localeCompare(b.siteName) || a.name.localeCompare(b.name)));
-    const widest = Math.max(1, ...rows.map((row) => row?.length ?? 0));
-    const width = widest * (NODE_W + GAP_X) + GAP_X;
-    const positions = new Map();
-    rows.forEach((row, d) => {
-      if (!row) return;
-      const offset = (width - row.length * (NODE_W + GAP_X) + GAP_X) / 2;
-      row.forEach((node, i) => positions.set(node.id, { x: offset + i * (NODE_W + GAP_X), y: GAP_X + d * (NODE_H + GAP_Y) }));
-    });
-    return { positions, width, height: rows.length * (NODE_H + GAP_Y) + GAP_X };
-  }, [nodes, links]);
-
-  return (
-    <div className="topo-canvas">
-      {/* Le plan se réduit pour tenir dans la largeur disponible, sans défilement horizontal. */}
-      <svg
-        viewBox={`0 0 ${layout.width} ${layout.height}`}
-        width="100%"
-        style={{ maxWidth: layout.width, height: "auto", display: "block" }}
-        role="presentation"
-        aria-hidden="true"
-      >
-        {links.map((link) => {
-          const from = layout.positions.get(link.equipmentId);
-          const to = layout.positions.get(link.upstreamId);
-          if (!from || !to) return null;
-          const hot = selected && (link.upstreamId === selected || impacted.has(link.upstreamId)) && impacted.has(link.equipmentId);
-          return (
-            <path
-              key={link.id}
-              d={`M${from.x + NODE_W / 2} ${from.y} C${from.x + NODE_W / 2} ${from.y - GAP_Y / 2}, ${to.x + NODE_W / 2} ${to.y + NODE_H + GAP_Y / 2}, ${to.x + NODE_W / 2} ${to.y + NODE_H}`}
-              className={hot ? "topo-link topo-link-hot" : "topo-link"}
-            />
-          );
-        })}
-        {nodes.map((node) => {
-          const p = layout.positions.get(node.id);
-          if (!p) return null;
-          const isSelected = node.id === selected;
-          const isImpacted = impacted.has(node.id);
-          const dim = selected && !isSelected && !isImpacted;
-          return (
-            <g
-              key={node.id}
-              transform={`translate(${p.x} ${p.y})`}
-              className={`topo-node${isSelected ? " topo-selected" : ""}${isImpacted ? " topo-impacted" : ""}${dim ? " topo-dim" : ""}`}
-              onClick={() => onSelect(isSelected ? null : node.id)}
-            >
-              <rect width={NODE_W} height={NODE_H} rx="4" />
-              <rect width="5" height={NODE_H} rx="2" fill={STATUS_COLORS[node.status] ?? "#8a8f97"} />
-              <text x="14" y="20" className="topo-name">
-                {short(node.name)}
-              </text>
-              <text x="14" y="38" className="topo-meta">
-                {label(EQUIPMENT_STATUS, node.status)} · {short(label(EQUIPMENT_TYPE, node.type), 14)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
 
 function TopologyPage() {
   const { role } = useAuth();
@@ -200,6 +126,36 @@ function TopologyPage() {
     }
   }
 
+  /**
+   * Fait entrer un lien appris dans la topologie : le lien d'abord, qui peut être refusé s'il
+   * fermerait une boucle, puis l'acceptation, pour que la proposition ne revienne pas.
+   */
+  async function learnedToTopology(correlation, direction) {
+    setError("");
+    setNotice("");
+    try {
+      await addLink(direction.equipmentId, direction.upstreamId);
+    } catch (e) {
+      setError(
+        e?.response?.status === 409
+          ? "Lien refusé : il existe déjà ou créerait une boucle. La proposition reste en attente."
+          : "L’ajout du lien a échoué.",
+      );
+      return;
+    }
+    try {
+      await acceptLearnedCorrelation(correlation.id);
+      setNotice(
+        `Lien ajouté à la topologie : ${direction.label}. Il sert désormais à l’impact d’une panne, au regroupement et au diagnostic.`,
+      );
+    } catch {
+      setNotice(
+        `Lien ajouté à la topologie : ${direction.label}. La proposition n’a pas pu être close : écartez-la ou regroupez-la.`,
+      );
+    }
+    await load();
+  }
+
   async function accept(neighbour, remoteUpstream) {
     setError("");
     setNotice("");
@@ -229,8 +185,11 @@ function TopologyPage() {
   }
 
   const proposals = neighbours.filter((n) => n.matchedEquipmentId && !n.alreadyLinked);
+  const neighboursTitle = `Voisins découverts (${neighbours.some((n) => n.protocol === "CDP") ? "LLDP et CDP" : "LLDP"})`;
   const upstreamOf = (id) => graph.links.filter((l) => l.equipmentId === id);
   const selectedNode = selected ? byId.get(selected) : null;
+  const nameOf = (id) => byId.get(id)?.name ?? "?";
+  const unseen = graph.links.filter((l) => l.lldp === LLDP_NOT_SEEN);
 
   return (
     <main className="app-shell page">
@@ -283,11 +242,34 @@ function TopologyPage() {
           <div className="panel-head">
             <h2 id="graph-title">Graphe des dépendances</h2>
             <span className="text-sm text-slate-400">Cliquez un équipement pour voir l'impact de sa panne.</span>
+            <Link to="/topologie/plan" className="btn btn-secondary btn-sm">
+              <Maximize2 size={14} aria-hidden="true" />
+              Plein écran
+            </Link>
           </div>
+          {unseen.length > 0 && (
+            <p className="notice notice-warn" role="status">
+              {`LLDP ne voit pas ${unseen.length} lien${unseen.length > 1 ? "s" : ""} de la topologie : `}
+              <ShortList
+                title="Liens que LLDP ne voit pas"
+                items={unseen.map((l) => `${nameOf(l.equipmentId)} → ${nameOf(l.upstreamId)}`)}
+              />
+              {`. Les deux équipements parlent LLDP et aucun ne voit l’autre : câble déplacé, ou lien indirect par un commutateur non supervisé. Vérifiez avant de vous fier à l’impact et au regroupement des alertes.`}
+            </p>
+          )}
           {selectedNode && (
             <p className="notice notice-warn" role="status">
               Si <strong>{selectedNode.name}</strong> tombe, {impacted.size} équipement(s) deviennent injoignables
-              {impacted.size > 0 && ` : ${[...impacted].map((id) => byId.get(id)?.name).join(", ")}`}.{" "}
+              {impacted.size > 0 && (
+                <>
+                  {" : "}
+                  <ShortList
+                    title={`Équipements injoignables si ${selectedNode.name} tombe`}
+                    items={[...impacted].map((id) => byId.get(id)?.name)}
+                  />
+                </>
+              )}
+              .{" "}
               <button
                 type="button"
                 onClick={() => setAnalysed(selectedNode.id)}
@@ -307,7 +289,9 @@ function TopologyPage() {
           {graph.nodes.length === 0 ? (
             <p className="text-slate-400">Aucun équipement.</p>
           ) : (
-            <Graph nodes={graph.nodes} links={graph.links} selected={selected} impacted={impacted} onSelect={setSelected} />
+            <div className="topo-canvas">
+              <TopologyGraph nodes={graph.nodes} links={graph.links} selected={selected} impacted={impacted} onSelect={setSelected} />
+            </div>
           )}
         </section>
 
@@ -358,8 +342,10 @@ function TopologyPage() {
               Ces équipements tombent ensemble, encore et encore, alors que la topologie ne les
               relie pas : un serveur et le stockage qu’il monte, une baie et son onduleur, deux
               machines derrière le même cordon mal déclaré. La statistique voit qu’ils arrivent
-              ensemble, pas pourquoi — à vous de dire s’il y a un lien. Accepté, il regroupe leurs
-              alertes en un seul incident ; écarté, il ne reviendra plus.
+              ensemble, pas pourquoi — à vous de dire s’il y a un lien. Ajouté à la topologie, il
+              sert aussi à l’impact d’une panne et au diagnostic ; le sens proposé en premier est
+              celui de l’équipement dont chaque panne entraîne l’autre. Regroupé seulement, il
+              rassemble leurs alertes en un seul incident ; écarté, il ne reviendra plus.
             </p>
             <table className="data-table">
               <caption className="sr-only">Liens entre équipements appris des alertes</caption>
@@ -392,12 +378,26 @@ function TopologyPage() {
                     {isAdmin && (
                       <td>
                         <div className="flex flex-wrap gap-2">
+                          {learnedDirections(correlation).map((direction, index) => (
+                            <button
+                              key={direction.upstreamId}
+                              type="button"
+                              className={
+                                index === 0 && correlation.amontProposeId
+                                  ? "btn btn-primary btn-wrap"
+                                  : "btn btn-secondary btn-wrap"
+                              }
+                              onClick={() => learnedToTopology(correlation, direction)}
+                            >
+                              {direction.label}
+                            </button>
+                          ))}
                           <button
                             type="button"
                             className="btn btn-secondary"
                             onClick={() => decideLearned(correlation, true)}
                           >
-                            Accepter le lien
+                            Regrouper leurs alertes
                           </button>
                           <button
                             type="button"
@@ -422,19 +422,20 @@ function TopologyPage() {
             className="panel panel-flush mt-4 overflow-x-auto"
           >
             <div className="panel-head">
-              <h2 id="voisins-title">Voisins découverts (LLDP)</h2>
+              <h2 id="voisins-title">{neighboursTitle}</h2>
               <span className="badge-muted">
                 {proposals.length} lien{proposals.length > 1 ? "s" : ""} à confirmer
               </span>
             </div>
             <p className="diag-note">
-              Ce que les équipements disent voir au bout de leurs ports. Rien n’est ajouté à la
-              topologie sans votre accord : LLDP dit que deux machines sont voisines, pas laquelle
-              dépend de l’autre. Le sens proposé vient de leur type — vérifiez-le avant
-              d’accepter.
+              Ce que les équipements disent voir au bout de leurs ports, par LLDP ou, à défaut,
+              par CDP. Rien n’est ajouté à la topologie sans votre accord : ces protocoles disent
+              que deux machines sont voisines, pas laquelle dépend de l’autre. Le sens proposé en
+              premier tient compte de la topologie existante, puis de leur type — vérifiez-le
+              avant d’accepter.
             </p>
             <table className="data-table">
-              <caption className="sr-only">Voisins annoncés par LLDP</caption>
+              <caption className="sr-only">Voisins annoncés par LLDP ou CDP</caption>
               <thead>
                 <tr>
                   <th scope="col">Équipement</th>
@@ -456,6 +457,7 @@ function TopologyPage() {
                       <span className="cell-sub">
                         {n.remotePort}
                         {n.remoteManagementAddress ? ` · ${n.remoteManagementAddress}` : ""}
+                        {n.protocol === "CDP" ? " · vu par CDP" : ""}
                       </span>
                     </td>
                     <td>
@@ -472,32 +474,41 @@ function TopologyPage() {
                       <td>
                         {n.alreadyLinked && <span className="cell-sub">déjà dans la topologie</span>}
                         {!n.alreadyLinked && !n.matchedEquipmentId && (
-                          <span className="cell-sub">à inventorier d’abord</span>
+                          <span className="cell-sub">
+                            {n.matchReason === "NOM_AMBIGU"
+                              ? "à relier à la main, avec le formulaire"
+                              : "à inventorier d’abord"}
+                          </span>
                         )}
                         {!n.alreadyLinked && n.matchedEquipmentId && (
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              type="button"
-                              className="btn btn-secondary"
-                              onClick={() => accept(n, true)}
-                            >
-                              {n.equipmentName} dépend de {n.matchedEquipmentName}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary"
-                              onClick={() => accept(n, false)}
-                            >
-                              L’inverse
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-secondary"
-                              onClick={() => ignore(n)}
-                            >
-                              Écarter
-                            </button>
-                          </div>
+                          <>
+                            <div className="flex flex-wrap gap-2">
+                              {neighbourDirections(n).map((direction, index) => (
+                                <button
+                                  key={String(direction.remoteUpstream)}
+                                  type="button"
+                                  className={
+                                    index === 0 && n.directionReason && n.directionReason !== "INDETERMINE"
+                                      ? "btn btn-primary btn-wrap"
+                                      : "btn btn-secondary btn-wrap"
+                                  }
+                                  onClick={() => accept(n, direction.remoteUpstream)}
+                                >
+                                  {direction.label}
+                                </button>
+                              ))}
+                              <button
+                                type="button"
+                                className="btn btn-secondary"
+                                onClick={() => ignore(n)}
+                              >
+                                Écarter
+                              </button>
+                            </div>
+                            {n.directionReason && (
+                              <span className="cell-sub">{directionLabel(n.directionReason)}</span>
+                            )}
+                          </>
                         )}
                       </td>
                     )}
@@ -540,6 +551,8 @@ function TopologyPage() {
                       {ups.map((l) => (
                         <span key={l.id} className="topo-up">
                           {byId.get(l.upstreamId)?.name ?? "?"}
+                          {l.lldp === LLDP_NOT_SEEN && <span className="badge badge-warn">non revu par LLDP</span>}
+                          {l.lldp === LLDP_CONFIRMED && <span className="badge badge-ok">vu par LLDP</span>}
                           {isAdmin && (
                             <button
                               type="button"

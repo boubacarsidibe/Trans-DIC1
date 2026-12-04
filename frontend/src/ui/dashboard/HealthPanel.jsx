@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import ShortList from "../ShortList.jsx";
 
 const HEALTH_LEVELS = {
   bon: { label: "Bon", tone: "ok" },
@@ -61,7 +62,9 @@ function HealthPanel({ sites = [], hosts = [], limit = 5 }) {
                   {host.health}
                 </span>
               </Link>
-              <span className="health-why">{(host.healthReasons ?? []).join(" · ")}</span>
+              <span className="health-why">
+                <ShortList title={`Raisons de la santé de ${host.name}`} items={host.healthReasons} separator=" · " empty="" />
+              </span>
             </li>
           ))}
         </ul>

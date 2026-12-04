@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { listAllEquipment, listSites } from "../api/equipment.js";
 import {
   createEventRule,
@@ -12,6 +12,7 @@ import {
 import { SEVERITIES } from "../api/rules.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canAdministerAlerts } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
 import { Badge, SeverityBadge } from "../ui/Badges.jsx";
 import { EVENT_SEVERITY, EVENT_SEVERITY_ORDER, EVENT_SOURCE, label } from "../ui/labels.js";
 import PageHeader from "../ui/PageHeader.jsx";
@@ -284,13 +285,14 @@ function EventRuleForm({ initial, sites, equipments, submitting, onSubmit, onCan
   );
 }
 
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
+
 function EventRulesPage() {
   const { role } = useAuth();
   const canAdminister = canAdministerAlerts(role);
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Erreur d'une action (formulaire, suppression) ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null);
   const [scope, setScope] = useState({ sites: [], equipments: [] });
@@ -298,24 +300,25 @@ function EventRulesPage() {
   const [pendingDelete, setPendingDelete] = useState(null);
 
   // Seule la réponse à la dernière demande est affichée (changements de page rapides).
-  const latest = useRef(0);
-  const load = useCallback(async (targetPage) => {
-    const request = ++latest.current;
-    setLoading(true);
-    setError("");
-    try {
-      const result = await listEventRules({ page: targetPage });
-      if (request === latest.current) setData(result);
-    } catch {
-      if (request === latest.current) setError("Impossible de charger les règles d'événements.");
-    } finally {
-      if (request === latest.current) setLoading(false);
-    }
-  }, []);
+  const {
+    data = EMPTY_PAGE,
+    error: loadError,
+    loading,
+    reload,
+  } = useApi(() => listEventRules({ page }), [page]);
+  // Comme avant : toute nouvelle lecture de la liste efface le message d'erreur précédent.
+  const error =
+    actionError || (loadError && !loading ? "Impossible de charger les règles d'événements." : "");
 
-  useEffect(() => {
-    load(page);
-  }, [load, page]);
+  function refreshList() {
+    setActionError("");
+    reload();
+  }
+
+  function changePage(next) {
+    setActionError("");
+    setPage(next);
+  }
 
   async function openForm(target) {
     setNotice("");
@@ -324,23 +327,23 @@ function EventRulesPage() {
       setScope({ sites, equipments });
       setEditing(target);
     } catch {
-      setError("Impossible de charger les sites et équipements.");
+      setActionError("Impossible de charger les sites et équipements.");
     }
   }
 
   async function save(payload) {
     setSubmitting(true);
     setNotice("");
-    setError("");
+    setActionError("");
     try {
       if (editing === "new") await createEventRule(payload);
       else await updateEventRule(editing.id, payload);
       setEditing(null);
       setNotice("Règle d'événement enregistrée.");
-      await load(page);
+      refreshList();
     } catch (e) {
       const status = e?.response?.status;
-      setError(
+      setActionError(
         status === 409
           ? "Une règle d'événement porte déjà ce nom."
           : status === 400 && e?.response?.data?.error
@@ -359,9 +362,9 @@ function EventRulesPage() {
     try {
       await deleteEventRule(target.id);
       setNotice("Règle d'événement supprimée.");
-      await load(page);
+      refreshList();
     } catch (e) {
-      setError(
+      setActionError(
         e?.response?.status === 409
           ? "Cette règle a déjà ouvert des alertes : désactivez-la plutôt que de la supprimer."
           : "La suppression a échoué.",
@@ -377,7 +380,7 @@ function EventRulesPage() {
       <div className="page-inner">
         <PageHeader
           title="Règles d'événements"
-          description="Traps SNMP et messages syslog qui ouvrent une alerte, et l'événement qui la résout."
+          description="Traps et syslog qui ouvrent une alerte, et l'événement qui la résout."
           actions={
             canAdminister &&
             !editing && (
@@ -406,7 +409,7 @@ function EventRulesPage() {
             size="lg"
             onClose={() => {
               setEditing(null);
-              setError("");
+              setActionError("");
             }}
           >
           <EventRuleForm
@@ -418,7 +421,7 @@ function EventRulesPage() {
             onSubmit={save}
             onCancel={() => {
               setEditing(null);
-              setError("");
+              setActionError("");
             }}
           />
           </Modal>
@@ -499,7 +502,7 @@ function EventRulesPage() {
           </table>
         </div>
 
-        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        <Pagination page={page} totalPages={totalPages} onChange={changePage} />
       </div>
     </main>
   );

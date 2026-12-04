@@ -21,6 +21,7 @@ import {
 } from "../api/oncall.js";
 import { Badge } from "../ui/Badges.jsx";
 import { ONCALL_LEVEL, label } from "../ui/labels.js";
+import ShortList from "../ui/ShortList.jsx";
 
 const EMPTY_PLANNING = { name: "", description: "", timezone: "Africa/Dakar", allSites: true, siteIds: [] };
 const EMPTY_SHIFT = { userId: "", level: "PRIMARY", startsAt: "", endsAt: "", note: "", override: false };
@@ -544,7 +545,12 @@ function OnCallAdmin({ people, onChanged }) {
       {current && (
         <>
           <p className="mt-3 text-sm text-slate-300">
-            {current.allSites ? "Tous les sites" : current.sites.map((s) => s.name).join(", ")} · fuseau{" "}
+            {current.allSites ? (
+              "Tous les sites"
+            ) : (
+              <ShortList title="Sites couverts par l'astreinte" items={current.sites.map((s) => s.name)} />
+            )}{" "}
+            · fuseau{" "}
             {current.timezone}
             {!current.active && " · inactif"}{" "}
             <button type="button" className="btn btn-secondary btn-sm ml-3" onClick={() => removePlanning(current)}>

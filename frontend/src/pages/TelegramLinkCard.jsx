@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Send } from "lucide-react";
 import { createTelegramCode, getTelegramStatus, unlinkTelegram } from "../api/telegram.js";
+import { useApi } from "../hooks/useApi.js";
 import { Badge } from "../ui/Badges.jsx";
 
 const formatTime = (value) =>
@@ -11,21 +12,13 @@ const formatTime = (value) =>
  * alertes reçues sur Telegram portent les boutons « Je prends » et « Résolu ».
  */
 function TelegramLinkCard() {
-  const [status, setStatus] = useState(null);
+  // Un échec de lecture masque la carte (null).
+  const { data: status = null, reload } = useApi(
+    () => getTelegramStatus().catch(() => null),
+    [],
+  );
   const [code, setCode] = useState(null);
   const [error, setError] = useState("");
-
-  const load = useCallback(async () => {
-    try {
-      setStatus(await getTelegramStatus());
-    } catch {
-      setStatus(null);
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   if (!status || typeof status.linked !== "boolean") return null;
 
@@ -42,7 +35,7 @@ function TelegramLinkCard() {
     try {
       await unlinkTelegram();
       setCode(null);
-      await load();
+      reload();
     } catch {
       setError("La liaison n'a pas pu être retirée.");
     }

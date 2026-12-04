@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Play, Wrench } from "lucide-react";
 import {
   JOB_STATE_LABELS,
@@ -10,6 +10,7 @@ import {
   launchRemediation,
   rejectRemediation,
 } from "../api/remediation.js";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { Badge } from "../ui/Badges.jsx";
 
@@ -26,29 +27,22 @@ function errorText(error) {
  * la commande vit dans la configuration de l'agent.
  */
 function RemediationPanel({ alertId, canAct, alertOpen }) {
-  const [data, setData] = useState(null);
+  // Un échec de lecture masque le panneau (null), comme l'absence d'agent.
+  const { data, reload } = useApi(
+    () => getAlertRemediation(alertId).catch(() => null),
+    [alertId],
+  );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    try {
-      setData(await getAlertRemediation(alertId));
-    } catch {
-      setData(null);
-    }
-  }, [alertId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-  useLiveUpdates(load);
+  useLiveUpdates(reload);
 
   const run = async (operation) => {
     setBusy(true);
     setError("");
     try {
       await operation();
-      await load();
+      reload();
     } catch (failure) {
       setError(errorText(failure));
     } finally {

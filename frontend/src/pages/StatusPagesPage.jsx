@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiMessage, createStatusPage, listStatusPages } from "../api/statusPages.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useApi } from "../hooks/useApi.js";
 import { Badge } from "../ui/Badges.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
 import Modal from "../ui/Modal.jsx";
@@ -16,28 +17,24 @@ import { StateLabel } from "./StatusView.jsx";
 function StatusPagesPage() {
   const { role } = useAuth();
   const isAdmin = role === "ADMIN";
-  const [pages, setPages] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data, error: loadError, loading: fetching, reload } = useApi(() => listStatusPages(), []);
+  const pages = data ?? [];
+  // « Chargement… » ne s'affiche qu'avant la première réponse, pas à chaque rechargement.
+  const loading = data === undefined && !loadError;
+  const [actionError, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [creating, setCreating] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editing, setEditing] = useState(null);
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setPages(await listStatusPages());
-    } catch {
-      setError("Impossible de charger les pages de statut.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Chaque chargement efface l'erreur précédente ; celle d'une action passe avant la sienne.
+  const error =
+    actionError || (loadError && !fetching ? "Impossible de charger les pages de statut." : "");
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const load = useCallback(() => {
+    setError("");
+    reload();
+  }, [reload]);
 
   async function create(values) {
     setSubmitting(true);
@@ -47,7 +44,7 @@ function StatusPagesPage() {
       setCreating(false);
       setNotice("Page créée.");
       setEditing(page.id);
-      await load();
+      load();
     } catch (e) {
       setError(apiMessage(e, "La page n'a pas pu être créée."));
     } finally {
@@ -60,7 +57,7 @@ function StatusPagesPage() {
       <div className="page-inner">
         <PageHeader
           title="Pages de statut"
-          description="L'état des services de l'école tel que le voient les usagers : messagerie, ENT, Wi-Fi…"
+          description="L'état des services vu par les usagers : messagerie, ENT, Wi-Fi…"
           actions={
             isAdmin && !creating ? (
               <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Copy, KeyRound } from "lucide-react";
 import { API_BASE_URL } from "../api/config.js";
 import {
@@ -22,10 +22,19 @@ import {
 } from "../api/enrollment.js";
 import { WAVES, getDeploymentStatus, launchWave, runFailed, runState } from "../api/deployment.js";
 import { listSites } from "../api/equipment.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
+import ShortList from "../ui/ShortList.jsx";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "—");
 const serverUrl = () => API_BASE_URL.replace(/\/api\/v1\/?$/, "");
+const NO_SITES = [];
+const NOT_CONFIGURED = { configured: false, runs: [] };
+
+async function loadEnrollment() {
+  const [tokens, requests] = await Promise.all([listEnrollmentTokens(), listEnrollmentRequests()]);
+  return { tokens, requests };
+}
 
 function CopyButton({ text, label }) {
   const [done, setDone] = useState(false);
@@ -65,55 +74,35 @@ function downloadInventory() {
  * est réservé aux administrateurs côté serveur.
  */
 function AgentEnrollmentPage() {
-  const [tokens, setTokens] = useState(null);
-  const [requests, setRequests] = useState(null);
-  const [sites, setSites] = useState([]);
   const [values, setValues] = useState(EMPTY_TOKEN);
   const [errors, setErrors] = useState({});
   const [created, setCreated] = useState(null);
-  const [selected, setSelected] = useState([]);
+  const [checked, setSelected] = useState([]);
   const [confirmRevoke, setConfirmRevoke] = useState(null);
-  const [error, setError] = useState("");
+  // Erreur d'une action ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
-  const [deployment, setDeployment] = useState(null);
   const [launching, setLaunching] = useState("");
   const [confirmProduction, setConfirmProduction] = useState(false);
   const [deployNotice, setDeployNotice] = useState("");
   const [deployError, setDeployError] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      const [tokenList, requestList] = await Promise.all([
-        listEnrollmentTokens(),
-        listEnrollmentRequests(),
-      ]);
-      setTokens(tokenList);
-      setRequests(requestList);
-      setSelected((current) => current.filter((id) => requestList.some((r) => r.id === id)));
-    } catch {
-      setError("Impossible de charger les jetons et les demandes d'inscription.");
-    }
-  }, []);
+  const { data: enrollment, error: loadError, reload } = useApi(loadEnrollment, []);
+  const tokens = enrollment?.tokens ?? null;
+  const requests = enrollment?.requests ?? null;
+  const error =
+    actionError ||
+    (loadError ? "Impossible de charger les jetons et les demandes d'inscription." : "");
+  // Une demande qui a disparu de la file ne reste pas sélectionnée.
+  const selected = requests ? checked.filter((id) => requests.some((r) => r.id === id)) : checked;
 
-  useEffect(() => {
-    load();
-    listSites()
-      .then(setSites)
-      .catch(() => setSites([]));
-  }, [load]);
+  const { data: sites = NO_SITES } = useApi(() => listSites().catch(() => NO_SITES), []);
 
-  const loadDeployment = useCallback(async () => {
-    try {
-      setDeployment(await getDeploymentStatus());
-    } catch {
-      setDeployment({ configured: false, runs: [] });
-    }
-  }, []);
-
-  useEffect(() => {
-    loadDeployment();
-  }, [loadDeployment]);
+  const { data: deployment = null, reload: reloadDeployment } = useApi(
+    () => getDeploymentStatus().catch(() => NOT_CONFIGURED),
+    [],
+  );
 
   async function launch(wave) {
     setLaunching(wave);
@@ -123,7 +112,7 @@ function AgentEnrollmentPage() {
     try {
       await launchWave(wave);
       setDeployNotice(WAVES[wave].done);
-      await loadDeployment();
+      reloadDeployment();
     } catch (failure) {
       setDeployError(failure?.response?.data?.error ?? "Le lancement du déploiement a échoué.");
     } finally {
@@ -141,21 +130,21 @@ function AgentEnrollmentPage() {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setSaving(true);
-    setError("");
+    setActionError("");
     setNotice("");
     try {
       setCreated(await createEnrollmentToken(toEnrollmentPayload(values)));
       setValues(EMPTY_TOKEN);
-      await load();
+      reload();
     } catch (failure) {
-      setError(failure?.response?.data?.error ?? "La création du jeton d'inscription a échoué.");
+      setActionError(failure?.response?.data?.error ?? "La création du jeton d'inscription a échoué.");
     } finally {
       setSaving(false);
     }
   }
 
   async function revoke(token) {
-    setError("");
+    setActionError("");
     setNotice("");
     try {
       await revokeEnrollmentToken(token.id);
@@ -163,15 +152,15 @@ function AgentEnrollmentPage() {
       setNotice(
         `Jeton « ${token.nom} » révoqué : plus aucune machine ne peut s'inscrire avec lui. Les agents déjà inscrits gardent leur jeton.`,
       );
-      await load();
+      reload();
     } catch {
-      setError("La révocation a échoué.");
+      setActionError("La révocation a échoué.");
     }
   }
 
   async function decide(action) {
     if (selected.length === 0) return;
-    setError("");
+    setActionError("");
     setNotice("");
     try {
       const result =
@@ -182,9 +171,9 @@ function AgentEnrollmentPage() {
         : "";
       setNotice(`${result.traitees} demande(s) ${verb}.${skipped}`);
       setSelected([]);
-      await load();
+      reload();
     } catch {
-      setError("La décision n'a pas pu être enregistrée.");
+      setActionError("La décision n'a pas pu être enregistrée.");
     }
   }
 
@@ -216,7 +205,7 @@ function AgentEnrollmentPage() {
       <div className="page-inner">
         <PageHeader
           title="Inscription des agents"
-          description="Un jeton partagé par toute une vague de déploiement : chaque agent s'inscrit seul et reçoit son propre jeton."
+          description="Un jeton par vague ; chaque agent inscrit reçoit ensuite le sien."
         />
 
         {error && (
@@ -626,7 +615,7 @@ function AgentEnrollmentPage() {
                         </span>
                       </td>
                       <td>
-                        {request.adresses.join(", ") || "—"}
+                        <ShortList title="Adresses déclarées par l'agent" items={request.adresses} />
                         {request.adresseSource && (
                           <span className="block text-xs text-slate-400">
                             vue depuis {request.adresseSource}

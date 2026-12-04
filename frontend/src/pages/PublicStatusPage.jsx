@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { REFRESH_MS, fetchPublicStatus } from "../api/statusPages.js";
+import { useApi } from "../hooks/useApi.js";
 import { COMPONENT_STATE, label } from "../ui/labels.js";
 import StatusView from "./StatusView.jsx";
 
 const time = (value) =>
   new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+const NOT_FOUND = "Cette page de statut n'existe pas ou n'est pas publique.";
+const UNAVAILABLE = "La page de statut est momentanément indisponible. Nouvel essai dans une minute.";
 
 /**
  * Page de statut publique (ADR 0026) : hors de la connexion, sans menu, sans aucun appel à l'API
@@ -14,36 +18,27 @@ const time = (value) =>
  */
 function PublicStatusPage({ fetchImpl }) {
   const { slug } = useParams();
-  const [view, setView] = useState(null);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const request = useRef(0);
-
-  const load = useCallback(async () => {
-    const id = ++request.current;
-    try {
-      const data = await fetchPublicStatus(slug, fetchImpl);
-      if (id !== request.current) return;
-      setView(data);
-      setError("");
-    } catch (e) {
-      if (id !== request.current) return;
-      setError(
-        e.status === 404
-          ? "Cette page de statut n'existe pas ou n'est pas publique."
-          : "La page de statut est momentanément indisponible. Nouvel essai dans une minute.",
-      );
-      if (e.status === 404) setView(null);
-    } finally {
-      if (id === request.current) setLoading(false);
-    }
-  }, [slug, fetchImpl]);
+  // Une page inconnue est une réponse (la vue disparaît) ; une panne passagère garde la dernière vue.
+  const { data, error: failure, reload } = useApi(
+    () =>
+      fetchPublicStatus(slug, fetchImpl).then(
+        (view) => ({ view, notFound: false }),
+        (e) => {
+          if (e.status === 404) return { view: null, notFound: true };
+          throw e;
+        },
+      ),
+    [slug],
+  );
+  const view = data?.view ?? null;
+  const error = failure ? UNAVAILABLE : data?.notFound ? NOT_FOUND : "";
+  // Le message de chargement ne précède que la toute première réponse, pas les relectures.
+  const loading = data === undefined && !failure;
 
   useEffect(() => {
-    load();
-    const timer = setInterval(load, REFRESH_MS);
+    const timer = setInterval(reload, REFRESH_MS);
     return () => clearInterval(timer);
-  }, [load]);
+  }, [reload]);
 
   useEffect(() => {
     document.title = view ? `${view.title} — état des services` : "État des services";

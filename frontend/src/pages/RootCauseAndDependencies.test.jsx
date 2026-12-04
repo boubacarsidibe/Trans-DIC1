@@ -102,6 +102,36 @@ describe("services découverts", () => {
     expect(apiClient.delete).toHaveBeenCalledWith("/equipements/e1/services-suivis/m1");
   });
 
+  it("raccourcit les longues listes : suivis d'abord, trois autres, filtre et ports réduits", async () => {
+    const many = {
+      ...DATA,
+      services: [
+        ...["alpha", "beta", "gamma", "delta", "epsilon"].map((nom) => ({ nom, suivi: false, serviceId: null })),
+        { nom: "zeta", suivi: true, serviceId: "m9" },
+      ],
+      ports: [22, 80, 443, 5432, 8080].map((port) => ({ protocole: "tcp", adresse: "0.0.0.0", port })),
+    };
+    apiClient.get.mockResolvedValue({ data: many });
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <DiscoveredServices equipmentId="e1" canManage />
+      </MemoryRouter>,
+    );
+
+    const items = async () => (await screen.findAllByRole("listitem")).map((li) => li.firstChild.textContent);
+    expect(await items()).toEqual(["zeta — suivi", "alpha", "beta", "gamma"]);
+    expect(screen.getByText(/22 \(IPv4, 0\.0\.0\.0\), 80 .*443 .* et 2 autres/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Voir tout" })).toHaveAttribute("href", "/liste");
+
+    await user.type(screen.getByRole("searchbox"), "eps");
+    expect(await items()).toEqual(["epsilon"]);
+    await user.clear(screen.getByRole("searchbox"));
+
+    await user.click(screen.getByRole("button", { name: "Voir les 2 autres" }));
+    expect(await items()).toHaveLength(6);
+  });
+
   it("montre l'erreur du serveur, et rien sans inventaire ni droit", async () => {
     apiClient.get.mockResolvedValue({ data: DATA });
     apiClient.post.mockRejectedValue({ response: { data: { error: "Une sonde de cet équipement porte déjà le nom « nginx »." } } });

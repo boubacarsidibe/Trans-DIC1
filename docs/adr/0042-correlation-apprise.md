@@ -103,3 +103,21 @@ la répéter.
 - **Rien n'a été éprouvé sur l'historique réel de l'EPT**, qui n'existe pas encore. Les jeux
   d'épreuve sont construits à la main. La part de propositions qu'un administrateur acceptera reste
   inconnue, et c'est le seul chiffre qui dira si la méthode vaut quelque chose.
+
+## Mise à jour du 2026-12-02
+
+Un lien appris ne servait qu'au regroupement en incidents : l'impact d'une panne et le diagnostic,
+qui ne lisent que la topologie, l'ignoraient, même accepté. Une proposition peut désormais **entrer
+dans la topologie**.
+
+- L'écran propose les deux sens. Le premier est celui de l'équipement dont chaque panne entraîne
+  l'autre : à fenêtres communes égales, celui qui a le moins de fenêtres d'alerte a la plus grande
+  part de pannes partagées (champ `amontProposeId`). À égalité, aucun sens n'est mis en avant. La
+  statistique reste une présomption, et l'administrateur choisit.
+- Le lien est créé par la saisie ordinaire de la topologie (contrôle de boucle, audit), puis la
+  proposition est acceptée pour ne pas revenir. Un lien refusé laisse la proposition en attente.
+- « Regrouper leurs alertes » garde le comportement d'origine, pour un lien qu'on ne veut pas tenir
+  pour une dépendance (deux machines sur la même alimentation, par exemple).
+- Le module d'alerte ne dépend toujours pas des services de l'inventaire (règle d'architecture) :
+  c'est l'écran qui enchaîne les deux appels. Si l'acceptation échoue après la création du lien,
+  l'écran le dit et la proposition reste à clore à la main.

@@ -1,8 +1,9 @@
 import RootCausePanel from "./RootCausePanel.jsx";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, ChevronDown, ChevronRight, RefreshCw, Stethoscope } from "lucide-react";
 import { confirmAlertCause, getAlertDiagnostic } from "../api/alerts.js";
+import { useApi } from "../hooks/useApi.js";
 import {
   ALERT_STATE,
   ALERT_TYPE,
@@ -16,6 +17,7 @@ import {
   SIMILAR_CRITERION,
   label,
 } from "../ui/labels.js";
+import ShortList from "../ui/ShortList.jsx";
 
 // Diagnostic d'incident (ADR 0024) : tout le texte vient du serveur et React l'échappe ; aucune
 // insertion de HTML brut. Les cases des pistes sont visuelles : rien n'est enregistré.
@@ -142,7 +144,7 @@ function Impact({ impact }) {
             : "Aucun équipement en aval dans la topologie."}
         </li>
         {impact.servicesTouches > 0 && <li>{impact.servicesTouches} service(s) supervisé(s) concerné(s).</li>}
-        {(impact.sites ?? []).length > 0 && <li>Site(s) : {impact.sites.join(", ")}.</li>}
+        {(impact.sites ?? []).length > 0 && <li>Site(s) : <ShortList title="Sites touchés" items={impact.sites} />.</li>}
       </ul>
       {equipments.length > 0 && (
         <ul className="diag-list" aria-label="Équipements touchés">
@@ -316,30 +318,23 @@ function Steps({ steps }) {
 }
 
 function DiagnosticPanel({ alertId, onOpenAlert, canConfirm = false }) {
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [confirming, setConfirming] = useState(false);
+  // Verdict enregistré dont le recalcul est en cours : « Aucune de ces causes » reste inactif.
+  const [settling, setSettling] = useState(false);
   const [confirmNotice, setConfirmNotice] = useState("");
-  const [error, setError] = useState("");
-  // Chaque demande a un numéro : une réponse qui arrive après une demande plus récente est ignorée.
-  const latest = useRef(0);
+  // Une réponse qui arrive après une demande plus récente (ou après un démontage) est ignorée.
+  const { data, error: failure, loading, reload } = useApi(
+    () => getAlertDiagnostic(alertId).then((computed) => ({ alertId, data: computed })),
+    [alertId],
+  );
+  // Comme avant : un échec efface le diagnostic, et le message disparaît dès qu'un calcul repart.
+  const result = failure ? null : data;
+  const error = failure && !loading ? "Impossible de calculer le diagnostic." : "";
 
-  const load = useCallback(async () => {
-    const request = ++latest.current;
-    setLoading(true);
-    setError("");
-    try {
-      const data = await getAlertDiagnostic(alertId);
-      if (request === latest.current) setResult({ alertId, data });
-    } catch {
-      if (request === latest.current) {
-        setResult(null);
-        setError("Impossible de calculer le diagnostic.");
-      }
-    } finally {
-      if (request === latest.current) setLoading(false);
-    }
-  }, [alertId]);
+  const recompute = () => {
+    setSettling(false);
+    reload();
+  };
 
   /**
    * Enregistre le verdict de l'opérateur, puis recalcule : il doit voir l'effet de son geste, pas
@@ -355,7 +350,8 @@ function DiagnosticPanel({ alertId, onOpenAlert, canConfirm = false }) {
           ? `Merci : le classement tiendra compte de votre réponse (${outcome.causesConfirmees} causes confirmées à ce jour).`
           : `Noté : aucune des causes proposées ne convenait (${outcome.causesConfirmees} causes confirmées à ce jour).`,
       );
-      await load();
+      setSettling(true);
+      reload();
     } catch (e) {
       setConfirmNotice(
         e?.response?.status === 409
@@ -370,14 +366,6 @@ function DiagnosticPanel({ alertId, onOpenAlert, canConfirm = false }) {
   // Le résultat d'une autre alerte n'est jamais affiché, même le temps du nouveau calcul.
   const diagnostic = result?.alertId === alertId ? result.data : null;
 
-  useEffect(() => {
-    load();
-    return () => {
-      // Démontage ou changement d'alerte : la réponse en cours ne sera plus affichée.
-      latest.current += 1;
-    };
-  }, [load]);
-
   if (loading && !diagnostic) {
     return (
       <p role="status" aria-live="polite" className="diag-loading">
@@ -391,7 +379,7 @@ function DiagnosticPanel({ alertId, onOpenAlert, canConfirm = false }) {
         <p role="alert" className="notice notice-bad">
           {error}
         </p>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={load}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={recompute}>
           Réessayer
         </button>
       </div>
@@ -411,7 +399,7 @@ function DiagnosticPanel({ alertId, onOpenAlert, canConfirm = false }) {
         <h2>
           <Stethoscope size={18} aria-hidden="true" /> Diagnostic
         </h2>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={load} disabled={loading}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={recompute} disabled={loading}>
           <RefreshCw size={14} aria-hidden="true" />
           Recalculer
         </button>
@@ -451,7 +439,7 @@ function DiagnosticPanel({ alertId, onOpenAlert, canConfirm = false }) {
                   type="button"
                   className="btn btn-ghost btn-sm"
                   onClick={() => confirm(null)}
-                  disabled={confirming}
+                  disabled={confirming || (settling && loading)}
                 >
                   Aucune de ces causes
                 </button>

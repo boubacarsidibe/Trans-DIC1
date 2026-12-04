@@ -31,8 +31,8 @@ import sn.ept.transdic1.common.scheduling.JobGuard;
  * (signaux dédoublonnés, fait unique par fenêtre) et rattrape les mesures arrivées en retard.
  */
 @Service
-public class PowerReturnDetector {
-  private static final Logger LOG = LoggerFactory.getLogger(PowerReturnDetector.class);
+public class PowerReturnDetectionService {
+  private static final Logger LOG = LoggerFactory.getLogger(PowerReturnDetectionService.class);
   static final double UPS_OFF_BELOW = 100.0;
   static final double UPS_BACK_FROM = 180.0;
   static final Duration LOOKBACK = Duration.ofMinutes(15);
@@ -44,7 +44,7 @@ public class PowerReturnDetector {
   private final TransactionTemplate transaction;
   private final Clock clock;
 
-  public PowerReturnDetector(
+  public PowerReturnDetectionService(
       JdbcTemplate jdbc, JobGuard jobs, TransactionTemplate transaction, Clock clock) {
     this.jdbc = jdbc;
     this.jobs = jobs;

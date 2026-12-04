@@ -122,6 +122,24 @@ describe("Écran Sécurité", () => {
     expect(await screen.findByText("Aucune technique reconnue sur la période.")).toBeInTheDocument();
   });
 
+  it("résume une période calme en un seul panneau", async () => {
+    apiClient.get.mockResolvedValue({
+      data: {
+        ...overview,
+        counts: { attacks: 0, suspects: 0, authFailures: 0, webErrors: 0, distinctSources: 0 },
+        topAttackers: [],
+        targets: [],
+        techniques: [],
+        recent: [],
+      },
+    });
+    show();
+
+    expect(await screen.findByText(/Rien à signaler sur la période/)).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Dernières lignes retenues" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/pas une classification/)).not.toBeInTheDocument();
+  });
+
   it("nomme chaque nature en français", () => {
     expect(kindLabel("WEB_SUSPECT")).toBe("Forme inhabituelle");
     expect(kindTone("WEB_SUSPECT")).toBe("warn");

@@ -55,7 +55,9 @@ const neighbours = [
     matchedEquipmentName: "sw-coeur",
     matchReason: "ADRESSE",
     suggestRemoteUpstream: true,
+    directionReason: "TYPE",
     alreadyLinked: false,
+    protocol: "LLDP",
     lastSeenAt: "2026-11-12T09:00:00Z",
   },
   {
@@ -86,10 +88,15 @@ function show() {
   );
 }
 
-function mockGets() {
+function mockGets(discovered = neighbours) {
   apiClient.get.mockImplementation((url) =>
-    Promise.resolve({ data: url === "/topologie/voisins" ? neighbours : graph }),
+    Promise.resolve({ data: url === "/topologie/voisins" ? discovered : graph }),
   );
+}
+
+/** Un seul voisin, le premier, modifié. */
+function neighboursWith(overrides) {
+  mockGets([{ ...neighbours[0], ...overrides }]);
 }
 
 describe("Voisins LLDP dans la topologie", () => {
@@ -142,6 +149,52 @@ describe("Voisins LLDP dans la topologie", () => {
   it("explique en français comment le voisin a été reconnu", () => {
     expect(matchLabel("ADRESSE")).toBe("reconnu par son adresse de gestion");
     expect(matchLabel("NOM")).toBe("reconnu par son nom");
+    expect(matchLabel("NOM_AMBIGU")).toMatch(/plusieurs équipements/);
     expect(matchLabel(null)).toBe("pas dans l’inventaire");
+  });
+
+  it("met en premier le sens proposé et dit d'où il vient", async () => {
+    neighboursWith({ suggestRemoteUpstream: false, directionReason: "BOUCLE" });
+    show();
+    await waitFor(() => expect(screen.getByText("Voisins découverts (LLDP)")).toBeInTheDocument());
+
+    const proposed = screen.getByRole("button", { name: "sw-coeur dépend de sw-amphi" });
+    expect(proposed).toHaveClass("btn-primary");
+    expect(screen.getByText(/l’autre sens fermerait une boucle/)).toBeInTheDocument();
+
+    await userEvent.click(proposed);
+    expect(apiClient.post).toHaveBeenCalledWith("/topologie/voisins/n1/accepter", {
+      remoteUpstream: false,
+    });
+  });
+
+  it("dit quand rien ne permet de proposer un sens", async () => {
+    neighboursWith({ directionReason: "INDETERMINE" });
+    show();
+    await waitFor(() => expect(screen.getByText("Voisins découverts (LLDP)")).toBeInTheDocument());
+
+    expect(screen.getByText(/à vous de choisir/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "sw-amphi dépend de sw-coeur" })).not.toHaveClass(
+      "btn-primary",
+    );
+  });
+
+  it("un nom porté par plusieurs équipements n'est pas rattaché, et l'écran le dit", async () => {
+    neighboursWith({ matchedEquipmentId: null, matchedEquipmentName: null, matchReason: "NOM_AMBIGU" });
+    show();
+    await waitFor(() => expect(screen.getByText("Voisins découverts (LLDP)")).toBeInTheDocument());
+
+    expect(screen.getByText(/porté par plusieurs équipements/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /dépend de/ })).toBeNull();
+  });
+
+  it("un voisin lu par CDP le dit", async () => {
+    neighboursWith({ protocol: "CDP" });
+    show();
+
+    await waitFor(() =>
+      expect(screen.getByText("Voisins découverts (LLDP et CDP)")).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/vu par CDP/)).toBeInTheDocument();
   });
 });

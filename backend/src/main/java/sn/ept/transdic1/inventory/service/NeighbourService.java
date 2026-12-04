@@ -24,9 +24,9 @@ import sn.ept.transdic1.inventory.repository.LldpNeighbourRepository;
 public class NeighbourService {
   /**
    * Qui est en amont de qui, quand les deux bouts sont reconnus. LLDP ne le dit pas : il dit
-   * seulement que deux machines sont voisines. On propose donc un sens d'après le type — un poste
-   * dépend d'un commutateur, un commutateur d'un routeur — et l'administrateur le retourne d'un
-   * clic si la réalité est autre.
+   * seulement que deux machines sont voisines. Le sens proposé vient d'abord de la topologie
+   * existante (voir {@link #suggest}), puis du type — un poste dépend d'un commutateur, un
+   * commutateur d'un routeur — et l'administrateur le retourne d'un clic si la réalité est autre.
    */
   private static final List<EquipmentType> UPSTREAM_FIRST =
       List.of(
@@ -35,6 +35,11 @@ public class NeighbourService {
           EquipmentType.WIFI_ACCESS_POINT,
           EquipmentType.SERVER,
           EquipmentType.VIRTUAL_MACHINE);
+
+  static final String BY_LOOP = "BOUCLE";
+  static final String BY_TYPE = "TYPE";
+  static final String BY_TOPOLOGY = "TOPOLOGIE";
+  static final String UNDECIDED = "INDETERMINE";
 
   private final LldpNeighbourRepository neighbours;
   private final TopologyService topology;
@@ -137,7 +142,7 @@ public class NeighbourService {
 
   private Neighbour toDto(LldpNeighbour neighbour) {
     var matched = neighbour.getMatchedEquipment();
-    boolean remoteUpstream = suggestsRemoteUpstream(neighbour);
+    Suggestion suggestion = suggest(neighbour);
     return new Neighbour(
         neighbour.getId(),
         neighbour.getEquipment().getId(),
@@ -152,19 +157,53 @@ public class NeighbourService {
         matched == null ? null : matched.getId(),
         matched == null ? null : matched.getName(),
         neighbour.getMatchReason(),
-        remoteUpstream,
+        suggestion.remoteUpstream(),
+        suggestion.reason(),
         matched != null && topology.hasLink(neighbour.getEquipment().getId(), matched.getId()),
+        neighbour.getProtocol(),
         neighbour.getLastSeenAt());
   }
 
-  /** Sens proposé : le type le plus « cœur de réseau » est tenu pour l'amont. */
-  private boolean suggestsRemoteUpstream(LldpNeighbour neighbour) {
+  /** Sens proposé pour le lien, et d'où il vient. */
+  private record Suggestion(boolean remoteUpstream, String reason) {}
+
+  /**
+   * Sens proposé, du plus sûr au plus fragile :
+   *
+   * <ol>
+   *   <li><b>boucle</b> : si l'un dépend déjà, même indirectement, de l'autre, le sens inverse
+   *       serait refusé ; il n'est jamais proposé, quel que soit le type ;
+   *   <li><b>type</b> : le type le plus « cœur de réseau » est l'amont ;
+   *   <li><b>topologie</b> : entre deux équipements de même type, celui qui a déjà un amont est
+   *       relié vers le cœur, l'autre en dépend ;
+   *   <li>sinon <b>indéterminé</b> : rien ne les distingue, et l'écran le dit plutôt que de
+   *       deviner.
+   * </ol>
+   *
+   * Dans tous les cas l'administrateur confirme : LLDP ne dit jamais qui dépend de qui.
+   */
+  private Suggestion suggest(LldpNeighbour neighbour) {
     if (neighbour.getMatchedEquipment() == null) {
-      return true;
+      return new Suggestion(true, null);
     }
-    int local = rank(neighbour.getEquipment().getType());
-    int remote = rank(neighbour.getMatchedEquipment().getType());
-    return remote <= local;
+    UUID local = neighbour.getEquipment().getId();
+    UUID remote = neighbour.getMatchedEquipment().getId();
+    boolean remoteUpstreamLoops = topology.dependsOn(remote, local);
+    boolean localUpstreamLoops = topology.dependsOn(local, remote);
+    if (remoteUpstreamLoops != localUpstreamLoops) {
+      return new Suggestion(localUpstreamLoops, BY_LOOP);
+    }
+    int localRank = rank(neighbour.getEquipment().getType());
+    int remoteRank = rank(neighbour.getMatchedEquipment().getType());
+    if (localRank != remoteRank) {
+      return new Suggestion(remoteRank < localRank, BY_TYPE);
+    }
+    boolean localLinked = topology.hasUpstream(local);
+    boolean remoteLinked = topology.hasUpstream(remote);
+    if (localLinked != remoteLinked) {
+      return new Suggestion(remoteLinked, BY_TOPOLOGY);
+    }
+    return new Suggestion(true, UNDECIDED);
   }
 
   private int rank(EquipmentType type) {

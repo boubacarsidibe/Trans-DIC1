@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import ViewsPage from "./pages/ViewsPage.jsx";
 import OidcCallbackPage from "./pages/OidcCallbackPage.jsx";
 import TopologyPage from "./pages/TopologyPage.jsx";
+import TopologyPlanPage from "./pages/TopologyPlanPage.jsx";
+import FullListPage from "./pages/FullListPage.jsx";
 import WallPage from "./pages/WallPage.jsx";
 import EventsPage from "./pages/EventsPage.jsx";
 import EventRulesPage from "./pages/EventRulesPage.jsx";
@@ -26,6 +28,7 @@ import MetricsPage from "./pages/MetricsPage.jsx";
 import SitesPage from "./pages/SitesPage.jsx";
 import UsersPage from "./pages/UsersPage.jsx";
 import AlertsPage from "./pages/AlertsPage.jsx";
+import AlertDetailPage from "./pages/AlertDetailPage.jsx";
 import IncidentsPage from "./pages/IncidentsPage.jsx";
 import KpiPage from "./pages/KpiPage.jsx";
 import RiskPage from "./pages/RiskPage.jsx";
@@ -62,9 +65,12 @@ function App() {
           <Route path="/modeles" element={<TemplatesPage />} />
           <Route path="/sites" element={<SitesPage />} />
           <Route path="/topologie" element={<TopologyPage />} />
+          <Route path="/topologie/plan" element={<TopologyPlanPage />} />
+          <Route path="/liste" element={<FullListPage />} />
           <Route path="/wifi" element={<WifiPage />} />
           <Route path="/dependances" element={<DependenciesPage />} />
           <Route path="/alertes" element={<AlertsPage />} />
+          <Route path="/alertes/:id" element={<AlertDetailPage />} />
           <Route path="/incidents" element={<IncidentsPage />} />
           <Route path="/indicateurs" element={<KpiPage />} />
           <Route path="/risques" element={<RiskPage />} />

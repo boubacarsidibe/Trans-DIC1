@@ -94,7 +94,7 @@ describe("tableau de bord", () => {
   it("affiche les problèmes lisibles et cliquables", async () => {
     renderDashboard();
     const link = await screen.findByRole("link", { name: "Processeur (CPU) > 95" });
-    expect(link).toHaveAttribute("href", "/alertes?alerte=p1");
+    expect(link).toHaveAttribute("href", "/alertes/p1");
   });
 
   it("ne garde que l'essentiel : ni raccourci de réglage, ni bloc secondaire", async () => {

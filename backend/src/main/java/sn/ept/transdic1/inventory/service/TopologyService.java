@@ -2,16 +2,24 @@ package sn.ept.transdic1.inventory.service;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import sn.ept.transdic1.audit.service.AuditService;
 import sn.ept.transdic1.common.scope.SiteScope;
+import sn.ept.transdic1.inventory.dto.TopologyDtos;
 import sn.ept.transdic1.inventory.dto.TopologyDtos.Graph;
 import sn.ept.transdic1.inventory.dto.TopologyDtos.Impact;
 import sn.ept.transdic1.inventory.dto.TopologyDtos.Link;
@@ -39,13 +47,34 @@ public class TopologyService {
   private final JdbcTemplate jdbc;
   private final AuditService audit;
   private final SiteScope scope;
+  private final Clock clock;
 
-  public TopologyService(JdbcTemplate jdbc, AuditService audit, SiteScope scope) {
+  /**
+   * Âge au-delà duquel une lecture LLDP ne dit plus rien du câblage : trois intervalles de lecture,
+   * pour qu'une lecture manquée ne fasse pas basculer l'état des liens.
+   */
+  private final Duration lldpFreshness;
+
+  public TopologyService(
+      JdbcTemplate jdbc,
+      AuditService audit,
+      SiteScope scope,
+      Clock clock,
+      @Value("${collection.snmp.lldp.interval-minutes:60}") long lldpIntervalMinutes) {
     this.jdbc = jdbc;
     this.audit = audit;
     this.scope = scope;
+    this.clock = clock;
+    this.lldpFreshness = Duration.ofMinutes(3 * Math.max(5, lldpIntervalMinutes));
   }
 
+  /**
+   * Graphe visible par le compte. Chaque lien dit ce que le voisinage LLDP ou CDP récent en pense :
+   * la topologie est saisie ou acceptée à la main, et un câble déplacé sans qu'elle suive
+   * fausserait en silence l'impact, le regroupement et le diagnostic. {@code NON_REVU} ne prouve
+   * pas que le lien est faux (il peut passer par un commutateur non supervisé) : il demande qu'on
+   * le vérifie.
+   */
   @Transactional(readOnly = true)
   public Graph graph() {
     // Périmètre d'accès : seuls les équipements visibles, et les liens entre deux d'entre eux.
@@ -62,11 +91,75 @@ public class TopologyService {
                     rs.getObject(1, UUID.class),
                     rs.getObject(2, UUID.class),
                     rs.getObject(3, UUID.class)));
+    LldpView lldp = lldpView();
     links =
         links.stream()
             .filter(l -> visible.contains(l.equipmentId()) && visible.contains(l.upstreamId()))
+            .map(l -> new Link(l.id(), l.equipmentId(), l.upstreamId(), lldp.status(l)))
             .toList();
     return new Graph(nodes, links);
+  }
+
+  /**
+   * Ce que disent les lectures LLDP et CDP récentes : les équipements qui en rendent (ils parlent
+   * le protocole), et les paires qu'un des deux voit au bout d'un port. Un voisin écarté compte :
+   * on a fait taire la proposition, le câble est toujours là.
+   */
+  private record LldpView(Set<UUID> listening, Set<List<UUID>> seen) {
+    String status(Link link) {
+      if (seen.contains(pair(link.equipmentId(), link.upstreamId()))) {
+        return TopologyDtos.LINK_CONFIRMED;
+      }
+      if (listening.contains(link.equipmentId()) && listening.contains(link.upstreamId())) {
+        return TopologyDtos.LINK_NOT_SEEN;
+      }
+      return TopologyDtos.LINK_UNKNOWN;
+    }
+  }
+
+  private static List<UUID> pair(UUID first, UUID second) {
+    return first.compareTo(second) < 0 ? List.of(first, second) : List.of(second, first);
+  }
+
+  private LldpView lldpView() {
+    var listening = new HashSet<UUID>();
+    var seen = new HashSet<List<UUID>>();
+    jdbc.query(
+        "SELECT equipment_id, matched_equipment_id FROM lldp_neighbour WHERE last_seen_at >= ?",
+        (RowCallbackHandler)
+            rs -> {
+              UUID on = rs.getObject(1, UUID.class);
+              listening.add(on);
+              UUID sees = rs.getObject(2, UUID.class);
+              if (sees != null) {
+                seen.add(pair(on, sees));
+              }
+            },
+        Timestamp.from(clock.instant().minus(lldpFreshness)));
+    return new LldpView(listening, seen);
+  }
+
+  /** Vrai si {@code equipmentId} dépend, même indirectement, de {@code upstreamId}. */
+  @Transactional(readOnly = true)
+  public boolean dependsOn(UUID equipmentId, UUID upstreamId) {
+    Integer found =
+        jdbc.queryForObject(
+            DOWNSTREAM + " SELECT count(*) FROM down WHERE id = ?",
+            Integer.class,
+            upstreamId,
+            equipmentId);
+    return found != null && found > 0;
+  }
+
+  /** Vrai si l'équipement dépend déjà d'au moins un amont. */
+  @Transactional(readOnly = true)
+  public boolean hasUpstream(UUID equipmentId) {
+    Integer found =
+        jdbc.queryForObject(
+            "SELECT count(*) FROM equipment_link WHERE equipment_id = ?",
+            Integer.class,
+            equipmentId);
+    return found != null && found > 0;
   }
 
   @Transactional
@@ -78,13 +171,7 @@ public class TopologyService {
     requireEquipment(equipmentId);
     requireEquipment(upstreamId);
     // L'amont ne doit pas déjà dépendre (même indirectement) de l'équipement : ce serait un cycle.
-    Integer loops =
-        jdbc.queryForObject(
-            DOWNSTREAM + " SELECT count(*) FROM down WHERE id = ?",
-            Integer.class,
-            equipmentId,
-            upstreamId);
-    if (loops != null && loops > 0) {
+    if (dependsOn(upstreamId, equipmentId)) {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Ce lien créerait une boucle dans la topologie");
     }

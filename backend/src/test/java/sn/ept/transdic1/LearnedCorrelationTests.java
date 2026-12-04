@@ -125,6 +125,22 @@ class LearnedCorrelationTests {
         .containsExactlyInAnyOrder("Serveur applicatif", "Baie de stockage");
     assertThat(proposal.together()).isEqualTo(6);
     assertThat(proposal.confidence()).isEqualTo(1.0);
+    // Toujours ensemble, jamais seuls : rien ne dit lequel entraîne l'autre.
+    assertThat(proposal.suggestedUpstreamId()).isNull();
+  }
+
+  @Test
+  @DisplayName("L'amont proposé est celui dont chaque panne entraîne l'autre")
+  void thesuggestedUpstreamIsTheOneWhoseEveryFailureTakesTheOtherDown() {
+    sixTimesTogether();
+    // Le serveur tombe aussi seul, deux fois : c'est la baie qui l'entraîne, pas l'inverse.
+    past(server, base.plus(Duration.ofDays(7)));
+    past(server, base.plus(Duration.ofDays(8)));
+    em.flush();
+
+    mine();
+
+    assertThat(learned.proposed().get(0).suggestedUpstreamId()).isEqualTo(storage.getId());
   }
 
   @Test

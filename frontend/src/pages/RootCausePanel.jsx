@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
 import { GitBranch } from "lucide-react";
 import { STEP_TYPES, getAlertRootCause, getIncidentRootCause } from "../api/rootCause.js";
+import { useApi } from "../hooks/useApi.js";
 
 /** Une chaîne : chaque étape avec sa relation, son état écrit en toutes lettres et ses preuves. */
 function Chain({ chemin }) {
@@ -30,27 +30,17 @@ function Chain({ chemin }) {
  * puis la chaîne descendue jusqu'à la cause, et les autres causes candidates s'il y en a.
  */
 function RootCausePanel({ alertId, incidentId }) {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  // Un calcul en échec rend null : son message s'efface dès qu'un nouveau calcul est lancé.
+  const { data = null, loading } = useApi(
+    () =>
+      (alertId ? getAlertRootCause(alertId) : getIncidentRootCause(incidentId)).catch(() => null),
+    [alertId ?? null, incidentId ?? null],
+  );
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setData(alertId ? await getAlertRootCause(alertId) : await getIncidentRootCause(incidentId));
-    } catch {
-      setData(null);
-      setError("Impossible de calculer la cause racine.");
-    }
-  }, [alertId, incidentId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  if (error) {
+  if (data === null && !loading) {
     return (
       <p role="alert" className="notice notice-bad">
-        {error}
+        Impossible de calculer la cause racine.
       </p>
     );
   }
@@ -77,8 +67,8 @@ function RootCausePanel({ alertId, incidentId }) {
       {others.length > 0 && (
         <details className="mt-2">
           <summary>Autres causes possibles au même moment ({others.length})</summary>
-          {others.map((chemin) => (
-            <div key={chemin.conclusion} className="mt-2">
+          {others.map((chemin, index) => (
+            <div key={`${chemin.conclusion}-${index}`} className="mt-2">
               <p>{chemin.conclusion}</p>
               <Chain chemin={chemin} />
             </div>

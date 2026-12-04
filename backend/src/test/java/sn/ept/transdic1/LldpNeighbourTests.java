@@ -25,6 +25,7 @@ import sn.ept.transdic1.inventory.repository.EquipmentRepository;
 import sn.ept.transdic1.inventory.repository.LldpNeighbourRepository;
 import sn.ept.transdic1.inventory.repository.SiteRepository;
 import sn.ept.transdic1.inventory.service.NeighbourService;
+import sn.ept.transdic1.inventory.service.TopologyService;
 
 /**
  * Voisins LLDP sur une vraie base : ce qui est enregistré, ce qui est reconnu dans l'inventaire, et
@@ -41,7 +42,9 @@ class LldpNeighbourTests {
   @Autowired private EquipmentRepository equipments;
   @Autowired private JdbcTemplate jdbc;
   @Autowired private jakarta.persistence.EntityManager em;
+  @Autowired private TopologyService topology;
 
+  private Site site;
   private Equipment router;
   private Equipment access;
   private static final Instant NOW = Instant.parse("2026-11-12T09:00:00Z");
@@ -49,7 +52,7 @@ class LldpNeighbourTests {
   @BeforeEach
   void data() {
     String unique = UUID.randomUUID().toString();
-    Site site = sites.saveAndFlush(new Site("LLD-" + unique.substring(0, 8), "Site LLDP"));
+    site = sites.saveAndFlush(new Site("LLD-" + unique.substring(0, 8), "Site LLDP"));
     router =
         equipments.saveAndFlush(
             equipment("LLD-RT-" + unique, "sw-coeur", "10.94.1.1", EquipmentType.ROUTER, site));
@@ -67,7 +70,125 @@ class LldpNeighbourTests {
   private LldpTable.Neighbour seen(
       int port, String chassis, String portId, String systemName, String address) {
     return new LldpTable.Neighbour(
-        port, "Gi0/" + port, chassis, portId, "Vers " + systemName, systemName, "IOS", address);
+        port,
+        "Gi0/" + port,
+        chassis,
+        portId,
+        "Vers " + systemName,
+        systemName,
+        "IOS",
+        address,
+        LldpTable.PROTOCOL);
+  }
+
+  private Equipment another(String name, String address, EquipmentType type) {
+    return equipments.saveAndFlush(
+        equipment("LLD-EQ-" + UUID.randomUUID(), name, address, type, site));
+  }
+
+  private Neighbour discoveredOn(Equipment equipment) {
+    return neighbours.discovered().stream()
+        .filter(n -> n.equipmentId().equals(equipment.getId()))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  @Test
+  @DisplayName("Un nom porté par deux équipements ne suffit pas à reconnaître un voisin")
+  void anameSharedByTwoEquipmentsIsNotEnoughToRecogniseANeighbour() {
+    another("SW-Coeur", "10.94.1.9", EquipmentType.SWITCH);
+
+    collection.update(
+        access,
+        List.of(seen(2, "00:1a:2b:3c:4d:5f", "Gi0/2", "sw-coeur.ept.sn", null)),
+        List.of(),
+        NOW);
+    em.flush();
+
+    var stored = repository.findByEquipmentId(access.getId()).get(0);
+    assertThat(stored.getMatchedEquipment()).isNull();
+    assertThat(stored.getMatchReason()).isEqualTo("NOM_AMBIGU");
+  }
+
+  @Test
+  @DisplayName("Une adresse IPv6 reconnaît le voisin, quelle que soit son écriture")
+  void anipv6AddressRecognisesTheNeighbourWhateverItsSpelling() {
+    Equipment v6 = another("rt-v6", "2001:DB8::5", EquipmentType.ROUTER);
+
+    collection.update(
+        access,
+        List.of(seen(5, "00:1a:2b:3c:4d:60", "Gi0/5", "autre", "2001:db8:0:0:0:0:0:5")),
+        List.of(),
+        NOW);
+    em.flush();
+
+    var stored = repository.findByEquipmentId(access.getId()).get(0);
+    assertThat(stored.getMatchedEquipment().getId()).isEqualTo(v6.getId());
+    assertThat(stored.getMatchReason()).isEqualTo("ADRESSE");
+  }
+
+  @Test
+  @DisplayName("Un voisin vu par CDP le dit, et se range comme un voisin LLDP")
+  void aneighbourSeenByCdpSaysSo() {
+    var cdp =
+        new LldpTable.Neighbour(
+            12,
+            "Gi0/12",
+            "sw-coeur.ept.sn",
+            "GigabitEthernet0/24",
+            null,
+            "sw-coeur.ept.sn",
+            "cisco WS-C2960",
+            "10.94.1.1",
+            "CDP");
+
+    collection.update(access, List.of(cdp), List.of(), NOW);
+    em.flush();
+
+    var stored = repository.findByEquipmentId(access.getId()).get(0);
+    assertThat(stored.getProtocol()).isEqualTo("CDP");
+    assertThat(stored.getMatchedEquipment().getId()).isEqualTo(router.getId());
+    assertThat(discoveredOn(access).protocol()).isEqualTo("CDP");
+  }
+
+  @Test
+  @DisplayName("Le sens proposé n'est jamais celui qu'une boucle ferait refuser")
+  void theproposedDirectionIsNeverOneALoopWouldRefuse() {
+    // Le routeur dépend déjà du commutateur, par un serveur : le type dirait l'inverse.
+    Equipment server = another("srv-milieu", "10.94.1.4", EquipmentType.SERVER);
+    topology.addLink(router.getId(), server.getId());
+    topology.addLink(server.getId(), access.getId());
+
+    collection.update(
+        access,
+        List.of(seen(1, "00:1a:2b:3c:4d:5e", "Gi0/24", "sw-coeur", "10.94.1.1")),
+        List.of(),
+        NOW);
+    em.flush();
+
+    Neighbour neighbour = discoveredOn(access);
+    assertThat(neighbour.suggestRemoteUpstream()).isFalse();
+    assertThat(neighbour.directionReason()).isEqualTo("BOUCLE");
+  }
+
+  @Test
+  @DisplayName("Entre deux équipements de même type, celui déjà relié au cœur est l'amont")
+  void betweenTwoEquipmentsOfTheSameTypeTheOneLinkedToTheCoreIsUpstream() {
+    another("sw-labo", "10.94.1.3", EquipmentType.SWITCH);
+    collection.update(
+        access,
+        List.of(seen(3, "00:1a:2b:3c:4d:61", "Gi0/1", "sw-labo", "10.94.1.3")),
+        List.of(),
+        NOW);
+    em.flush();
+    // Rien ne les distingue encore : la plateforme le dit au lieu de deviner.
+    assertThat(discoveredOn(access).directionReason()).isEqualTo("INDETERMINE");
+
+    topology.addLink(access.getId(), router.getId());
+
+    Neighbour neighbour = discoveredOn(access);
+    assertThat(neighbour.suggestRemoteUpstream()).isFalse();
+    assertThat(neighbour.directionReason()).isEqualTo("TOPOLOGIE");
   }
 
   @Test
@@ -203,6 +324,8 @@ class LldpNeighbourTests {
     assertThat(neighbour.matchReason()).isEqualTo("ADRESSE");
     // Un commutateur dépend d'un routeur, pas l'inverse.
     assertThat(neighbour.suggestRemoteUpstream()).isTrue();
+    assertThat(neighbour.directionReason()).isEqualTo("TYPE");
+    assertThat(neighbour.protocol()).isEqualTo("LLDP");
     assertThat(neighbour.alreadyLinked()).isFalse();
   }
 

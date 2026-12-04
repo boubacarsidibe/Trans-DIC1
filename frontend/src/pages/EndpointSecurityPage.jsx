@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   FINDING_STATES,
@@ -9,6 +9,7 @@ import {
   getEndpointOverview,
 } from "../api/endpointSecurity.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { Badge } from "../ui/Badges.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
@@ -30,26 +31,26 @@ const FILTERS = [
 function EndpointSecurityPage() {
   const { role } = useAuth();
   const canDecide = role === "ADMIN" || role === "NOC_OPERATOR";
-  const [overview, setOverview] = useState(null);
   const [filter, setFilter] = useState("OPEN");
-  const [error, setError] = useState("");
+  // Échec d'un jugement, noté avec la vue affichée à ce moment-là.
+  const [failure, setFailure] = useState(null);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(null);
+  // Constat jugé dont la relecture est en cours : ses boutons restent inactifs jusqu'à la réponse.
+  const [decided, setDecided] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      setOverview(await getEndpointOverview());
-      setError("");
-    } catch {
-      setError("Impossible de charger la sécurité des postes.");
-    }
-  }, []);
+  const {
+    data: overview,
+    error: loadError,
+    loading,
+    reload,
+  } = useApi(() => getEndpointOverview(), []);
+  // Comme avant : la lecture réussie suivante (après un jugement ou en direct) efface le message.
+  const actionError = failure && failure.overview === overview ? failure.message : "";
+  const error =
+    actionError || (loadError ? "Impossible de charger la sécurité des postes." : "");
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useLiveUpdates(load);
+  useLiveUpdates(reload);
 
   const findings = useMemo(() => {
     const all = overview?.constats ?? [];
@@ -65,10 +66,14 @@ function EndpointSecurityPage() {
           ? `Constat classé légitime : il ne reviendra plus pour ${finding.equipementNom}.`
           : `Constat confirmé malveillant sur ${finding.equipementNom} : il reste visible pour l'enquête.`,
       );
-      setError("");
-      await load();
-    } catch (failure) {
-      setError(failure?.response?.data?.error ?? "Le jugement n'a pas été enregistré.");
+      setFailure(null);
+      setDecided(finding.id);
+      reload();
+    } catch (rejection) {
+      setFailure({
+        message: rejection?.response?.data?.error ?? "Le jugement n'a pas été enregistré.",
+        overview,
+      });
     } finally {
       setBusy(null);
     }
@@ -82,7 +87,7 @@ function EndpointSecurityPage() {
       <div className="page-inner">
         <PageHeader
           title="Sécurité des postes"
-          description="EDR léger : programmes, démarrages automatiques, comptes, fichiers sensibles et connexions suspects vus par l'agent sur chaque machine."
+          description="Ce que l'agent a vu de suspect sur chaque poste."
         />
 
         {error && (
@@ -191,7 +196,7 @@ function EndpointSecurityPage() {
                           <button
                             type="button"
                             className="btn btn-secondary btn-sm"
-                            disabled={busy === finding.id}
+                            disabled={busy === finding.id || (loading && decided === finding.id)}
                             onClick={() => decide(finding, "LEGITIMATE")}
                           >
                             Légitime
@@ -199,7 +204,7 @@ function EndpointSecurityPage() {
                           <button
                             type="button"
                             className="btn btn-danger btn-sm"
-                            disabled={busy === finding.id}
+                            disabled={busy === finding.id || (loading && decided === finding.id)}
                             onClick={() => decide(finding, "MALICIOUS")}
                           >
                             Malveillant

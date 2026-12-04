@@ -68,7 +68,7 @@ function OpenAlerts({ data }) {
       {data.openAlerts.map((alert) => (
         <li key={alert.id}>
           <span className={`sev sev-${alert.severity}`}>{label({ CRITICAL: "Critique", WARNING: "Avert.", INFO: "Info" }, alert.severity)}</span>
-          <Link to={`/alertes?alerte=${alert.id}`} className="w-list-main">
+          <Link to={`/alertes/${alert.id}`} className="w-list-main">
             <strong>{alert.equipmentName}</strong>
             <span>{humanMessage(alert.message)}</span>
           </Link>

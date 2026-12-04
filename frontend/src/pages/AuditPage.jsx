@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   downloadAudit,
   listAudit,
@@ -6,6 +6,7 @@ import {
   validateFilters,
 } from "../api/audit.js";
 import { defaultPeriod } from "../api/reports.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 const formatDate = (value) => new Date(value).toISOString().replace("T", " ").slice(0, 19);
@@ -19,32 +20,27 @@ function AuditPage() {
     targetId: "",
   });
   const [applied, setApplied] = useState(filters);
-  const [actions, setActions] = useState([]);
   const [page, setPage] = useState(0);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
+  // Erreur de l'export ; celle du chargement vient de useApi.
+  const [exportError, setExportError] = useState("");
   const [problem, setProblem] = useState("");
   const [exporting, setExporting] = useState(false);
 
-  useEffect(() => {
-    listAuditActions()
-      .then(setActions)
-      .catch(() => setActions([]));
-  }, []);
+  const { data: actions = [] } = useApi(() => listAuditActions().catch(() => []), []);
 
-  const load = useCallback(async () => {
-    setError("");
-    try {
-      setData(await listAudit(applied, page));
-    } catch {
-      setData(null);
-      setError("Impossible de charger le journal d'audit.");
-    }
-  }, [applied, page]);
+  const { data: entriesPage, error: loadError, loading } = useApi(
+    () => listAudit(applied, page),
+    [applied, page],
+  );
+  // Comme avant : un échec vide la liste, et toute nouvelle lecture efface le message précédent.
+  const data = loadError ? null : entriesPage;
+  const error =
+    exportError || (loadError && !loading ? "Impossible de charger le journal d'audit." : "");
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  function changePage(next) {
+    setExportError("");
+    setPage(next);
+  }
 
   const set = (field) => (event) => setFilters({ ...filters, [field]: event.target.value });
 
@@ -53,18 +49,18 @@ function AuditPage() {
     const found = validateFilters(filters);
     setProblem(found);
     if (!found) {
-      setPage(0);
+      changePage(0);
       setApplied(filters);
     }
   }
 
   async function exportCsv() {
     setExporting(true);
-    setError("");
+    setExportError("");
     try {
       await downloadAudit(applied);
     } catch {
-      setError("L'export a échoué.");
+      setExportError("L'export a échoué.");
     } finally {
       setExporting(false);
     }
@@ -214,7 +210,7 @@ function AuditPage() {
             <button
               type="button"
               disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+              onClick={() => changePage(page - 1)}
               className="btn btn-secondary btn-sm"
             >
               Précédent
@@ -225,7 +221,7 @@ function AuditPage() {
             <button
               type="button"
               disabled={page + 1 >= totalPages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => changePage(page + 1)}
               className="btn btn-secondary btn-sm"
             >
               Suivant

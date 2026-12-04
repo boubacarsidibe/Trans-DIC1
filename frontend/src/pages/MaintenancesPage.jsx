@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { listEquipment, listSites } from "../api/equipment.js";
 import {
   MAINTENANCE_LABELS,
@@ -11,6 +11,7 @@ import {
 } from "../api/maintenances.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canHandleAlerts } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import Modal from "../ui/Modal.jsx";
 import { Badge } from "../ui/Badges.jsx";
@@ -22,6 +23,8 @@ const EMPTY = {
   endAt: "",
   reason: "",
 };
+
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "—");
 
@@ -127,29 +130,27 @@ function MaintenancesPage() {
   const canManage = canHandleAlerts(role);
   const [state, setState] = useState("");
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Erreur d'une action (planifier, annuler) ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [creating, setCreating] = useState(false);
   const [scope, setScope] = useState({ sites: [], equipments: [] });
   const [submitting, setSubmitting] = useState(false);
 
-  const load = useCallback(async (targetPage, targetState) => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(await listMaintenances({ page: targetPage, state: targetState }));
-    } catch {
-      setError("Impossible de charger les maintenances.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const {
+    data = EMPTY_PAGE,
+    error: loadError,
+    loading,
+    reload,
+  } = useApi(() => listMaintenances({ page, state }), [page, state]);
+  // Comme avant : l'échec du chargement s'efface dès qu'une nouvelle lecture part.
+  const error =
+    actionError || (loadError && !loading ? "Impossible de charger les maintenances." : "");
 
-  useEffect(() => {
-    load(page, state);
-  }, [load, page, state]);
+  function changePage(next) {
+    setActionError("");
+    setPage(next);
+  }
 
   async function openForm() {
     setNotice("");
@@ -164,21 +165,21 @@ function MaintenancesPage() {
       });
       setCreating(true);
     } catch {
-      setError("Impossible de charger les sites et équipements.");
+      setActionError("Impossible de charger les sites et équipements.");
     }
   }
 
   async function save(payload) {
     setSubmitting(true);
     setNotice("");
-    setError("");
+    setActionError("");
     try {
       await createMaintenance(payload);
       setCreating(false);
       setNotice("Maintenance planifiée.");
-      await load(page, state);
+      reload();
     } catch {
-      setError("La planification a échoué. Vérifiez les dates et la cible.");
+      setActionError("La planification a échoué. Vérifiez les dates et la cible.");
     } finally {
       setSubmitting(false);
     }
@@ -186,14 +187,14 @@ function MaintenancesPage() {
 
   async function cancel(maintenance) {
     setNotice("");
-    setError("");
+    setActionError("");
     try {
       await cancelMaintenance(maintenance.id);
       setNotice("Maintenance annulée.");
-      await load(page, state);
+      reload();
     } catch {
-      await load(page, state);
-      setError("Impossible d'annuler : la maintenance a peut-être changé d'état.");
+      reload();
+      setActionError("Impossible d'annuler : la maintenance a peut-être changé d'état.");
     }
   }
 
@@ -221,7 +222,7 @@ function MaintenancesPage() {
           <select
             value={state}
             onChange={(e) => {
-              setPage(0);
+              changePage(0);
               setState(e.target.value);
             }}
             className="field field-inline ml-3"
@@ -254,7 +255,7 @@ function MaintenancesPage() {
             size="lg"
             onClose={() => {
               setCreating(false);
-              setError("");
+              setActionError("");
             }}
           >
             <MaintenanceForm
@@ -264,7 +265,7 @@ function MaintenancesPage() {
               onSubmit={save}
               onCancel={() => {
                 setCreating(false);
-                setError("");
+                setActionError("");
               }}
             />
           </Modal>
@@ -330,7 +331,7 @@ function MaintenancesPage() {
             <button
               type="button"
               disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+              onClick={() => changePage(page - 1)}
               className="btn btn-secondary btn-sm"
             >
               Précédent
@@ -341,7 +342,7 @@ function MaintenancesPage() {
             <button
               type="button"
               disabled={page + 1 >= totalPages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => changePage(page + 1)}
               className="btn btn-secondary btn-sm"
             >
               Suivant

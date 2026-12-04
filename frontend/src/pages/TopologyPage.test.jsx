@@ -83,6 +83,39 @@ describe("page topologie", () => {
     expect(await screen.findByText(/2 équipement\(s\) deviennent injoignables/)).toHaveTextContent("Serveur web, VM mail");
   });
 
+  it("signale les liens que LLDP ne voit plus, et ceux qu'il confirme", async () => {
+    apiClient.get.mockImplementation((url) => {
+      if (url === "/topologie/voisins") return Promise.resolve({ data: [] });
+      if (url === "/correlations-apprises") return Promise.resolve({ data: [] });
+      return Promise.resolve({
+        data: {
+          ...graph,
+          links: [
+            { ...graph.links[0], lldp: "CONFIRME" },
+            { ...graph.links[1], lldp: "NON_REVU" },
+            { ...graph.links[2], lldp: "INCONNU" },
+          ],
+        },
+      });
+    });
+    const { container } = renderPage("VIEWER");
+
+    expect(await screen.findByText(/LLDP ne voit pas 1 lien/)).toHaveTextContent(
+      "Serveur web → Commutateur A",
+    );
+    const table = screen.getByRole("table", { name: "Équipements, amont et équipements en aval" });
+    expect(table).toHaveTextContent("non revu par LLDP");
+    expect(table).toHaveTextContent("vu par LLDP");
+    expect(container.querySelectorAll(".topo-link-unseen")).toHaveLength(1);
+  });
+
+  it("sans lien contredit, aucun avertissement", async () => {
+    renderPage("VIEWER");
+    await screen.findByRole("table", { name: "Équipements, amont et équipements en aval" });
+
+    expect(screen.queryByText(/LLDP ne voit pas/)).toBeNull();
+  });
+
   it("un administrateur ajoute un lien et voit le refus d'une boucle", async () => {
     apiClient.post.mockRejectedValueOnce({ response: { status: 409 } });
     renderPage();
@@ -146,22 +179,58 @@ describe("liens appris des alertes (M9)", () => {
     renderPage("VIEWER");
     await screen.findByText("Liens appris des alertes");
 
-    expect(screen.queryByRole("button", { name: "Accepter le lien" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Regrouper leurs alertes" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Écarter" })).not.toBeInTheDocument();
   });
 
-  it("accepter appelle le bon point d'API et le dit", async () => {
+  it("regrouper seulement accepte sans toucher à la topologie, et le dit", async () => {
     mockWith([correlation()]);
     apiClient.post.mockResolvedValue({});
     renderPage("ADMIN");
     await screen.findByText("Liens appris des alertes");
 
-    await userEvent.click(screen.getByRole("button", { name: "Accepter le lien" }));
+    await userEvent.click(screen.getByRole("button", { name: "Regrouper leurs alertes" }));
 
     await waitFor(() =>
       expect(apiClient.post).toHaveBeenCalledWith("/correlations-apprises/c1/acceptation"),
     );
     expect(await screen.findByText(/regroupées en un seul incident/)).toBeInTheDocument();
+    expect(apiClient.post).not.toHaveBeenCalledWith("/topologie/liens", expect.anything());
+  });
+
+  it("un lien appris entre dans la topologie, dans le sens proposé en premier", async () => {
+    // La baie (« sw ») tombe à chaque panne du serveur : elle est proposée comme amont.
+    mockWith([correlation({ amontProposeId: "sw" })]);
+    apiClient.post.mockResolvedValue({});
+    renderPage("ADMIN");
+    await screen.findByText("Liens appris des alertes");
+
+    const proposed = screen.getByRole("button", { name: "Serveur web dépend de Baie de stockage" });
+    expect(proposed).toHaveClass("btn-primary");
+    expect(screen.getByRole("button", { name: "Baie de stockage dépend de Serveur web" })).toBeInTheDocument();
+
+    await userEvent.click(proposed);
+
+    await waitFor(() =>
+      expect(apiClient.post).toHaveBeenCalledWith("/correlations-apprises/c1/acceptation"),
+    );
+    expect(apiClient.post).toHaveBeenCalledWith("/topologie/liens", {
+      equipmentId: "srv",
+      upstreamId: "sw",
+    });
+    expect(await screen.findByText(/ajouté à la topologie/)).toBeInTheDocument();
+  });
+
+  it("un lien appris qui fermerait une boucle est refusé, et la proposition reste", async () => {
+    mockWith([correlation({ amontProposeId: "sw" })]);
+    apiClient.post.mockRejectedValueOnce({ response: { status: 409 } });
+    renderPage("ADMIN");
+    await screen.findByText("Liens appris des alertes");
+
+    await userEvent.click(screen.getByRole("button", { name: "Serveur web dépend de Baie de stockage" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("créerait une boucle");
+    expect(apiClient.post).not.toHaveBeenCalledWith("/correlations-apprises/c1/acceptation");
   });
 
   it("écarter appelle le rejet et le dit", async () => {

@@ -33,7 +33,7 @@ function ProblemsTable({ problems, limit = 8 }) {
               <Link to={`/equipements/${problem.equipmentId}/historique`}>{problem.equipment}</Link>
             </td>
             <td data-label="Problème" className="problems-message">
-              <Link to={`/alertes?alerte=${problem.id}`}>{humanMessage(problem.message)}</Link>
+              <Link to={`/alertes/${problem.id}`}>{humanMessage(problem.message)}</Link>
             </td>
             <td data-label="Depuis" className="problems-age">{elapsed(problem.triggeredAt)}</td>
           </tr>

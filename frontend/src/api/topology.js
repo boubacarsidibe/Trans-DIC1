@@ -33,8 +33,37 @@ export async function ignoreNeighbour(id) {
 export function matchLabel(reason) {
   if (reason === "ADRESSE") return "reconnu par son adresse de gestion";
   if (reason === "NOM") return "reconnu par son nom";
+  if (reason === "NOM_AMBIGU") return "nom porté par plusieurs équipements de l’inventaire : non rattaché";
   return "pas dans l’inventaire";
 }
+
+/** D'où vient le sens proposé pour le lien d'un voisin, en français. */
+export function directionLabel(reason) {
+  if (reason === "BOUCLE") return "sens imposé : l’autre sens fermerait une boucle";
+  if (reason === "TOPOLOGIE") return "sens proposé : un seul des deux est déjà relié vers le cœur";
+  if (reason === "TYPE") return "sens proposé d’après leur type";
+  if (reason === "INDETERMINE") return "rien ne permet de proposer un sens : à vous de choisir";
+  return "";
+}
+
+/** Les deux sens possibles pour le lien d'un voisin, celui proposé par le serveur en premier. */
+export function neighbourDirections(neighbour) {
+  const localDepends = {
+    remoteUpstream: true,
+    label: `${neighbour.equipmentName} dépend de ${neighbour.matchedEquipmentName}`,
+  };
+  const remoteDepends = {
+    remoteUpstream: false,
+    label: `${neighbour.matchedEquipmentName} dépend de ${neighbour.equipmentName}`,
+  };
+  return neighbour.suggestRemoteUpstream === false
+    ? [remoteDepends, localDepends]
+    : [localDepends, remoteDepends];
+}
+
+/** Ce que le voisinage LLDP récent dit d'un lien de la topologie (voir {@code TopologyDtos.Link}). */
+export const LLDP_CONFIRMED = "CONFIRME";
+export const LLDP_NOT_SEEN = "NON_REVU";
 
 /** Équipements en aval de {@code id} (tous ceux que sa panne rend injoignables). */
 export function downstream(id, links) {
@@ -93,6 +122,26 @@ export async function acceptLearnedCorrelation(id) {
 
 export async function rejectLearnedCorrelation(id) {
   await apiClient.post(`/correlations-apprises/${id}/rejet`);
+}
+
+/**
+ * Les deux sens possibles pour faire entrer un lien appris dans la topologie, celui proposé par le
+ * serveur en premier ({@code amontProposeId} : l'équipement dont chaque panne entraîne l'autre).
+ */
+export function learnedDirections(correlation) {
+  const firstDepends = {
+    equipmentId: correlation.premierEquipementId,
+    upstreamId: correlation.secondEquipementId,
+    label: `${correlation.premierEquipement} dépend de ${correlation.secondEquipement}`,
+  };
+  const secondDepends = {
+    equipmentId: correlation.secondEquipementId,
+    upstreamId: correlation.premierEquipementId,
+    label: `${correlation.secondEquipement} dépend de ${correlation.premierEquipement}`,
+  };
+  return correlation.amontProposeId === correlation.premierEquipementId
+    ? [secondDepends, firstDepends]
+    : [firstDepends, secondDepends];
 }
 
 /** « 6 fois sur 6 » : la confiance dite en nombres plutôt qu'en pourcentage abstrait. */

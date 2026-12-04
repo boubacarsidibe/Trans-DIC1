@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { getTemplate, listTemplates } from "../api/templates.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import { Badge, SeverityBadge } from "../ui/Badges.jsx";
 import { TEMPLATE_CATEGORY, label } from "../ui/labels.js";
@@ -128,34 +129,21 @@ function conversion(m) {
 }
 
 function TemplatesPage() {
-  const [templates, setTemplates] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [category, setCategory] = useState("");
   const [query, setQuery] = useState("");
   const [detail, setDetail] = useState(null);
   const [detailError, setDetailError] = useState("");
-  const listRequest = useRef(0);
   const detailRequest = useRef(0);
 
   // Réponses obsolètes ignorées : seule la dernière recherche lancée met la liste à jour.
-  const load = useCallback(async (filters) => {
-    const ticket = ++listRequest.current;
-    setLoading(true);
-    setError("");
-    try {
-      const found = await listTemplates(filters);
-      if (ticket === listRequest.current) setTemplates(found);
-    } catch {
-      if (ticket === listRequest.current) setError("Impossible de charger le catalogue des modèles.");
-    } finally {
-      if (ticket === listRequest.current) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    load({ category, q: query.trim() });
-  }, [load, category, query]);
+  const q = query.trim();
+  const {
+    data: templates = [],
+    loading,
+    error: loadError,
+  } = useApi(() => listTemplates({ category, q }), [category, q]);
+  // Une nouvelle recherche efface le message d'échec de la précédente.
+  const error = loadError && !loading ? "Impossible de charger le catalogue des modèles." : "";
 
   async function openDetail(id) {
     const ticket = ++detailRequest.current;
@@ -173,7 +161,7 @@ function TemplatesPage() {
       <div className="page-inner">
         <PageHeader
           title="Modèles d'équipement"
-          description="Indicateurs SNMP, règles et sondes prêts à appliquer à un équipement depuis la page Équipements."
+          description="Indicateurs, règles et sondes prêts à appliquer à un équipement."
         />
 
         <div className="toolbar">

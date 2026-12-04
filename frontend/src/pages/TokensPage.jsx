@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { KeyRound } from "lucide-react";
 import {
   MAX_DAYS,
@@ -8,30 +8,21 @@ import {
   tokenState,
   validateToken,
 } from "../api/tokens.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "—");
 
 function TokensPage() {
-  const [tokens, setTokens] = useState(null);
+  const { data: tokens = null, error: loadError, reload } = useApi(() => listTokens(), []);
   const [values, setValues] = useState({ name: "", days: "" });
   const [errors, setErrors] = useState({});
   const [secret, setSecret] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setTokens(await listTokens());
-    } catch {
-      setError("Impossible de charger vos jetons.");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // L'erreur d'une action passe avant celle du chargement.
+  const shownError = error || (loadError ? "Impossible de charger vos jetons." : "");
 
   async function submit(event) {
     event.preventDefault();
@@ -45,7 +36,7 @@ function TokensPage() {
       const created = await createToken(values.name, values.days);
       setSecret(created.secret);
       setValues({ name: "", days: "" });
-      await load();
+      reload();
     } catch (failure) {
       setError(failure?.response?.data?.error ?? "La création du jeton a échoué.");
     } finally {
@@ -59,7 +50,7 @@ function TokensPage() {
     try {
       await revokeToken(token.id);
       setNotice(`Jeton « ${token.name} » révoqué : il n’est plus accepté.`);
-      await load();
+      reload();
     } catch {
       setError("La révocation a échoué.");
     }
@@ -70,12 +61,12 @@ function TokensPage() {
       <div className="page-inner">
         <PageHeader
           title="Jetons d'API"
-          description="Pour qu'un autre outil appelle l'API en votre nom, sans partager votre mot de passe."
+          description="Pour qu'un outil appelle l'API en votre nom, sans votre mot de passe."
         />
 
-        {error && (
+        {shownError && (
           <p role="alert" className="notice notice-bad">
-            {error}
+            {shownError}
           </p>
         )}
         {notice && (

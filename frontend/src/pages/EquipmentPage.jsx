@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   createEquipment,
@@ -9,6 +9,8 @@ import {
 } from "../api/equipment.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canManageEquipment } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
+import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import EquipmentForm from "./EquipmentForm.jsx";
 import TemplateApplyPanel from "./TemplateApplyPanel.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
@@ -20,14 +22,27 @@ import { percent } from "../ui/dashboard/hostState.js";
 import Pagination from "../ui/Pagination.jsx";
 import { EQUIPMENT_STATUS, EQUIPMENT_TYPE, label } from "../ui/labels.js";
 
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
+const NO_LIVE = {};
+
+/** État vivant de chaque hôte, indexé par identifiant : les mêmes chiffres que le tableau de bord. */
+async function loadLive() {
+  try {
+    const response = await apiClient.get("/vue-ensemble/tableau");
+    const hosts = Array.isArray(response?.data?.hosts) ? response.data.hosts : [];
+    return Object.fromEntries(hosts.map((host) => [host.id, host]));
+  } catch {
+    return NO_LIVE;
+  }
+}
+
 function EquipmentPage() {
   const { role } = useAuth();
   const navigate = useNavigate();
   const canManage = canManageEquipment(role);
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Erreur d'une action (formulaire, suppression) ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null); // null | "new" | équipement
   const [sites, setSites] = useState([]);
@@ -43,42 +58,42 @@ function EquipmentPage() {
   const [text, setText] = useState("");
   useEffect(() => {
     const timer = setTimeout(() => {
+      setActionError("");
       setText(search.trim());
       setPage(0);
     }, 250);
     return () => clearTimeout(timer);
   }, [search]);
 
-  const load = useCallback(async (targetPage) => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(await listEquipment({ page: targetPage, status, type, q: text }));
-    } catch {
-      setError("Impossible de charger les équipements.");
-    } finally {
-      setLoading(false);
-    }
-  }, [status, type, text]);
+  const {
+    data = EMPTY_PAGE,
+    error: loadError,
+    loading,
+    reload,
+  } = useApi(() => listEquipment({ page, status, type, q: text }), [page, status, type, text]);
+  // Comme avant : toute nouvelle lecture de la liste efface le message d'erreur précédent.
+  const error =
+    actionError || (loadError && !loading ? "Impossible de charger les équipements." : "");
 
-  useEffect(() => {
-    load(page);
-  }, [load, page]);
+  // État vivant de chaque ligne : lu une fois, puis à chaque changement d'alerte signalé par le
+  // serveur et après une modification de l'inventaire. Changer de page ou de filtre ne le relit pas :
+  // la vue d'ensemble couvre déjà tout le parc.
+  const { data: live = NO_LIVE, reload: reloadLive } = useApi(loadLive, []);
+  useLiveUpdates(reloadLive);
 
-  // État vivant de chaque ligne : les mêmes chiffres que le tableau de bord.
-  const [live, setLive] = useState({});
-  useEffect(() => {
-    apiClient
-      .get("/vue-ensemble/tableau")
-      .then((response) => {
-        const hosts = Array.isArray(response?.data?.hosts) ? response.data.hosts : [];
-        setLive(Object.fromEntries(hosts.map((host) => [host.id, host])));
-      })
-      .catch(() => setLive({}));
-  }, [data]);
+  function changePage(next) {
+    setActionError("");
+    setPage(next);
+  }
+
+  function refresh() {
+    setActionError("");
+    reload();
+    reloadLive();
+  }
 
   function filter(name, value) {
-    setPage(0);
+    changePage(0);
     const next = new URLSearchParams(params);
     if (value) next.set(name, value);
     else next.delete(name);
@@ -91,7 +106,7 @@ function EquipmentPage() {
       setSites(await listSites());
       setEditing(target);
     } catch {
-      setError("Impossible de charger la liste des sites.");
+      setActionError("Impossible de charger la liste des sites.");
     }
   }
 
@@ -111,9 +126,9 @@ function EquipmentPage() {
       }
       setEditing(null);
       setNotice("Équipement enregistré.");
-      await load(page);
+      refresh();
     } catch {
-      setError("L'enregistrement a échoué. Vérifiez les champs et vos droits.");
+      setActionError("L'enregistrement a échoué. Vérifiez les champs et vos droits.");
     } finally {
       setSubmitting(false);
     }
@@ -127,10 +142,14 @@ function EquipmentPage() {
       await deleteEquipment(target.id);
       setNotice("Équipement supprimé.");
       const lastOnPage = data.content.length === 1 && page > 0;
-      if (lastOnPage) setPage(page - 1);
-      else await load(page);
+      if (lastOnPage) {
+        changePage(page - 1);
+        reloadLive();
+      } else {
+        refresh();
+      }
     } catch {
-      setError("La suppression a échoué.");
+      setActionError("La suppression a échoué.");
     }
   }
 
@@ -206,7 +225,7 @@ function EquipmentPage() {
             size="lg"
             onClose={() => {
               setEditing(null);
-              setError("");
+              setActionError("");
             }}
           >
             <EquipmentForm
@@ -217,7 +236,7 @@ function EquipmentPage() {
               onSubmit={save}
               onCancel={() => {
                 setEditing(null);
-                setError("");
+                setActionError("");
               }}
             />
           </Modal>
@@ -374,7 +393,7 @@ function EquipmentPage() {
           </table>
         </div>
 
-        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        <Pagination page={page} totalPages={totalPages} onChange={changePage} />
 
         {pendingDelete && (
           <div

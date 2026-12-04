@@ -141,3 +141,11 @@ restent ; s'il réapparaît, il reprend sa place. Supprimer un connecteur ne sup
   connecteur ne transforme pas en faux zéro.
 - VMware vSphere et Hyper-V : interface et squelettes seulement, faute de savoir lequel le CRI
   utilise (question posée).
+
+## Mise à jour du 2026-12-02
+
+Les liens VM → hôte étaient écrits directement dans `equipment_link`, sans le contrôle de boucle
+de la saisie à la main. Un inventaire mal rapproché (un hôte pris pour une VM de l'un de ses
+invités) pouvait donc fermer une boucle, et l'impact d'une panne comme le regroupement des alertes
+parcourent ces liens. Le connecteur applique désormais la même règle : un lien dont l'hôte dépend
+déjà, même indirectement, de la machine est refusé, et le refus est journalisé en avertissement.

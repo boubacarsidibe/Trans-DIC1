@@ -1,5 +1,7 @@
 package sn.ept.transdic1.collection.service;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -38,7 +40,14 @@ public final class LldpTable {
   static final int MAX_TEXT = 255;
   static final int MAX_DESCRIPTION = 500;
 
-  /** Un voisin vu sur un port local. */
+  /** Protocole qui a rapporté le voisin, enregistré avec lui. */
+  public static final String PROTOCOL = "LLDP";
+
+  /**
+   * Un voisin vu sur un port local.
+   *
+   * @param protocol {@link #PROTOCOL}, ou {@link CdpTable#PROTOCOL} pour un voisin lu en repli
+   */
   public record Neighbour(
       int localPortIndex,
       String localPort,
@@ -47,7 +56,8 @@ public final class LldpTable {
       String portDescription,
       String systemName,
       String systemDescription,
-      String managementAddress) {}
+      String managementAddress,
+      String protocol) {}
 
   private LldpTable() {}
 
@@ -91,7 +101,8 @@ public final class LldpTable {
               clean(descriptions.get(row), MAX_TEXT),
               clean(names.get(row), MAX_TEXT),
               clean(systems.get(row), MAX_DESCRIPTION),
-              clean(managementAddresses.get(row), 45)));
+              clean(managementAddresses.get(row), 45),
+              PROTOCOL));
     }
     return List.copyOf(neighbours);
   }
@@ -101,8 +112,8 @@ public final class LldpTable {
    *
    * <p>L'index de cette table est copieux : repère de temps, port, numéro d'ordre, type d'adresse,
    * longueur, puis les octets de l'adresse eux-mêmes. L'adresse se lit donc dans l'index, pas dans
-   * la valeur. Seules les adresses IPv4 (type 1) sont retenues : ce sont les seules que
-   * l'inventaire porte.
+   * la valeur. Sont retenues les adresses IPv4 (type 1, quatre octets) et IPv6 (type 2, seize
+   * octets), rendues sous la forme de {@link #normalizeAddress}.
    */
   public static Map<String, String> managementAddresses(List<Reading> readings) {
     var byRow = new HashMap<String, String>();
@@ -113,18 +124,42 @@ public final class LldpTable {
       }
       String[] parts = suffix.split("\\.");
       // colonne, repère, port, ordre, type, longueur, puis l'adresse
-      if (parts.length < 7) {
+      if (parts.length < 6) {
         continue;
       }
-      int type = parseInt(parts[4]);
-      int length = parseInt(parts[5]);
-      if (type != 1 || length != 4 || parts.length < 10) {
-        continue;
+      String address = indexAddress(parseInt(parts[4]), parseInt(parts[5]), parts);
+      if (address != null) {
+        byRow.putIfAbsent(parts[1] + "." + parts[2] + "." + parts[3], address);
       }
-      String address = parts[6] + "." + parts[7] + "." + parts[8] + "." + parts[9];
-      byRow.putIfAbsent(parts[1] + "." + parts[2] + "." + parts[3], address);
     }
     return Map.copyOf(byRow);
+  }
+
+  /** Octets d'une adresse IPv4 ou IPv6 lus dans l'index à partir du septième nombre, ou nul. */
+  private static String indexAddress(int type, int length, String[] parts) {
+    boolean ipv4 = type == 1 && length == 4;
+    boolean ipv6 = type == 2 && length == 16;
+    if ((!ipv4 && !ipv6) || parts.length < 6 + length) {
+      return null;
+    }
+    byte[] bytes = new byte[length];
+    for (int i = 0; i < length; i++) {
+      int value = parseInt(parts[6 + i]);
+      if (value < 0 || value > 255) {
+        return null;
+      }
+      bytes[i] = (byte) value;
+    }
+    return addressOf(bytes);
+  }
+
+  /** Écriture d'une adresse de quatre ou seize octets, sans aucune résolution de nom. */
+  static String addressOf(byte[] bytes) {
+    try {
+      return InetAddress.getByAddress(bytes).getHostAddress();
+    } catch (UnknownHostException e) {
+      return null; // longueur ni IPv4 ni IPv6
+    }
   }
 
   /** Noms des ports locaux, par index. */
@@ -166,14 +201,14 @@ public final class LldpTable {
     return port > 0 ? port : null;
   }
 
-  private static String suffix(String prefix, String oid) {
+  static String suffix(String prefix, String oid) {
     if (oid == null || !oid.startsWith(prefix + ".")) {
       return null;
     }
     return oid.substring(prefix.length() + 1);
   }
 
-  private static int parseInt(String value) {
+  static int parseInt(String value) {
     try {
       return Integer.parseInt(value.trim());
     } catch (RuntimeException e) {
@@ -198,6 +233,29 @@ public final class LldpTable {
       return null;
     }
     return text.length() > max ? text.substring(0, max) : text;
+  }
+
+  /**
+   * Forme comparable d'une adresse de gestion. Une adresse IPv6 s'écrit de plusieurs façons ({@code
+   * 2001:DB8::5}, {@code 2001:db8:0:0:0:0:0:5}) : elle est ramenée à l'écriture complète en
+   * minuscules, celle que rend la lecture LLDP. Le reste est seulement débarrassé de ses espaces.
+   * Seule une écriture IPv6 littérale est analysée : un nom n'est jamais résolu, la lecture ne doit
+   * pas dépendre du DNS.
+   */
+  public static String normalizeAddress(String address) {
+    if (address == null || address.isBlank()) {
+      return null;
+    }
+    String text = address.trim();
+    if (text.indexOf(':') < 0 || !text.matches("[0-9A-Fa-f:.]+")) {
+      return text;
+    }
+    try {
+      // Une écriture contenant « : » est analysée comme IPv6 littérale, sans requête DNS.
+      return InetAddress.getByName(text).getHostAddress();
+    } catch (UnknownHostException e) {
+      return text.toLowerCase(Locale.ROOT);
+    }
   }
 
   /** Forme comparable d'un nom d'équipement : sans domaine, en minuscules. */

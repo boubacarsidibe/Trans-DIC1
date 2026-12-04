@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   SERVICE_TYPES,
   createDependency,
@@ -9,7 +9,10 @@ import {
 } from "../api/rootCause.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canManageEquipment } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
+
+const NO_NODES = [];
 
 const describe = (node) =>
   `${node.nom} (${SERVICE_TYPES[node.type] ?? node.type}) sur ${node.equipementNom}`;
@@ -21,35 +24,32 @@ const describe = (node) =>
 function DependenciesPage() {
   const { role } = useAuth();
   const canEdit = canManageEquipment(role);
-  const [dependencies, setDependencies] = useState(null);
-  const [nodes, setNodes] = useState([]);
   const [serviceId, setServiceId] = useState("");
   const [dependsOnId, setDependsOnId] = useState("");
   const [csv, setCsv] = useState("");
   const [result, setResult] = useState(null);
-  const [error, setError] = useState("");
+  // Erreur d'une saisie ou d'un import ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      const [list, services] = await Promise.all([listDependencies(), listDependencyServices()]);
-      setDependencies(list);
-      setNodes(services);
-    } catch {
-      setError("Impossible de charger les dépendances.");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data, error: loadError, reload } = useApi(
+    () =>
+      Promise.all([listDependencies(), listDependencyServices()]).then(([list, services]) => ({
+        list,
+        services,
+      })),
+    [],
+  );
+  const dependencies = data?.list ?? null;
+  const nodes = data?.services ?? NO_NODES;
+  const error = actionError || (loadError ? "Impossible de charger les dépendances." : "");
 
   async function add(event) {
     event.preventDefault();
-    setError("");
+    setActionError("");
     setNotice("");
     if (!serviceId || !dependsOnId) {
-      setError("Choisissez le service et celui dont il dépend.");
+      setActionError("Choisissez le service et celui dont il dépend.");
       return;
     }
     try {
@@ -57,32 +57,32 @@ function DependenciesPage() {
       setNotice("Dépendance enregistrée.");
       setServiceId("");
       setDependsOnId("");
-      await load();
+      reload();
     } catch (failure) {
-      setError(failure?.response?.data?.error ?? "L'enregistrement a échoué.");
+      setActionError(failure?.response?.data?.error ?? "L'enregistrement a échoué.");
     }
   }
 
   async function remove(dependency) {
-    setError("");
+    setActionError("");
     try {
       await deleteDependency(dependency.id);
       setNotice(`Dépendance de ${dependency.service.nom} envers ${dependency.dependDe.nom} supprimée.`);
-      await load();
+      reload();
     } catch {
-      setError("La suppression a échoué.");
+      setActionError("La suppression a échoué.");
     }
   }
 
   async function runImport(event) {
     event.preventDefault();
-    setError("");
+    setActionError("");
     setResult(null);
     try {
       setResult(await importDependencies(csv));
-      await load();
+      reload();
     } catch (failure) {
-      setError(failure?.response?.data?.error ?? "L'import a échoué.");
+      setActionError(failure?.response?.data?.error ?? "L'import a échoué.");
     }
   }
 
@@ -91,7 +91,7 @@ function DependenciesPage() {
       <div className="page-inner">
         <PageHeader
           title="Dépendances des services"
-          description="Quel service dépend de quel autre : c'est la chaîne que suit la recherche de cause racine d'une panne."
+          description="Qui dépend de qui, pour remonter à la cause d'une panne."
         />
         {error && (
           <p role="alert" className="notice notice-bad">

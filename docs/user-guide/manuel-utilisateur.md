@@ -154,7 +154,7 @@ Sur l'écran **Topologie**, sous les voisins LLDP, la plateforme propose des lie
 
 Le tableau dit combien de fois ils sont tombés ensemble et sur combien d'occasions, par exemple « 6 fois sur 6 » : à vous de juger. **La statistique voit qu'ils arrivent ensemble, pas pourquoi.** Deux machines peuvent tomber de concert simplement parce qu'une coupure de courant les touche toutes les deux.
 
-Un administrateur **accepte** ou **écarte** chaque proposition. Accepté, le lien regroupe leurs alertes en un seul incident, avec une seule notification, et le détail de l'incident précise « Lien appris des alertes, accepté » — pour qu'on ne confonde jamais un câble avec une statistique validée. Écarté, il ne sera plus proposé. Tant que personne n'a tranché, la proposition ne change rien.
+Un administrateur a trois choix. **L'ajouter à la topologie**, dans un sens ou dans l'autre : le lien devient un lien ordinaire, qui sert à l'impact d'une panne, au regroupement et au diagnostic ; le sens proposé en premier est celui de l'équipement dont chaque panne entraîne l'autre (une baie qui tombe à chaque panne de son onduleur, et parfois seule, dépend de lui), et aucun n'est mis en avant quand rien ne les distingue. Un lien qui fermerait une boucle est refusé et la proposition reste. **Regrouper leurs alertes** seulement : le lien regroupe leurs alertes en un seul incident, avec une seule notification, et le détail de l'incident précise « Lien appris des alertes, accepté » — pour qu'on ne confonde jamais un câble avec une statistique validée. **Écarter** : il ne sera plus proposé. Tant que personne n'a tranché, la proposition ne change rien.
 
 La fouille tourne une fois par nuit sur le dernier mois d'alertes. Sur un parc neuf, ou tranquille, elle ne proposera rien, et c'est normal : il lui faut des semaines d'alertes réelles pour voir quoi que ce soit.
 
@@ -314,18 +314,34 @@ classements ne montrent que les plus grosses. Les adresses sont effacées au bou
 **Voisins découverts (LLDP).** Les commutateurs savent qui est branché au bout de chacun de leurs
 ports et le disent en LLDP. La plateforme le lit une fois par heure et montre ces voisins sous le
 graphe, avec le port local, ce que le voisin annonce (nom, port, adresse) et l'équipement de
-l'inventaire reconnu — par son adresse de gestion, ou à défaut par son nom.
+l'inventaire reconnu — par son adresse de gestion (IPv4 ou IPv6), ou à défaut par son nom. Un
+équipement Cisco qui ne parle pas LLDP est relu en **CDP** ; ses voisins portent la mention « vu
+par CDP ».
+
+Un nom porté par **plusieurs équipements** de l'inventaire ne reconnaît personne : la ligne le dit,
+et vous reliez à la main avec le formulaire. Rattacher au premier venu serait un pari.
 
 **Rien n'est ajouté à la topologie sans votre accord**, et pour une raison précise : LLDP dit que
 deux machines sont voisines, il ne dit pas laquelle dépend de l'autre. Deux boutons proposent donc
-le sens, celui qui découle du type étant mis en premier (un commutateur dépend d'un routeur) ;
-vérifiez-le avant d'accepter, car un lien à l'envers fausserait l'impact d'une panne. **Écarter**
-fait taire la proposition sans effacer le voisin.
+les deux sens, le sens proposé en premier, et une ligne dit d'où il vient : **imposé** quand l'autre
+sens fermerait une boucle, tiré de la **topologie** quand un seul des deux est déjà relié vers le
+cœur, tiré du **type** sinon (un commutateur dépend d'un routeur). Quand rien ne les distingue,
+l'écran le dit et aucun bouton n'est mis en avant. Vérifiez avant d'accepter, car un lien à l'envers
+fausserait l'impact d'une panne. **Écarter** fait taire la proposition sans effacer le voisin.
 
 Un voisin que la plateforme ne reconnaît pas est affiché quand même : c'est souvent un équipement
 à ajouter à l'inventaire. Un câble débranché fait disparaître la proposition à la lecture
-suivante. Si rien n'apparaît : l'équipement n'est pas supervisé en SNMP, ou LLDP n'est pas activé
-dessus — c'est souvent le cas par défaut.
+suivante. Si rien n'apparaît : l'équipement n'est pas supervisé en SNMP, ou ni LLDP ni CDP n'est
+activé dessus — c'est souvent le cas par défaut.
+
+**Liens que LLDP ne voit plus.** Dans la liste des dépendances, chaque lien dit s'il est **vu par
+LLDP** (l'un des deux voit l'autre au bout d'un port) ou **non revu par LLDP** (les deux parlent
+LLDP et aucun ne voit l'autre). Ces derniers sont dessinés en pointillé orange et signalés au-dessus
+du graphe. Ce n'est pas la preuve d'une erreur — le lien peut passer par un commutateur non
+supervisé — mais c'est le signe qu'un câble a peut-être bougé sans que la topologie suive : vérifiez
+avant de vous fier à l'impact d'une panne et au regroupement des alertes. Sans mention, rien ne
+permet d'en juger (l'un des deux ne parle pas LLDP, ou sa dernière lecture date de plus de trois
+heures).
 
 ### Wi-Fi
 

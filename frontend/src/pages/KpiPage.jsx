@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { BellRing, Clock, Hourglass, Target } from "lucide-react";
 import {
   CartesianGrid,
@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { KPI_PERIODS, getServiceKpis, kpiRange, minutesLabel } from "../api/postmortem.js";
 import { listSitePage } from "../api/sites.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 const pct = (value) => (value == null ? "—" : `${value.toLocaleString("fr-FR")} %`);
@@ -64,28 +65,21 @@ function FiguresTable({ caption, groups }) {
 function KpiPage() {
   const [days, setDays] = useState(30);
   const [siteId, setSiteId] = useState("");
-  const [sites, setSites] = useState([]);
-  const [data, setData] = useState(null);
-  const [error, setError] = useState("");
 
-  useEffect(() => {
-    listSitePage({ page: 0 })
-      .then((page) => setSites(Array.isArray(page.content) ? page.content : []))
-      .catch(() => setSites([]));
-  }, []);
+  const { data: sites = [] } = useApi(
+    () =>
+      listSitePage({ page: 0 })
+        .then((page) => (Array.isArray(page.content) ? page.content : []))
+        .catch(() => []),
+    [],
+  );
 
-  const load = useCallback(async () => {
-    try {
-      setData(await getServiceKpis({ ...kpiRange(days), siteId }));
-      setError("");
-    } catch {
-      setError("Impossible de calculer les indicateurs.");
-    }
-  }, [days, siteId]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // La dernière période choisie gagne ; un échec laisse les derniers chiffres affichés.
+  const { data, error: loadError } = useApi(
+    () => getServiceKpis({ ...kpiRange(days), siteId }),
+    [days, siteId],
+  );
+  const error = loadError ? "Impossible de calculer les indicateurs." : "";
 
   const weeks = useMemo(
     () =>
@@ -109,7 +103,7 @@ function KpiPage() {
       <div className="page-inner">
         <PageHeader
           title="Indicateurs de service"
-          description="Combien de temps l'équipe met à prendre en charge et à résoudre une alerte, et quels équipements tombent le plus. La médiane dit le cas habituel, la moyenne trahit les oublis."
+          description="Délais de prise en charge et de résolution des alertes."
           actions={
             <div className="flex flex-wrap items-end gap-3">
               <div role="group" aria-label="Période" className="segmented">

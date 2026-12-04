@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { WINDOWS, getSecurityOverview, kindLabel, kindTone } from "../api/security.js";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
@@ -18,32 +19,29 @@ function Tile({ label, value, tone }) {
 
 function SecurityPage() {
   const [hours, setHours] = useState(24);
-  const [overview, setOverview] = useState(null);
-  const [error, setError] = useState("");
+  const { data: overview = null, error: loadError, reload } = useApi(
+    () => getSecurityOverview(hours),
+    [hours],
+  );
+  const error = loadError ? "Impossible de charger la vue de sécurité." : "";
 
-  const load = useCallback(async () => {
-    try {
-      setOverview(await getSecurityOverview(hours));
-      setError("");
-    } catch {
-      setError("Impossible de charger la vue de sécurité.");
-    }
-  }, [hours]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useLiveUpdates(load);
+  useLiveUpdates(reload);
 
   const counts = overview?.counts;
+  // Période calme : un seul panneau au lieu de quatre panneaux vides.
+  const quiet =
+    overview &&
+    overview.topAttackers.length === 0 &&
+    overview.targets.length === 0 &&
+    (overview.techniques ?? []).length === 0 &&
+    overview.recent.length === 0;
 
   return (
     <main className="app-shell page">
       <div className="page-inner">
         <PageHeader
           title="Sécurité"
-          description="Ce que les journaux des serveurs révèlent : attaques repérées, formes inhabituelles, tentatives d'authentification et balayages."
+          description="Attaques et anomalies repérées dans les journaux des serveurs."
           actions={
             <label className="text-sm">
               Période
@@ -90,6 +88,13 @@ function SecurityPage() {
               <Tile label="Adresses distinctes" value={counts.distinctSources} tone="plain" />
             </section>
 
+            {quiet ? (
+              <section aria-label="Bilan de la période" className="panel mt-5">
+                <p className="dash-calm">
+                  <ShieldAlert size={22} aria-hidden="true" /> Rien à signaler sur la période.
+                </p>
+              </section>
+            ) : (
             <div className="dash-grid">
               <section aria-labelledby="adresses" className="panel">
                 <div className="panel-head">
@@ -155,12 +160,11 @@ function SecurityPage() {
                 <div className="panel-head">
                   <h2 id="mitre">Techniques MITRE ATT&amp;CK repérées</h2>
                 </div>
-                <p className="diag-note">
-                  Un repère pour parler le même langage que les équipes de sécurité, pas une
-                  classification : il dit à quelle technique ressemble ce qui a été vu, pas qui
-                  attaque. Un soupçon du modèle appris ou un volume inhabituel n’en reçoit aucune,
-                  faute de technique nette.
-                </p>
+                {(overview.techniques ?? []).length > 0 && (
+                  <p className="diag-note">
+                    Un repère de ressemblance, pas une classification : il ne dit pas qui attaque.
+                  </p>
+                )}
                 {(overview.techniques ?? []).length === 0 ? (
                   <p className="dash-empty">Aucune technique reconnue sur la période.</p>
                 ) : (
@@ -196,13 +200,12 @@ function SecurityPage() {
                 <div className="panel-head">
                   <h2 id="journal">Dernières lignes retenues</h2>
                 </div>
-                <p className="diag-note">
-                  Une requête ordinaire n’apparaît jamais ici : seules les tentatives
-                  d’authentification, les attaques reconnues, les formes jugées inhabituelles et
-                  les requêtes en erreur sont conservées, puis effacées au bout de trente jours.
-                  Une « forme inhabituelle » vient du modèle appris et non d’une règle : c’est un
-                  soupçon à vérifier dans le journal du serveur, pas un verdict.
-                </p>
+                {overview.recent.length > 0 && (
+                  <p className="diag-note">
+                    Seules les lignes suspectes sont gardées, trente jours. Une forme inhabituelle
+                    est un soupçon à vérifier dans le journal du serveur, pas un verdict.
+                  </p>
+                )}
                 {overview.recent.length === 0 ? (
                   <p className="dash-empty">Aucune ligne sur la période.</p>
                 ) : (
@@ -250,6 +253,7 @@ function SecurityPage() {
                 )}
               </section>
             </div>
+            )}
           </>
         )}
       </div>

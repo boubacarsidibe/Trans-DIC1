@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { listAllEquipment } from "../api/equipment.js";
 import { listEvents } from "../api/events.js";
+import { useApi } from "../hooks/useApi.js";
 import { EventSeverityBadge } from "../ui/Badges.jsx";
 import { EVENT_SEVERITY, EVENT_SEVERITY_ORDER, EVENT_SOURCE, label } from "../ui/labels.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import Pagination from "../ui/Pagination.jsx";
 
 const EMPTY_FILTERS = { equipmentId: "", source: "", minSeverity: "", from: "", to: "", q: "" };
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
 
 const formatDate = (value) =>
   value
@@ -18,37 +20,17 @@ function EventsPage() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [applied, setApplied] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [equipments, setEquipments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   // Seule la réponse à la dernière demande est affichée : une réponse lente d'un ancien filtre
   // n'écrase jamais un résultat plus récent.
-  const latest = useRef(0);
-  const load = useCallback(async (targetPage, targetFilters) => {
-    const request = ++latest.current;
-    setLoading(true);
-    setError("");
-    try {
-      const result = await listEvents({ page: targetPage, ...targetFilters });
-      if (request === latest.current) setData(result);
-    } catch {
-      if (request === latest.current) setError("Impossible de charger les événements.");
-    } finally {
-      if (request === latest.current) setLoading(false);
-    }
-  }, []);
+  const {
+    data = EMPTY_PAGE,
+    error: loadError,
+    loading,
+  } = useApi(() => listEvents({ page, ...applied }), [page, applied]);
+  const error = loadError && !loading ? "Impossible de charger les événements." : "";
 
-  useEffect(() => {
-    load(page, applied);
-  }, [load, page, applied]);
-
-  useEffect(() => {
-    listAllEquipment()
-      .then(setEquipments)
-      .catch(() => setEquipments([]));
-  }, []);
+  const { data: equipments = [] } = useApi(() => listAllEquipment().catch(() => []), []);
 
   const set = (field) => (event) => setFilters({ ...filters, [field]: event.target.value });
 
@@ -72,7 +54,7 @@ function EventsPage() {
       <div className="page-inner">
         <PageHeader
           title="Événements"
-          description="Traps SNMP et messages syslog reçus des équipements inventoriés, du plus récent au plus ancien."
+          description="Traps SNMP et syslog reçus, du plus récent au plus ancien."
         />
 
         <form onSubmit={apply} className="panel form-grid mt-5 md:grid-cols-3" aria-label="Filtres">

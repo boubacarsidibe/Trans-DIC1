@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, MonitorPlay } from "lucide-react";
 import apiClient from "../api/client.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { LiveIndicator } from "../ui/Badges.jsx";
@@ -99,8 +99,8 @@ function DashboardPage() {
           description="Tout le parc de l’École Polytechnique de Thiès, d’un coup d’œil."
           aside={live ? <LiveIndicator /> : <span className="badge badge-muted">Hors ligne</span>}
           actions={
-            sites.length > 1 ? (
-              <div className="dash-actions">
+            <div className="dash-actions">
+              {sites.length > 1 && (
                 <label className="dash-filter">
                   <span className="sr-only">Site</span>
                   <select value={site} onChange={(e) => setSite(e.target.value)} aria-label="Site">
@@ -112,8 +112,12 @@ function DashboardPage() {
                     ))}
                   </select>
                 </label>
-              </div>
-            ) : null
+              )}
+              <Link to="/mur" className="btn btn-secondary">
+                <MonitorPlay size={16} aria-hidden="true" />
+                Mur d'écran
+              </Link>
+            </div>
           }
         />
 

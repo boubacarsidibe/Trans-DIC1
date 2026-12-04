@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import {
   activateTwoFactor,
@@ -7,28 +7,20 @@ import {
   prepareTwoFactor,
   readableSecret,
 } from "../api/twoFactor.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 function TwoFactorPage() {
-  const [status, setStatus] = useState(null);
+  const { data: status = null, error: loadError, reload } = useApi(() => getTwoFactorStatus(), []);
   const [preparation, setPreparation] = useState(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setStatus(await getTwoFactorStatus());
-    } catch {
-      setError("Impossible de lire l’état de la double authentification.");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  // L'erreur d'une action passe avant celle du chargement.
+  const shownError =
+    error || (loadError ? "Impossible de lire l’état de la double authentification." : "");
 
   async function prepare() {
     setBusy(true);
@@ -53,7 +45,7 @@ function TwoFactorPage() {
       setPreparation(null);
       setCode("");
       setNotice("Double authentification activée : le code sera demandé à chaque connexion.");
-      await load();
+      reload();
     } catch (failure) {
       setError(failure?.response?.data?.error ?? "L’activation a échoué.");
     } finally {
@@ -70,7 +62,7 @@ function TwoFactorPage() {
       await disableTwoFactor(password);
       setPassword("");
       setNotice("Double authentification coupée.");
-      await load();
+      reload();
     } catch (failure) {
       setError(failure?.response?.data?.error ?? "La coupure a échoué.");
     } finally {
@@ -86,9 +78,9 @@ function TwoFactorPage() {
           description="Un code à six chiffres, en plus du mot de passe, à chaque connexion."
         />
 
-        {error && (
+        {shownError && (
           <p role="alert" className="notice notice-bad">
-            {error}
+            {shownError}
           </p>
         )}
         {notice && (

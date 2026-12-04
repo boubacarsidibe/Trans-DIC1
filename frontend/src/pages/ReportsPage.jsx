@@ -13,6 +13,7 @@ import {
 import { SEVERITY_LABELS, STATE_LABELS } from "../api/alerts.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import SlaResult from "./SlaResult.jsx";
+import ShortList from "../ui/ShortList.jsx";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "—");
 const percent = (value) => `${Number(value).toFixed(3).replace(".", ",")} %`;
@@ -259,9 +260,10 @@ function ReportsPage() {
                 {report.data.topEquipments.length > 0 && (
                   <p className="mt-6 text-sm text-slate-300">
                     Équipements les plus touchés :{" "}
-                    {report.data.topEquipments
-                      .map((e) => `${e.equipmentName} (${e.count})`)
-                      .join(", ")}
+                    <ShortList
+                      title="Équipements les plus touchés"
+                      items={report.data.topEquipments.map((e) => `${e.equipmentName} (${e.count})`)}
+                    />
                   </p>
                 )}
 

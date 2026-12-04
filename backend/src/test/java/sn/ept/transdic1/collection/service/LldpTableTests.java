@@ -82,12 +82,27 @@ class LldpTableTests {
   }
 
   @Test
-  @DisplayName("Une adresse qui n'est pas IPv4 est laissée de côté")
-  void anaddressThatIsNotIpv4IsLeftAside() {
-    // type 2 : IPv6, que l'inventaire ne porte pas.
+  @DisplayName("Une adresse IPv6 complète est lue, une adresse tronquée laissée de côté")
+  void anIpv6AddressIsReadAndATruncatedOneLeftAside() {
+    // type 2 (IPv6), longueur 16, puis les seize octets de 2001:db8::5
+    assertThat(
+            LldpTable.managementAddresses(
+                List.of(
+                    text(
+                        LldpTable.REM_MAN_ADDR_TABLE
+                            + ".4.12345.3.1.2.16.32.1.13.184.0.0.0.0.0.0.0.0.0.0.0.5",
+                        "1"))))
+        .containsEntry("12345.3.1", "2001:db8:0:0:0:0:0:5");
+    // Seize octets annoncés, trois présents.
     assertThat(
             LldpTable.managementAddresses(
                 List.of(text(LldpTable.REM_MAN_ADDR_TABLE + ".4.12345.3.1.2.16.32.1.13", "1"))))
+        .isEmpty();
+    // Un autre type d'adresse (ici 6, adresse matérielle) n'est pas une adresse IP.
+    assertThat(
+            LldpTable.managementAddresses(
+                List.of(
+                    text(LldpTable.REM_MAN_ADDR_TABLE + ".4.12345.3.1.6.6.0.26.43.60.77.94", "1"))))
         .isEmpty();
     // Index trop court pour contenir une adresse.
     assertThat(
@@ -103,6 +118,17 @@ class LldpTableTests {
     assertThat(LldpTable.clean("   ", 255)).isNull();
     assertThat(LldpTable.clean(null, 255)).isNull();
     assertThat(LldpTable.clean("a".repeat(600), 120)).hasSize(120);
+  }
+
+  @Test
+  @DisplayName("Une adresse se compare sous une seule écriture, quelle que soit sa notation")
+  void anaddressIsComparedUnderASingleSpelling() {
+    assertThat(LldpTable.normalizeAddress("2001:DB8::5")).isEqualTo("2001:db8:0:0:0:0:0:5");
+    assertThat(LldpTable.normalizeAddress(" 10.0.0.2 ")).isEqualTo("10.0.0.2");
+    // Un nom n'est jamais résolu : la lecture ne doit pas dépendre du DNS.
+    assertThat(LldpTable.normalizeAddress("routeur.ept.sn")).isEqualTo("routeur.ept.sn");
+    assertThat(LldpTable.normalizeAddress("  ")).isNull();
+    assertThat(LldpTable.normalizeAddress(null)).isNull();
   }
 
   @Test

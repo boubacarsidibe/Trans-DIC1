@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { listEquipment, listSites } from "../api/equipment.js";
 import {
   OPERATORS,
@@ -13,6 +13,7 @@ import {
 } from "../api/rules.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canAdministerAlerts } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import Modal from "../ui/Modal.jsx";
 import LearnedThresholdsPanel from "./LearnedThresholdsPanel.jsx";
@@ -20,6 +21,8 @@ import RemediationPolicyPanel from "./RemediationPolicyPanel.jsx";
 import RuleTestPanel from "./RuleTestPanel.jsx";
 import ThresholdAdvicePanel from "./ThresholdAdvicePanel.jsx";
 import { Badge } from "../ui/Badges.jsx";
+
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
 
 const EMPTY = {
   name: "",
@@ -341,8 +344,12 @@ function RulesPage() {
   const { role } = useAuth();
   const canAdminister = canAdministerAlerts(role);
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
+  const {
+    data = EMPTY_PAGE,
+    loading,
+    error: loadError,
+    reload,
+  } = useApi(() => listRules({ page }), [page]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null);
@@ -352,21 +359,18 @@ function RulesPage() {
   const [learnedFor, setLearnedFor] = useState(null);
   const [remediationFor, setRemediationFor] = useState(null);
 
-  const load = useCallback(async (targetPage) => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(await listRules({ page: targetPage }));
-    } catch {
-      setError("Impossible de charger les règles.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Chaque chargement efface l'erreur précédente ; celle d'une action passe avant la sienne.
+  const shownError = error || (loadError && !loading ? "Impossible de charger les règles." : "");
 
-  useEffect(() => {
-    load(page);
-  }, [load, page]);
+  function refresh() {
+    setError("");
+    reload();
+  }
+
+  function goToPage(target) {
+    setError("");
+    setPage(target);
+  }
 
   async function openForm(target) {
     setNotice("");
@@ -394,7 +398,7 @@ function RulesPage() {
       else await updateRule(editing.id, payload);
       setEditing(null);
       setNotice("Règle enregistrée.");
-      await load(page);
+      refresh();
     } catch (e) {
       setError(
         e?.response?.status === 409
@@ -413,7 +417,7 @@ function RulesPage() {
     try {
       await deleteRule(target.id);
       setNotice("Règle supprimée.");
-      await load(page);
+      refresh();
     } catch (e) {
       setError(
         e?.response?.status === 409
@@ -447,16 +451,16 @@ function RulesPage() {
             {notice}
           </p>
         )}
-        {error && !editing && (
+        {shownError && !editing && (
           <p role="alert" className="notice notice-bad">
-            {error}
+            {shownError}
           </p>
         )}
 
         {editing && (
           <Modal
             title={editing === "new" ? "Nouvelle règle d'alerte" : `Modifier la règle ${editing.name}`}
-            error={error}
+            error={shownError}
             size="lg"
             onClose={() => {
               setEditing(null);
@@ -628,7 +632,7 @@ function RulesPage() {
             <button
               type="button"
               disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+              onClick={() => goToPage(page - 1)}
               className="btn btn-secondary btn-sm"
             >
               Précédent
@@ -639,7 +643,7 @@ function RulesPage() {
             <button
               type="button"
               disabled={page + 1 >= totalPages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => goToPage(page + 1)}
               className="btn btn-secondary btn-sm"
             >
               Suivant

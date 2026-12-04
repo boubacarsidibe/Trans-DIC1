@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
-import sn.ept.transdic1.collection.service.PowerReturnDetector;
+import sn.ept.transdic1.collection.service.PowerReturnDetectionService;
 import sn.ept.transdic1.inventory.domain.Equipment;
 import sn.ept.transdic1.inventory.domain.EquipmentStatus;
 import sn.ept.transdic1.inventory.domain.EquipmentType;
@@ -25,10 +25,10 @@ import sn.ept.transdic1.inventory.repository.SiteRepository;
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-class PowerReturnDetectorTests {
+class PowerReturnDetectionTests {
   private static final Instant T0 = Instant.parse("2026-11-20T08:00:00Z");
 
-  @Autowired private PowerReturnDetector detector;
+  @Autowired private PowerReturnDetectionService detector;
   @Autowired private EquipmentRepository equipments;
   @Autowired private SiteRepository sites;
   @Autowired private JdbcTemplate jdbc;

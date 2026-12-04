@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   apiMessage,
   getAgenda,
@@ -10,12 +10,14 @@ import {
 } from "../api/oncall.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canHandleAlerts } from "../auth/permissions.js";
+import { useApi } from "../hooks/useApi.js";
 import { Badge } from "../ui/Badges.jsx";
 import PageHeader from "../ui/PageHeader.jsx";
 import { ONCALL_LEVEL, label } from "../ui/labels.js";
 import OnCallAdmin from "./OnCallAdmin.jsx";
 
 export const AGENDA_DAYS = 30;
+const NO_ONCALL = { now: [], agenda: [], mine: [] };
 
 const time = (value) =>
   new Date(value).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -111,12 +113,9 @@ function OnCallPage() {
   const { role, username } = useAuth();
   const canHandOver = canHandleAlerts(role);
   const isAdmin = role === "ADMIN";
-  const [now, setNow] = useState([]);
-  const [agenda, setAgenda] = useState([]);
-  const [mine, setMine] = useState([]);
   const [onlyMine, setOnlyMine] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Erreur d'une passation ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
   const [people, setPeople] = useState([]);
   const [handing, setHanding] = useState(null);
@@ -127,32 +126,27 @@ function OnCallPage() {
     return d;
   });
   // Seule la réponse de la dernière demande est affichée (réponses tardives ignorées).
-  const request = useRef(0);
+  const fromIso = from.toISOString();
+  const {
+    data: { now, agenda, mine } = NO_ONCALL,
+    error: loadError,
+    loading,
+    reload,
+  } = useApi(async () => {
+    const [current, shifts, own] = await Promise.all([
+      getOnCallNow(),
+      getAgenda({ from: fromIso, days: AGENDA_DAYS }),
+      getMyShifts(),
+    ]);
+    return { now: current, agenda: shifts, mine: own };
+  }, [fromIso]);
+  // Comme avant : toute nouvelle lecture efface le message d'erreur précédent.
+  const error = actionError || (loadError && !loading ? "Impossible de charger l'astreinte." : "");
 
-  const load = useCallback(async () => {
-    const id = ++request.current;
-    setLoading(true);
-    setError("");
-    try {
-      const [current, shifts, own] = await Promise.all([
-        getOnCallNow(),
-        getAgenda({ from: from.toISOString(), days: AGENDA_DAYS }),
-        getMyShifts(),
-      ]);
-      if (id !== request.current) return;
-      setNow(current);
-      setAgenda(shifts);
-      setMine(own);
-    } catch {
-      if (id === request.current) setError("Impossible de charger l'astreinte.");
-    } finally {
-      if (id === request.current) setLoading(false);
-    }
-  }, [from]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  function refresh() {
+    setActionError("");
+    reload();
+  }
 
   useEffect(() => {
     if (!canHandOver) return undefined;
@@ -167,15 +161,15 @@ function OnCallPage() {
 
   async function handOver(payload) {
     setSubmitting(true);
-    setError("");
+    setActionError("");
     setNotice("");
     try {
       const created = await handOverShift(handing.id, payload);
       setHanding(null);
       setNotice(`Garde passée à ${created.username}.`);
-      await load();
+      refresh();
     } catch (e) {
-      setError(apiMessage(e, "La passation a échoué."));
+      setActionError(apiMessage(e, "La passation a échoué."));
     } finally {
       setSubmitting(false);
     }
@@ -190,7 +184,7 @@ function OnCallPage() {
       <div className="page-inner">
         <PageHeader
           title="Astreinte"
-          description="Qui est prévenu quand une alerte s'ouvre en dehors des heures de veille."
+          description="Qui est prévenu quand une alerte s'ouvre hors des heures de veille."
         />
 
         {notice && (
@@ -277,6 +271,15 @@ function OnCallPage() {
               Mes gardes uniquement
             </label>
           </div>
+          {/* Sans aucune garde, une ligne au lieu de trente jours de « Personne ». */}
+          {!loading && visible.length === 0 ? (
+            <p className="panel-empty">
+              {onlyMine
+                ? `Aucune garde pour vous sur les ${AGENDA_DAYS} prochains jours.`
+                : `Aucune garde planifiée sur les ${AGENDA_DAYS} prochains jours.`}
+              {isAdmin && !onlyMine && " Créez un planning plus bas."}
+            </p>
+          ) : (
           <table className="data-table">
             <caption className="sr-only">
               Personnes d&apos;astreinte par jour, niveau principal et secondaire
@@ -323,9 +326,10 @@ function OnCallPage() {
               })}
             </tbody>
           </table>
+          )}
         </section>
 
-        {isAdmin && <OnCallAdmin people={people} onChanged={load} />}
+        {isAdmin && <OnCallAdmin people={people} onChanged={refresh} />}
       </div>
     </main>
   );

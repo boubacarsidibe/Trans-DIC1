@@ -1,11 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { useState } from "react";
 import {
   ALERT_STATES,
-  EVENT_LABELS,
   STATE_LABELS,
   archiveAlert,
-  getAlert,
   listAlerts,
   resolveAlert,
   takeAlert,
@@ -13,41 +11,21 @@ import {
 import { useAuth } from "../auth/AuthContext.jsx";
 import { canAdministerAlerts, canHandleAlerts } from "../auth/permissions.js";
 import { Archive, BellOff, CheckCircle2, History } from "lucide-react";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { AlertStateBadge, LiveIndicator } from "../ui/Badges.jsx";
-import { ProcessTable } from "../ui/EquipmentInsight.jsx";
 import { ALERT_TYPE, SEVERITY, label } from "../ui/labels.js";
 import { humanMessage } from "../ui/metricCatalog.js";
 import PageHeader from "../ui/PageHeader.jsx";
-import AssigneesEditor from "./AssigneesEditor.jsx";
-import DiagnosticPanel from "./DiagnosticPanel.jsx";
-import RemediationPanel from "./RemediationPanel.jsx";
 import Pagination from "../ui/Pagination.jsx";
+import ShortList from "../ui/ShortList.jsx";
+
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
 
 const formatDate = (value) =>
   value
     ? new Date(value).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
     : "—";
-
-/** Le coupable au moment de l'alerte : l'agent a noté les processus les plus gourmands. */
-function AlertContext({ context }) {
-  if (!context) return null;
-  let snapshot;
-  try {
-    snapshot = JSON.parse(context);
-  } catch {
-    return null;
-  }
-  return (
-    <section aria-label="Processus au moment de l'alerte" className="alert-context">
-      <h3 className="insight-title">Processus au moment de l’alerte</h3>
-      <div className="insight-grid">
-        <ProcessTable title="Les plus gourmands en CPU" rows={snapshot.processes?.byCpu} />
-        <ProcessTable title="Les plus gourmands en mémoire" rows={snapshot.processes?.byMemory} />
-      </div>
-    </section>
-  );
-}
 
 function AlertsPage() {
   const { role } = useAuth();
@@ -55,11 +33,9 @@ function AlertsPage() {
   const canAdminister = canAdministerAlerts(role);
   const [state, setState] = useState("");
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Erreur d'une action ou d'un détail ; celle du chargement de la liste vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
-  const [detail, setDetail] = useState(null);
 
   // Filtres dans l'adresse : un clic sur le tableau de bord ouvre la liste déjà filtrée.
   const [params, setParams] = useSearchParams();
@@ -68,96 +44,60 @@ function AlertsPage() {
   const equipmentId = params.get("equipement") ?? "";
   const openedAlert = params.get("alerte");
 
-  const load = useCallback(async (targetPage, targetState) => {
-    setLoading(true);
-    setError("");
-    try {
-      setData(
-        await listAlerts({ page: targetPage, state: targetState, severity, active, equipmentId }),
-      );
-    } catch {
-      setError("Impossible de charger les alertes.");
-    } finally {
-      setLoading(false);
-    }
-  }, [severity, active, equipmentId]);
+  const {
+    data = EMPTY_PAGE,
+    error: loadError,
+    loading,
+    reload,
+  } = useApi(
+    () => listAlerts({ page, state, severity, active, equipmentId }),
+    [page, state, severity, active, equipmentId],
+  );
+  // Comme avant : toute nouvelle lecture de la liste efface le message d'erreur précédent.
+  const error = actionError || (loadError && !loading ? "Impossible de charger les alertes." : "");
 
-  useEffect(() => {
-    load(page, state);
-  }, [load, page, state]);
+  function refreshList() {
+    setActionError("");
+    reload();
+  }
 
-  // Lien direct vers une alerte : son détail s'ouvre sans chercher dans la liste.
-  useEffect(() => {
-    if (!openedAlert) return;
-    getAlert(openedAlert)
-      .then(setDetail)
-      .catch(() => setError("Cette alerte n'existe plus."));
-  }, [openedAlert]);
+  function changePage(next) {
+    setActionError("");
+    setPage(next);
+  }
 
   function filter(name, value) {
-    setPage(0);
+    changePage(0);
     const next = new URLSearchParams(params);
     if (value) next.set(name, value);
     else next.delete(name);
-    next.delete("alerte");
     setParams(next);
   }
 
   // Une alerte change ailleurs : la liste et l'historique ouvert se rechargent sans action.
-  const live = useLiveUpdates(
-    useCallback(async () => {
-      await load(page, state);
-      if (detail) {
-        try {
-          setDetail(await getAlert(detail.alert.id));
-        } catch {
-          setDetail(null);
-        }
-      }
-    }, [load, page, state, detail]),
-  );
+  const live = useLiveUpdates(refreshList);
 
   async function act(action, alert, success) {
     setNotice("");
-    setError("");
+    setActionError("");
     try {
       await action(alert.id);
       setNotice(success);
-      if (detail?.alert.id === alert.id) setDetail(await getAlert(alert.id));
-      await load(page, state);
+      refreshList();
     } catch (e) {
       const message =
         e?.response?.status === 409
           ? "Cette alerte a changé d'état entre-temps : la liste est rechargée."
           : "L'action a échoué. Vérifiez vos droits.";
       // Le rechargement efface les messages : on affiche l'erreur après.
-      await load(page, state);
-      setError(message);
-    }
-  }
-
-  async function toggleDetail(alert) {
-    if (detail?.alert.id === alert.id) {
-      setDetail(null);
-      return;
-    }
-    try {
-      setDetail(await getAlert(alert.id));
-    } catch {
-      setError("Impossible de charger l'historique de l'alerte.");
-    }
-  }
-
-  // Une alerte voisine citée par le diagnostic s'ouvre à la place de l'alerte affichée.
-  async function openAlert(id) {
-    try {
-      setDetail(await getAlert(id));
-    } catch {
-      setError("Impossible d'ouvrir cette alerte.");
+      refreshList();
+      setActionError(message);
     }
   }
 
   const items = data.content;
+  // Ancien lien direct (?alerte=…) : il mène désormais à la page de l'alerte.
+  if (openedAlert) return <Navigate to={`/alertes/${openedAlert}`} replace />;
   const totalPages = data.page?.totalPages ?? 0;
 
   return (
@@ -165,7 +105,7 @@ function AlertsPage() {
       <div className="page-inner">
         <PageHeader
           title="Alertes"
-          description="Incidents détectés sur les équipements, du plus récent au plus ancien."
+          description="Alertes des équipements, de la plus récente à la plus ancienne."
           aside={
             live ? (
               <LiveIndicator />
@@ -183,7 +123,7 @@ function AlertsPage() {
             <select
               value={state}
               onChange={(event) => {
-                setPage(0);
+                changePage(0);
                 setState(event.target.value);
               }}
             >
@@ -255,7 +195,7 @@ function AlertsPage() {
                 </tr>
               )}
               {items.map((alert) => (
-                <tr key={alert.id} className={detail?.alert.id === alert.id ? "row-selected" : undefined}>
+                <tr key={alert.id}>
                   <td className="sev-cell">
                     <span className={`sev sev-${alert.severity}`}>{label(SEVERITY, alert.severity)}</span>
                   </td>
@@ -277,20 +217,22 @@ function AlertsPage() {
                   <td>
                     <AlertStateBadge state={alert.state} />
                   </td>
-                  <td>{alert.assignees?.length ? alert.assignees.join(", ") : (alert.assignee ?? "—")}</td>
+                  <td>{alert.assignees?.length ? (
+                    <ShortList title={`Responsables de l'alerte`} items={alert.assignees} />
+                  ) : (
+                    (alert.assignee ?? "—")
+                  )}</td>
                   <td className="whitespace-nowrap">{formatDate(alert.triggeredAt)}</td>
                   <td>
                     <div className="row-actions">
-                      <button
-                        type="button"
-                        onClick={() => toggleDetail(alert)}
-                        aria-label={`Historique de l'alerte ${alert.equipmentName}`}
-                        aria-expanded={detail?.alert.id === alert.id}
+                      <Link
+                        to={`/alertes/${alert.id}`}
+                        aria-label={`Détail de l'alerte ${alert.equipmentName}`}
                         className="btn btn-secondary btn-sm"
                       >
                         <History size={15} aria-hidden="true" />
-                        Historique
-                      </button>
+                        Détail
+                      </Link>
                       {canHandle && alert.state === "OPEN" && (
                         <button
                           type="button"
@@ -331,52 +273,7 @@ function AlertsPage() {
           </table>
         </div>
 
-        {detail && (
-          <section aria-label="Historique de l'alerte" className="panel mt-5">
-            <div className="panel-head">
-              <h2>Historique : {detail.alert.equipmentName}</h2>
-              <button type="button" onClick={() => setDetail(null)} className="btn btn-secondary btn-sm">
-                Fermer
-              </button>
-            </div>
-            <DiagnosticPanel
-              key={detail.alert.id}
-              alertId={detail.alert.id}
-              onOpenAlert={openAlert}
-              canConfirm={canHandle}
-            />
-            <RemediationPanel
-              key={`remediation-${detail.alert.id}`}
-              alertId={detail.alert.id}
-              canAct={canHandle}
-              alertOpen={detail.alert.state === "OPEN" || detail.alert.state === "IN_PROGRESS"}
-            />
-            {canAdminister && (
-              <AssigneesEditor
-                alert={detail.alert}
-                onChanged={async () => {
-                  setDetail(await getAlert(detail.alert.id));
-                  await load(page, state);
-                }}
-              />
-            )}
-            <AlertContext context={detail.alert.context} />
-            <ol className="timeline">
-              {detail.events.map((event, index) => (
-                <li key={`${event.type}-${event.occurredAt}-${index}`}>
-                  <span className="timeline-date">{formatDate(event.occurredAt)}</span>
-                  <span className="timeline-text">
-                    <strong>{EVENT_LABELS[event.type] ?? event.type}</strong>
-                    {event.author ? ` par ${event.author}` : " (automatique)"}
-                    {event.comment ? ` : ${event.comment}` : ""}
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
-        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+        <Pagination page={page} totalPages={totalPages} onChange={changePage} />
       </div>
     </main>
   );

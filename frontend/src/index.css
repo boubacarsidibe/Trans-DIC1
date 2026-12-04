@@ -2592,6 +2592,61 @@ thead {
   background: #f4f6f7;
 }
 
+/* « Voir tout » d'une liste réduite à ses premiers éléments (ShortList). */
+.short-list-more {
+  font-weight: 600;
+  color: var(--signal);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.full-list {
+  margin-top: 12px;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  line-height: 1.8;
+}
+
+/* Plan de la topologie en plein écran : le graphe occupe toute la hauteur restante. */
+.topo-plan {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 16px 20px;
+}
+
+.topo-plan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.topo-plan-title {
+  margin: 0 auto 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  align-self: center;
+}
+
+.topo-plan-zoom {
+  display: flex;
+  gap: 4px;
+}
+
+.topo-plan-canvas {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  cursor: grab;
+}
+
+.topo-plan-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
 .topo-link {
   fill: none;
   stroke: #9aa7ae;
@@ -2602,6 +2657,22 @@ thead {
   stroke: #c2271f;
   stroke-width: 2.4;
   stroke-dasharray: 6 4;
+}
+
+/* Bouton dont le libellé porte des noms d'équipement (« A dépend de B ») : il passe à la ligne
+   plutôt que de déborder quand la fiche est étroite. */
+.btn-wrap {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+/* Lien que le voisinage LLDP récent ne voit pas : à vérifier, pas forcément faux. */
+.topo-link-unseen {
+  stroke: #c27b00;
+  stroke-width: 2;
+  stroke-dasharray: 2 4;
 }
 
 .topo-node {
@@ -3113,6 +3184,42 @@ thead {
   font-size: 0.68rem;
   font-weight: 700;
   opacity: 0.95;
+}
+
+/* Beaucoup d'équipements : alvéoles plus petites, puis sans texte (le détail est au survol). */
+.hive-medium {
+  gap: 0.2rem;
+}
+
+.hive-medium .hive-cell {
+  width: 4.6rem;
+}
+
+.hive-medium .hex {
+  padding: 0 0.45rem;
+  font-size: 0.56rem;
+}
+
+.hive-medium .hex-name {
+  -webkit-line-clamp: 2;
+}
+
+.hive-compact {
+  gap: 0.15rem;
+}
+
+.hive-compact .hive-cell {
+  width: 1.9rem;
+}
+
+.hive-compact .hex {
+  padding: 0;
+}
+
+.hive-compact .hex:hover,
+.hive-compact .hex:focus-visible {
+  transform: scale(1.35);
+  z-index: 1;
 }
 
 .hex-critical { background: #c2271f; }

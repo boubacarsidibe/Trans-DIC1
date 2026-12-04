@@ -34,9 +34,9 @@ const pageOf = (content, totalPages = 1) => ({
   data: { content, page: { totalPages, number: 0, totalElements: content.length, size: 10 } },
 });
 
-function renderAlerts() {
+function renderAlerts(path = "/alertes") {
   return render(
-    <MemoryRouter initialEntries={["/alertes"]}>
+    <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
         <App />
       </AuthProvider>
@@ -74,7 +74,7 @@ describe("page des alertes", () => {
     renderAlerts();
 
     await screen.findByText("Routeur cœur");
-    expect(screen.getByRole("button", { name: /Historique/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Détail de l'alerte/ })).toHaveAttribute("href", "/alertes/a1");
     expect(screen.queryByRole("button", { name: /Prendre en charge/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Résoudre/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Archiver/ })).not.toBeInTheDocument();
@@ -183,10 +183,9 @@ describe("page des alertes", () => {
     );
     renderAlerts();
 
-    await userEvent.click(
-      await screen.findByRole("button", { name: /Historique de l'alerte/ }),
-    );
+    await userEvent.click(await screen.findByRole("link", { name: /Détail de l'alerte/ }));
 
+    expect(await screen.findByRole("heading", { name: "Alerte : Routeur cœur" })).toBeInTheDocument();
     const history = await screen.findByRole("region", {
       name: "Historique de l'alerte",
     });
@@ -194,7 +193,7 @@ describe("page des alertes", () => {
     expect(history).toHaveTextContent("Prise en charge par khadija : Je regarde");
   });
 
-  it("montre le diagnostic dans le détail et ouvre une alerte voisine", async () => {
+  it("montre le diagnostic sur la page de l'alerte et ouvre une alerte voisine", async () => {
     signIn("VIEWER");
     const neighbour = alert({ id: "a9", equipmentName: "Routeur amont" });
     apiClient.get.mockImplementation(async (url) => {
@@ -222,15 +221,23 @@ describe("page des alertes", () => {
       if (url === "/alertes/a9/diagnostic") return { data: { alerteId: "a9", resume: "Diagnostic du routeur amont." } };
       return pageOf([alert()]);
     });
-    renderAlerts();
 
-    await userEvent.click(await screen.findByRole("button", { name: /Historique de l'alerte/ }));
+    renderAlerts("/alertes/a1");
     const panel = await screen.findByRole("region", { name: "Diagnostic de l'alerte" });
     expect(panel).toHaveTextContent("est en alerte sur la règle « CPU haut »");
 
     await userEvent.click(screen.getByRole("button", { name: "Ouvrir l'alerte de Routeur amont" }));
     expect(await screen.findByText("Diagnostic du routeur amont.")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Historique : Routeur amont" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Alerte : Routeur amont" })).toBeInTheDocument();
+  });
+
+  it("redirige un ancien lien direct vers la page de l'alerte", async () => {
+    signIn("VIEWER");
+    apiClient.get.mockImplementation(async (url) =>
+      url === "/alertes/a1" ? { data: { alert: alert(), events: [] } } : pageOf([alert()]),
+    );
+    renderAlerts("/alertes?alerte=a1");
+    expect(await screen.findByRole("heading", { name: "Alerte : Routeur cœur" })).toBeInTheDocument();
   });
 
   it("se recharge quand le serveur signale un changement d'alerte", async () => {

@@ -10,6 +10,7 @@ import {
 } from "../api/discovery.js";
 import { EQUIPMENT_TYPES } from "../api/equipment.js";
 import PageHeader from "../ui/PageHeader.jsx";
+import ShortList from "../ui/ShortList.jsx";
 
 const POLL_MS = 2000;
 const STATUS_LABELS = {
@@ -113,7 +114,11 @@ function DiscoveryPage() {
         {settings && (
           <p className="mt-4 text-sm text-slate-300">
             Plages autorisées par l'exploitation :{" "}
-            {noRange ? "aucune (variable DISCOVERY_ALLOWED_RANGES)" : settings.allowedRanges.join(", ")}{" "}
+            {noRange ? (
+              "aucune (variable DISCOVERY_ALLOWED_RANGES)"
+            ) : (
+              <ShortList title="Plages de découverte autorisées" items={settings.allowedRanges} />
+            )}{" "}
             — {settings.maxHosts} adresses au plus, {settings.maxDurationSeconds} s au plus.
           </p>
         )}

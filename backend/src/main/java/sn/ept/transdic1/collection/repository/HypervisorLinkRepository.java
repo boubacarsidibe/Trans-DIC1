@@ -40,8 +40,18 @@ public class HypervisorLinkRepository {
         args);
   }
 
-  /** Pose le lien s'il n'existe pas ; retourne vrai s'il a été créé. */
+  /**
+   * Pose le lien s'il n'existe pas et ne ferme aucune boucle ; retourne vrai s'il a été créé.
+   *
+   * <p>Même règle que la saisie à la main ({@code TopologyService.addLink}) : l'hôte ne doit pas
+   * déjà dépendre, même indirectement, de la machine. Un inventaire d'hyperviseur mal rapproché (un
+   * hôte pris pour une VM) ne doit pas pouvoir casser l'impact d'une panne ni le regroupement des
+   * alertes, qui parcourent ces liens.
+   */
   public boolean link(UUID equipmentId, UUID upstreamId) {
+    if (equipmentId.equals(upstreamId) || dependsOn(upstreamId, equipmentId)) {
+      return false;
+    }
     return jdbc.update(
             "INSERT INTO equipment_link(id, equipment_id, upstream_id) VALUES (?, ?, ?)"
                 + " ON CONFLICT (equipment_id, upstream_id) DO NOTHING",
@@ -49,6 +59,21 @@ public class HypervisorLinkRepository {
             equipmentId,
             upstreamId)
         == 1;
+  }
+
+  /** Vrai si {@code equipmentId} dépend, même indirectement, de {@code upstreamId}. */
+  private boolean dependsOn(UUID equipmentId, UUID upstreamId) {
+    Integer found =
+        jdbc.queryForObject(
+            "WITH RECURSIVE down(id, depth) AS ("
+                + " SELECT equipment_id, 1 FROM equipment_link WHERE upstream_id = ?"
+                + " UNION SELECT l.equipment_id, d.depth + 1 FROM equipment_link l"
+                + " JOIN down d ON l.upstream_id = d.id WHERE d.depth < 64)"
+                + " SELECT count(*) FROM down WHERE id = ?",
+            Integer.class,
+            upstreamId,
+            equipmentId);
+    return found != null && found > 0;
   }
 
   /** Retire le lien vers un ancien hôte (la VM a migré). */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import {
   EMPTY_SCHEDULE,
   FREQUENCIES,
@@ -12,39 +12,36 @@ import {
 } from "../api/reportSchedules.js";
 import { listSitePage } from "../api/sites.js";
 import { listUsers } from "../api/users.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "—");
 const frequencyLabel = (value) => FREQUENCIES.find((f) => f.value === value)?.label ?? value;
 
 function ReportSchedulesPage() {
-  const [schedules, setSchedules] = useState(null);
-  const [people, setPeople] = useState([]);
-  const [sites, setSites] = useState([]);
+  const { data: schedules = null, error: schedulesError, reload } = useApi(() => listSchedules(), []);
+  const { data: people = [], error: peopleError } = useApi(
+    () => listUsers({ size: 100 }).then((page) => (page.content ?? []).filter((user) => user.active)),
+    [],
+  );
+  const { data: sites = [] } = useApi(
+    () =>
+      listSitePage({ page: 0 })
+        .then((page) => page.content ?? [])
+        .catch(() => []),
+    [],
+  );
   const [values, setValues] = useState(EMPTY_SCHEDULE);
   const [editing, setEditing] = useState(null);
   const [errors, setErrors] = useState({});
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      setSchedules(await listSchedules());
-    } catch {
-      setError("Impossible de charger les rapports planifiés.");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    listUsers({ size: 100 })
-      .then((page) => setPeople((page.content ?? []).filter((user) => user.active)))
-      .catch(() => setError("Impossible de charger la liste des comptes."));
-    listSitePage({ page: 0 })
-      .then((page) => setSites(page.content ?? []))
-      .catch(() => undefined);
-  }, [load]);
+  // Une erreur d'action passe avant celle d'un chargement.
+  const shownError =
+    error ||
+    (schedulesError ? "Impossible de charger les rapports planifiés." : "") ||
+    (peopleError ? "Impossible de charger la liste des comptes." : "");
 
   function reset() {
     setValues(EMPTY_SCHEDULE);
@@ -83,7 +80,7 @@ function ReportSchedulesPage() {
         setNotice("Planification créée.");
       }
       reset();
-      await load();
+      reload();
     } catch (failure) {
       setError(failure?.response?.data?.error ?? "L'enregistrement a échoué.");
     } finally {
@@ -98,7 +95,7 @@ function ReportSchedulesPage() {
       await deleteSchedule(schedule.id);
       if (editing === schedule.id) reset();
       setNotice(`Planification « ${schedule.name} » supprimée.`);
-      await load();
+      reload();
     } catch {
       setError("La suppression a échoué.");
     }
@@ -114,7 +111,7 @@ function ReportSchedulesPage() {
           ? `Rapport « ${schedule.name} » envoyé à ses destinataires.`
           : `Rien n’a été envoyé : vérifiez que les destinataires sont actifs et ont une adresse.`,
       );
-      await load();
+      reload();
     } catch {
       setError("L'envoi a échoué.");
     }
@@ -133,12 +130,12 @@ function ReportSchedulesPage() {
       <div className="page-inner">
         <PageHeader
           title="Rapports planifiés"
-          description="Le rapport de disponibilité de la période écoulée part par e-mail, en pièce jointe PDF."
+          description="Le rapport de disponibilité part par e-mail, en PDF."
         />
 
-        {error && (
+        {shownError && (
           <p role="alert" className="notice notice-bad">
-            {error}
+            {shownError}
           </p>
         )}
         {notice && (

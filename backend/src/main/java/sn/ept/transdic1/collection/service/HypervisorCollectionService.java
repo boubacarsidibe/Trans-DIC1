@@ -610,8 +610,12 @@ public class HypervisorCollectionService {
         moved = true;
       }
     }
-    if (!current.contains(host)) {
-      links.link(vm.getId(), host);
+    if (!current.contains(host) && !links.link(vm.getId(), host)) {
+      // L'hôte dépend déjà de cette « VM » : le rapprochement de l'inventaire est à revoir.
+      LOG.warn(
+          "Lien VM -> hôte refusé, il fermerait une boucle : {} sur {}",
+          guest.name(),
+          guest.hostExternalId());
     }
     if (moved || movedFrom != null) {
       tally.migrations++;

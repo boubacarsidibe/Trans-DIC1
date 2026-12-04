@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useState } from "react";
 import { FileText, Layers, Megaphone, PartyPopper } from "lucide-react";
 import {
   INCIDENT_STATES,
@@ -8,6 +8,7 @@ import {
   getIncident,
   listIncidents,
 } from "../api/incidents.js";
+import { useApi } from "../hooks/useApi.js";
 import { useLiveUpdates } from "../hooks/useLiveUpdates.js";
 import { ALERT_TYPE, SEVERITY, label } from "../ui/labels.js";
 import { humanMessage } from "../ui/metricCatalog.js";
@@ -15,6 +16,8 @@ import PageHeader from "../ui/PageHeader.jsx";
 import Pagination from "../ui/Pagination.jsx";
 import PostMortemPanel from "./PostMortemPanel.jsx";
 import RootCausePanel from "./RootCausePanel.jsx";
+
+const EMPTY_PAGE = { content: [], page: { totalPages: 0 } };
 
 const formatDate = (value) =>
   value
@@ -100,28 +103,24 @@ function IncidentAlerts({ detail }) {
 function IncidentsPage() {
   const [state, setState] = useState("OPEN");
   const [page, setPage] = useState(0);
-  const [data, setData] = useState({ content: [], page: { totalPages: 0 } });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Échec d'ouverture d'un incident, noté avec la liste affichée à ce moment-là.
+  const [failure, setFailure] = useState(null);
   const [openId, setOpenId] = useState(null);
   const [detail, setDetail] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      setData(await listIncidents({ page, state }));
-      setError("");
-    } catch {
-      setError("Impossible de charger les incidents.");
-    } finally {
-      setLoading(false);
-    }
-  }, [page, state]);
+  const {
+    data: list,
+    error: loadError,
+    reload,
+  } = useApi(() => listIncidents({ page, state }), [page, state]);
+  const data = list ?? EMPTY_PAGE;
+  // Comme avant : seule la toute première lecture affiche un état de chargement, et la lecture
+  // réussie suivante efface le message d'erreur.
+  const loading = list === undefined && !loadError;
+  const toggleError = failure && failure.list === list ? failure.message : "";
+  const error = toggleError || (loadError ? "Impossible de charger les incidents." : "");
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  useLiveUpdates(load);
+  useLiveUpdates(reload);
 
   const toggle = async (incident) => {
     if (openId === incident.id) {
@@ -134,7 +133,7 @@ function IncidentsPage() {
     try {
       setDetail(await getIncident(incident.id));
     } catch {
-      setError("Impossible de charger les alertes de cet incident.");
+      setFailure({ message: "Impossible de charger les alertes de cet incident.", list });
     }
   };
 
@@ -145,7 +144,7 @@ function IncidentsPage() {
       <div className="page-inner">
         <PageHeader
           title="Incidents"
-          description="Un fait, pas ses morceaux. Les alertes qui arrivent ensemble, sur la même machine, sur un voisin de la topologie ou avec le même message, sont regroupées ici — et une seule a prévenu l’équipe."
+          description="Les alertes liées, regroupées en un seul fait et notifiées une fois."
           actions={
             <label className="text-sm">
               État

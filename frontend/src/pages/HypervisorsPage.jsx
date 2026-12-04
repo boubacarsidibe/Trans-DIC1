@@ -22,12 +22,14 @@ import {
   validateConnector,
 } from "../api/hypervisors.js";
 import { listSites } from "../api/equipment.js";
+import { useApi } from "../hooks/useApi.js";
 import PageHeader from "../ui/PageHeader.jsx";
 import Modal from "../ui/Modal.jsx";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString("fr-FR") : "jamais");
 
 const apiError = (failure, fallback) => failure?.response?.data?.error ?? fallback;
+const NO_SITES = [];
 
 /**
  * Demandes de redémarrage forcé des VM (ADR 0057) : la demande est motivée, un autre administrateur
@@ -259,31 +261,20 @@ function ResourcesPanel({ connector, onClose }) {
  * Ce menu n'est qu'un confort ; chaque appel est réservé aux administrateurs côté serveur.
  */
 function HypervisorsPage() {
-  const [connectors, setConnectors] = useState(null);
-  const [sites, setSites] = useState([]);
   const [values, setValues] = useState(EMPTY_CONNECTOR);
   const [editing, setEditing] = useState(null);
   const [errors, setErrors] = useState({});
   const [shown, setShown] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [busy, setBusy] = useState(null);
-  const [error, setError] = useState("");
+  // Erreur d'une action ; celle du chargement vient de useApi.
+  const [actionError, setActionError] = useState("");
   const [notice, setNotice] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      setConnectors(await listConnectors());
-    } catch {
-      setError("Impossible de charger les connecteurs d'hyperviseur.");
-    }
-  }, []);
-
-  useEffect(() => {
-    load();
-    listSites()
-      .then(setSites)
-      .catch(() => setSites([]));
-  }, [load]);
+  const { data: connectors = null, error: loadError, reload } = useApi(() => listConnectors(), []);
+  const error =
+    actionError || (loadError ? "Impossible de charger les connecteurs d'hyperviseur." : "");
+  const { data: sites = NO_SITES } = useApi(() => listSites().catch(() => NO_SITES), []);
 
   function change(field) {
     return (event) =>
@@ -311,7 +302,7 @@ function HypervisorsPage() {
     const found = validateConnector(values);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    setError("");
+    setActionError("");
     setNotice("");
     try {
       if (editing) {
@@ -324,21 +315,21 @@ function HypervisorsPage() {
         );
       }
       cancelEdit();
-      await load();
+      reload();
     } catch (failure) {
-      setError(failure?.response?.data?.error ?? "L'enregistrement du connecteur a échoué.");
+      setActionError(failure?.response?.data?.error ?? "L'enregistrement du connecteur a échoué.");
     }
   }
 
   async function run(connector, action) {
     setBusy(`${action}-${connector.id}`);
-    setError("");
+    setActionError("");
     setNotice("");
     try {
       if (action === "test") {
         const result = await testConnector(connector.id);
         if (result.reussi) setNotice(result.message);
-        else setError(`Échec de la connexion : ${result.message}`);
+        else setActionError(`Échec de la connexion : ${result.message}`);
       } else {
         const report = await synchronizeConnector(connector.id);
         if (report.reussi) {
@@ -346,19 +337,19 @@ function HypervisorsPage() {
             `Synchronisation terminée : ${report.hotes} hôte(s), ${report.invites} invité(s), ${report.equipementsCrees} équipement(s) créé(s), ${report.migrations} migration(s), ${report.supprimees} disparition(s), ${report.alertesOuvertes} alerte(s) ouverte(s).`,
           );
         } else {
-          setError(`Échec de la synchronisation : ${report.erreur}`);
+          setActionError(`Échec de la synchronisation : ${report.erreur}`);
         }
-        await load();
+        reload();
       }
     } catch {
-      setError("L'appel au serveur a échoué.");
+      setActionError("L'appel au serveur a échoué.");
     } finally {
       setBusy(null);
     }
   }
 
   async function remove(connector) {
-    setError("");
+    setActionError("");
     try {
       await deleteConnector(connector.id);
       setConfirmDelete(null);
@@ -366,9 +357,9 @@ function HypervisorsPage() {
       setNotice(
         `Connecteur « ${connector.nom} » supprimé. Les équipements découverts restent dans l'inventaire.`,
       );
-      await load();
+      reload();
     } catch {
-      setError("La suppression a échoué.");
+      setActionError("La suppression a échoué.");
     }
   }
 
@@ -377,7 +368,7 @@ function HypervisorsPage() {
       <div className="page-inner">
         <PageHeader
           title="Hyperviseurs"
-          description="Chaque VM et chaque hôte vus sans rien installer dedans, avec leur lien VM → hôte, leurs mesures et leurs alertes."
+          description="VM et hôtes vus sans agent : lien VM → hôte, mesures et alertes."
         />
 
         {error && (

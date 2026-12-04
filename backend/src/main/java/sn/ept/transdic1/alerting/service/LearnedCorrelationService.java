@@ -210,7 +210,8 @@ public class LearnedCorrelationService {
       int totalWindows,
       double support,
       double confidence,
-      Instant firstSeenAt) {}
+      Instant firstSeenAt,
+      UUID suggestedUpstreamId) {}
 
   /** Propositions en attente, les plus confiantes d'abord, dans le périmètre du compte. */
   @Transactional(readOnly = true)
@@ -237,7 +238,12 @@ public class LearnedCorrelationService {
                         rs.getInt(9),
                         rs.getBigDecimal(10).doubleValue(),
                         rs.getBigDecimal(11).doubleValue(),
-                        rs.getTimestamp(12).toInstant()),
+                        rs.getTimestamp(12).toInstant(),
+                        suggestedUpstream(
+                            rs.getObject(2, UUID.class),
+                            rs.getInt(7),
+                            rs.getObject(4, UUID.class),
+                            rs.getInt(8))),
                     rs.getObject(13, UUID.class),
                     rs.getObject(14, UUID.class)))
         .stream()
@@ -249,6 +255,20 @@ public class LearnedCorrelationService {
   }
 
   private record Visible(Proposal proposal, UUID firstSite, UUID secondSite) {}
+
+  /**
+   * Amont proposé si le lien entre dans la topologie : celui dont chaque panne entraîne l'autre.
+   * Les deux comptes partagent les mêmes fenêtres communes ; celui qui a le moins de fenêtres a
+   * donc la plus grande part de pannes partagées. Une baie qui tombe à chaque panne de son
+   * onduleur, et parfois seule, dépend de lui. À égalité rien ne permet de trancher : pas de
+   * proposition.
+   */
+  static UUID suggestedUpstream(UUID first, int firstWindows, UUID second, int secondWindows) {
+    if (firstWindows <= 0 || secondWindows <= 0 || firstWindows == secondWindows) {
+      return null;
+    }
+    return firstWindows < secondWindows ? first : second;
+  }
 
   /** Accepte une proposition : le lien appris sert désormais au regroupement en incidents. */
   @Transactional

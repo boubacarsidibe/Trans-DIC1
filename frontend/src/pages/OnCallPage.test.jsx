@@ -134,6 +134,14 @@ describe("page Astreinte", () => {
     expect(apiClient.get).not.toHaveBeenCalledWith("/astreinte/personnes");
   });
 
+  it("sans aucune garde, l'agenda tient en une ligne", async () => {
+    mockApi({ agenda: [] });
+    renderPage("VIEWER", "lea");
+
+    expect(await screen.findByText("Aucune garde planifiée sur les 30 prochains jours.")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
   it("le filtre « mes gardes » ne garde que les gardes de la personne connectée", async () => {
     mockApi();
     const user = userEvent.setup();
